@@ -31,5 +31,5 @@ setblock 4 -60 -20 create_contour:contour_rosette{Material:{Name:"minecraft:deep
 setblock 6 -60 -20 create_contour:contour_round_corner{Material:{Name:"minecraft:deepslate_tiles"}} replace
 setblock 8 -60 -20 create_contour:contour_scaffold{Material:{Name:"minecraft:deepslate_tiles"}} replace
 setblock 10 -60 -20 create_contour:contour_scotia{Material:{Name:"minecraft:deepslate_tiles"}} replace
-setblock 5 -54 -13 minecraft:barrier
-tp @s 5.5 -53 -12.5 180 42
+setblock 5 -55 -18 minecraft:barrier
+tp @s 5.5 -54 -17.5 180 45

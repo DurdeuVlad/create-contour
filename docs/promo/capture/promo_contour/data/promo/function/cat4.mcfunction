@@ -27,5 +27,5 @@ setblock 8 -60 -22 create_contour:contour_vertical_stairs{Material:{Name:"minecr
 setblock 10 -60 -22 create_contour:contour_vertical_step{Material:{Name:"minecraft:cherry_planks"}} replace
 setblock 0 -60 -20 create_contour:contour_wall{Material:{Name:"minecraft:cherry_planks"}} replace
 setblock 2 -60 -20 create_contour:contour_wheel{Material:{Name:"minecraft:cherry_planks"}} replace
-setblock 5 -54 -13 minecraft:barrier
-tp @s 5.5 -53 -12.5 180 42
+setblock 5 -55 -18 minecraft:barrier
+tp @s 5.5 -54 -17.5 180 45

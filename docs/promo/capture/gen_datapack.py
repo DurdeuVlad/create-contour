@@ -119,7 +119,7 @@ for n,pg in enumerate(pages,1):
     L=["function promo:clear","function promo:setup",f"fill -10 {G-1} -40 30 {G-1} 0 {WALL}"]
     for i,s_ in enumerate(pg):
         L.append(blk((i%6)*2,G,-28+(i//6)*2,s_,"",pmats[(n-1)%4]))
-    L+=cam(5.5,G+7,-12.5,180,42)
+    L+=cam(5.5,G+6,-17.5,180,45)
     write(f'cat{n}',L)
 open(os.path.join(OUT,'catalogue.txt'),'w').write("\n".join(f"cat{n}: "+", ".join(x[8:] for x in pg) for n,pg in enumerate(pages,1)))
 
@@ -135,7 +135,7 @@ write('layers',L)
 L=["function promo:clear","function promo:setup",f"fill -2 {G-3} -24 12 {G-1} -14 minecraft:prismarine_bricks",f"fill -1 {G-2} -23 11 {G-1} -15 minecraft:water"]
 for i,s in enumerate(["contour_stairs","contour_slope","contour_slab","contour_sphere","contour_dome","contour_pillar"]):
     L.append(f"setblock {i*2} {G-1} -19 create_contour:{s}[waterlogged=true]{{Material:{{Name:\"minecraft:mossy_stone_bricks\"}}}} replace")
-L+=cam(5.5,G+2,-12.5,180,30)
+L+=cam(5.5,G+1,-14.5,180,25)
 write('water',L)
 
 # Doors: closed row, open row, iron door on a lever
@@ -155,7 +155,7 @@ i=0
 for half in ("bottom","top"):
     for f in ("north","east","south","west"):
         L.append(blk((i%4)*3,G+(0 if half=="bottom" else 0),-24+(i//4)*3,"contour_stairs",f"facing={f},half={half},shape=straight","minecraft:polished_andesite")); i+=1
-L+=cam(4.5,G+4,-14.5,180,30)
+L+=cam(4.5,G+5,-16.5,180,40)
 write('orient',L)
 
 # Kinetic cogwheels: painted Contour cogwheels driven by a creative motor
@@ -164,7 +164,7 @@ L.append(f"setblock 0 {G+2} -20 create:creative_motor[facing=south]")
 cm=["minecraft:oak_planks","minecraft:cut_copper","minecraft:deepslate_tiles","minecraft:cherry_planks","create:brass_casing","minecraft:quartz_block"]
 for i,m in enumerate(cm):
     L.append(blk(i,G+2,-19,"contour_cogwheel","axis=z",m))
-L+=cam(0.5,G+1,-15.5,-160,-5)
+L+=cam(2.5,G+1,-14.5,180,0)
 write('cogs',L)
 
 # Medieval house front: half-timber, beams, louvers, sills, awning

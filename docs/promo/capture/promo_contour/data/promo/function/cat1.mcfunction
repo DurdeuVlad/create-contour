@@ -31,5 +31,5 @@ setblock 4 -60 -20 create_contour:contour_corner_slice{Material:{Name:"minecraft
 setblock 6 -60 -20 create_contour:contour_corner_slope{Material:{Name:"minecraft:oak_planks"}} replace
 setblock 8 -60 -20 create_contour:contour_cornice{Material:{Name:"minecraft:oak_planks"}} replace
 setblock 10 -60 -20 create_contour:contour_crenellation{Material:{Name:"minecraft:oak_planks"}} replace
-setblock 5 -54 -13 minecraft:barrier
-tp @s 5.5 -53 -12.5 180 42
+setblock 5 -55 -18 minecraft:barrier
+tp @s 5.5 -54 -17.5 180 45

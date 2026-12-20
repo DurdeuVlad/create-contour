@@ -9,5 +9,5 @@ setblock 0 -60 -21 create_contour:contour_stairs[facing=north,half=top,shape=str
 setblock 3 -60 -21 create_contour:contour_stairs[facing=east,half=top,shape=straight]{Material:{Name:"minecraft:polished_andesite"}} replace
 setblock 6 -60 -21 create_contour:contour_stairs[facing=south,half=top,shape=straight]{Material:{Name:"minecraft:polished_andesite"}} replace
 setblock 9 -60 -21 create_contour:contour_stairs[facing=west,half=top,shape=straight]{Material:{Name:"minecraft:polished_andesite"}} replace
-setblock 4 -57 -15 minecraft:barrier
-tp @s 4.5 -56 -14.5 180 30
+setblock 4 -56 -17 minecraft:barrier
+tp @s 4.5 -55 -16.5 180 40
