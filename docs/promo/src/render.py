@@ -48,9 +48,10 @@ def title_card(brand,hero):
       <div class="eyebrow">{brand['eyebrow']}</div><div class="word">{brand['name']}</div><div class="tag">{brand['tagline']}</div><div>{chips(brand)}</div></div></div>"""
     return page(brand,body,W,H,css),W,H
 
-def feature_card(brand,shot,title,text,num=None,focus="center",labels=()):
+def feature_card(brand,shot,title,text,num=None,focus="center",labels=(),zoom=None):
     W,H=1920,1080; IH=890
-    css=f""".hero{{position:absolute;left:0;top:0;width:{W}px;height:{IH}px;background:url({uri(shot)}) {focus}/cover}}
+    bgsize=f"{zoom*100:.0f}% auto" if zoom else "cover"
+    css=f""".hero{{position:absolute;left:0;top:0;width:{W}px;height:{IH}px;background:url({uri(shot)}) {focus}/{bgsize} no-repeat}}
     .bar{{position:absolute;left:0;top:{IH}px;width:{W}px;height:{H-IH}px;background:var(--bg);border-top:6px solid var(--accent)}}
     .cap{{position:absolute;left:84px;right:430px;top:{IH+30}px}}
     .t{{font-family:'Space Grotesk';font-weight:700;font-size:56px;line-height:1.02;color:var(--fg)}} .d{{font-size:29px;color:var(--muted);margin-top:12px;line-height:1.3}}
@@ -79,3 +80,21 @@ def render_all(jobs):
         spec.append({"html":str(hp),"w":w,"h":h,"out":out})
     pathlib.Path('/tmp/promo/_jobs.json').write_text(json.dumps(spec))
     subprocess.run(["node","/tmp/promo/lib/shot.js","/tmp/promo/_jobs.json"],check=True)
+
+def info_card(brand,eyebrow,title,inner,css_extra=""):
+    """Diagram/infographic card, 1920x1080, same family as feature cards."""
+    W,H=1920,1080
+    css=""".top{position:absolute;left:96px;top:70px;right:96px}
+    .eyebrow{font-size:26px} .h{font-family:'Space Grotesk';font-weight:700;font-size:72px;line-height:1.02;margin-top:10px}
+    .inner{position:absolute;left:96px;right:96px;top:270px;bottom:150px}
+    .foot{position:absolute;left:0;right:0;bottom:0;height:110px;border-top:6px solid var(--accent);display:flex;align-items:center;justify-content:flex-end;padding-right:84px;gap:16px;font-family:'Space Grotesk';font-weight:700;font-size:30px}
+    .foot img{width:64px;height:64px;border-radius:12px}
+    .grid{display:grid;gap:28px;height:100%}
+    .box{background:rgba(255,255,255,.05);border:2px solid var(--line);border-radius:22px;padding:30px 34px;position:relative;overflow:hidden}
+    .bt{font-family:'Space Grotesk';font-weight:700;font-size:40px} .bd{font-size:27px;color:var(--muted);line-height:1.35;margin-top:12px}
+    code,.mono{font-family:'DejaVu Sans Mono',monospace}
+    .pill{display:inline-block;font-family:'Space Grotesk';font-weight:700;font-size:26px;padding:4px 18px;border-radius:999px}
+    """+css_extra
+    body=f"""<div class="top"><div class="eyebrow">{eyebrow}</div><div class="h">{title}</div></div><div class="inner">{inner}</div>
+      <div class="foot"><img src="{uri(brand['icon'])}">{brand['short']}</div>"""
+    return page(brand,body,W,H,css),W,H
