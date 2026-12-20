@@ -1,0 +1,43 @@
+function promo:clear
+function promo:setup
+setblock 0 -59 -20 create_contour:contour_stairs[facing=north,half=bottom,shape=straight]{Material:{Name:"minecraft:cherry_planks"}} replace
+setblock 0 -57 -20 create_contour:contour_stairs[facing=north,half=bottom,shape=straight]{Material:{Name:"create:brass_casing"}} replace
+setblock 0 -55 -20 create_contour:contour_stairs[facing=north,half=bottom,shape=straight]{Material:{Name:"minecraft:deepslate_tiles"}} replace
+setblock 0 -53 -20 create_contour:contour_stairs[facing=north,half=bottom,shape=straight]{Material:{Name:"minecraft:cut_copper"}} replace
+setblock 0 -51 -20 create_contour:contour_stairs[facing=north,half=bottom,shape=straight]{Material:{Name:"minecraft:oak_planks"}} replace
+setblock 2 -59 -20 create_contour:contour_slope[facing=north,half=bottom]{Material:{Name:"minecraft:cherry_planks"}} replace
+setblock 2 -57 -20 create_contour:contour_slope[facing=north,half=bottom]{Material:{Name:"create:brass_casing"}} replace
+setblock 2 -55 -20 create_contour:contour_slope[facing=north,half=bottom]{Material:{Name:"minecraft:deepslate_tiles"}} replace
+setblock 2 -53 -20 create_contour:contour_slope[facing=north,half=bottom]{Material:{Name:"minecraft:cut_copper"}} replace
+setblock 2 -51 -20 create_contour:contour_slope[facing=north,half=bottom]{Material:{Name:"minecraft:oak_planks"}} replace
+setblock 4 -59 -20 create_contour:contour_gothic_arch[axis=x]{Material:{Name:"minecraft:cherry_planks"}} replace
+setblock 4 -57 -20 create_contour:contour_gothic_arch[axis=x]{Material:{Name:"create:brass_casing"}} replace
+setblock 4 -55 -20 create_contour:contour_gothic_arch[axis=x]{Material:{Name:"minecraft:deepslate_tiles"}} replace
+setblock 4 -53 -20 create_contour:contour_gothic_arch[axis=x]{Material:{Name:"minecraft:cut_copper"}} replace
+setblock 4 -51 -20 create_contour:contour_gothic_arch[axis=x]{Material:{Name:"minecraft:oak_planks"}} replace
+setblock 6 -59 -20 create_contour:contour_sphere{Material:{Name:"minecraft:cherry_planks"}} replace
+setblock 6 -57 -20 create_contour:contour_sphere{Material:{Name:"create:brass_casing"}} replace
+setblock 6 -55 -20 create_contour:contour_sphere{Material:{Name:"minecraft:deepslate_tiles"}} replace
+setblock 6 -53 -20 create_contour:contour_sphere{Material:{Name:"minecraft:cut_copper"}} replace
+setblock 6 -51 -20 create_contour:contour_sphere{Material:{Name:"minecraft:oak_planks"}} replace
+setblock 8 -59 -20 create_contour:contour_cylinder[axis=z]{Material:{Name:"minecraft:cherry_planks"}} replace
+setblock 8 -57 -20 create_contour:contour_cylinder[axis=z]{Material:{Name:"create:brass_casing"}} replace
+setblock 8 -55 -20 create_contour:contour_cylinder[axis=z]{Material:{Name:"minecraft:deepslate_tiles"}} replace
+setblock 8 -53 -20 create_contour:contour_cylinder[axis=z]{Material:{Name:"minecraft:cut_copper"}} replace
+setblock 8 -51 -20 create_contour:contour_cylinder[axis=z]{Material:{Name:"minecraft:oak_planks"}} replace
+setblock 10 -59 -20 create_contour:contour_dome[facing=down]{Material:{Name:"minecraft:cherry_planks"}} replace
+setblock 10 -57 -20 create_contour:contour_dome[facing=down]{Material:{Name:"create:brass_casing"}} replace
+setblock 10 -55 -20 create_contour:contour_dome[facing=down]{Material:{Name:"minecraft:deepslate_tiles"}} replace
+setblock 10 -53 -20 create_contour:contour_dome[facing=down]{Material:{Name:"minecraft:cut_copper"}} replace
+setblock 10 -51 -20 create_contour:contour_dome[facing=down]{Material:{Name:"minecraft:oak_planks"}} replace
+setblock 12 -59 -20 create_contour:contour_cone[facing=up]{Material:{Name:"minecraft:cherry_planks"}} replace
+setblock 12 -57 -20 create_contour:contour_cone[facing=up]{Material:{Name:"create:brass_casing"}} replace
+setblock 12 -55 -20 create_contour:contour_cone[facing=up]{Material:{Name:"minecraft:deepslate_tiles"}} replace
+setblock 12 -53 -20 create_contour:contour_cone[facing=up]{Material:{Name:"minecraft:cut_copper"}} replace
+setblock 12 -51 -20 create_contour:contour_cone[facing=up]{Material:{Name:"minecraft:oak_planks"}} replace
+setblock 14 -59 -20 create_contour:contour_torus[axis=z]{Material:{Name:"minecraft:cherry_planks"}} replace
+setblock 14 -57 -20 create_contour:contour_torus[axis=z]{Material:{Name:"create:brass_casing"}} replace
+setblock 14 -55 -20 create_contour:contour_torus[axis=z]{Material:{Name:"minecraft:deepslate_tiles"}} replace
+setblock 14 -53 -20 create_contour:contour_torus[axis=z]{Material:{Name:"minecraft:cut_copper"}} replace
+setblock 14 -51 -20 create_contour:contour_torus[axis=z]{Material:{Name:"minecraft:oak_planks"}} replace
+tp @s 7.5 -56.12 -8.5 facing 7.5 -54.5 -19.5
