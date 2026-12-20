@@ -42,3 +42,6 @@ docs/evidence/logs/
 !docs/evidence/manifest.md
 run-gametest/
 .worktrees/
+
+# Promo images are committed on purpose
+!docs/promo/out/
