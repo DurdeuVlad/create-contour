@@ -14,9 +14,8 @@ setblock 3 -57 -20 create_contour:contour_gothic_arch[axis=x] replace
 setblock 0 -56 -20 create_contour:contour_stairs[facing=east,half=bottom,shape=straight] replace
 setblock 4 -56 -20 create_contour:contour_stairs[facing=west,half=bottom,shape=straight] replace
 setblock 1 -56 -20 create_contour:contour_slab[type=bottom] replace
-setblock 2 -56 -20 create_contour:contour_slab[type=bottom] replace
 setblock 3 -56 -20 create_contour:contour_slab[type=bottom] replace
-setblock 2 -55 -20 create_contour:contour_cone[facing=up] replace
+setblock 2 -56 -20 create_contour:contour_cone[facing=up] replace
 setblock -1 -61 -19 create_contour:contour_slab[type=top] replace
 setblock 0 -61 -19 create_contour:contour_slab[type=top] replace
 setblock 1 -61 -19 create_contour:contour_slab[type=top] replace
@@ -38,9 +37,8 @@ setblock 11 -57 -20 create_contour:contour_gothic_arch[axis=x]{Material:{Name:"m
 setblock 8 -56 -20 create_contour:contour_stairs[facing=east,half=bottom,shape=straight]{Material:{Name:"minecraft:dark_oak_planks"}} replace
 setblock 12 -56 -20 create_contour:contour_stairs[facing=west,half=bottom,shape=straight]{Material:{Name:"minecraft:dark_oak_planks"}} replace
 setblock 9 -56 -20 create_contour:contour_slab[type=bottom]{Material:{Name:"minecraft:dark_oak_planks"}} replace
-setblock 10 -56 -20 create_contour:contour_slab[type=bottom]{Material:{Name:"minecraft:dark_oak_planks"}} replace
 setblock 11 -56 -20 create_contour:contour_slab[type=bottom]{Material:{Name:"minecraft:dark_oak_planks"}} replace
-setblock 10 -55 -20 create_contour:contour_cone[facing=up]{Material:{Name:"minecraft:cut_copper"}} replace
+setblock 10 -56 -20 create_contour:contour_cone[facing=up]{Material:{Name:"minecraft:cut_copper"}} replace
 setblock 7 -61 -19 create_contour:contour_slab[type=top]{Material:{Name:"minecraft:deepslate_tiles"}} replace
 setblock 8 -61 -19 create_contour:contour_slab[type=top]{Material:{Name:"minecraft:deepslate_tiles"}} replace
 setblock 9 -61 -19 create_contour:contour_slab[type=top]{Material:{Name:"minecraft:deepslate_tiles"}} replace
@@ -48,4 +46,5 @@ setblock 10 -61 -19 create_contour:contour_slab[type=top]{Material:{Name:"minecr
 setblock 11 -61 -19 create_contour:contour_slab[type=top]{Material:{Name:"minecraft:deepslate_tiles"}} replace
 setblock 12 -61 -19 create_contour:contour_slab[type=top]{Material:{Name:"minecraft:deepslate_tiles"}} replace
 setblock 13 -61 -19 create_contour:contour_slab[type=top]{Material:{Name:"minecraft:deepslate_tiles"}} replace
-tp @s 6.5 -59.12 -8.5 facing 6.5 -57.5 -19.5
+fill -8 -61 -23 20 -48 -23 minecraft:light_gray_concrete
+tp @s 6.5 -59.019999999999996 -10.5 180 0

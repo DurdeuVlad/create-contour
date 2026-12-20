@@ -136,4 +136,10 @@ setblock 22 -56 -19 create_contour:contour_slab[type=bottom]{Material:{Name:"min
 setblock 23 -56 -21 create_contour:contour_slab[type=bottom]{Material:{Name:"minecraft:dark_oak_planks"}} replace
 setblock 23 -56 -20 create_contour:contour_slab[type=bottom]{Material:{Name:"minecraft:dark_oak_planks"}} replace
 setblock 23 -56 -19 create_contour:contour_slab[type=bottom]{Material:{Name:"minecraft:dark_oak_planks"}} replace
-tp @s 31.5 -56.62 -8.5 facing 22.5 -56.5 -19.5
+place feature minecraft:fancy_oak 14 -60 -27
+place feature minecraft:oak 29 -60 -26
+place feature minecraft:birch 16 -60 -14
+place feature minecraft:flower_plain 25 -60 -14
+place feature minecraft:flower_plain 18 -60 -19
+time set 11000
+tp @s 29.5 -58.419999999999995 -11.5 135 -8

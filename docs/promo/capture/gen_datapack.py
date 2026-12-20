@@ -18,7 +18,7 @@ setup=["gamerule doDaylightCycle false","gamerule doWeatherCycle false","gamerul
  "gamerule randomTickSpeed 0","weather clear","time set 2000","kill @e[type=!player]","gamemode creative @s",
  "effect give @s night_vision infinite 0 true" ]
 write('setup',setup)
-write('clear',[f"fill -20 {G} -40 40 {G+20} 20 air"])
+write('clear',[f"fill {x} {G} -40 {x+9} {G+24} 20 air" for x in range(-20,40,10)]+[f"fill -20 {G-1} -40 40 {G-1} 20 grass_block" ]+["kill @e[type=item]"])
 
 # Shot 1: shape x material matrix
 shapes=[("contour_stairs","facing=north,half=bottom,shape=straight"),("contour_slope","facing=north,half=bottom"),
@@ -29,9 +29,11 @@ L=["function promo:clear","function promo:setup"]
 z=-20
 for c,(s,p) in enumerate(shapes):
     for r,m in enumerate(reversed(mats)):
-        L.append(blk(c*2,G+1+r*2,z,s,p,m))
-cx=(len(shapes)-1)*2/2+0.5; cy=G+1+(len(mats)-1)+0.5
-L.append(f"tp @s {cx} {cy-1.62} {z+11.5} facing {cx} {cy} {z+0.5}")
+        L.append(blk(c*2,G+r*2,z,s,p,m))
+L.append(f"fill -8 {G-1} {z-2} 22 {G+14} {z-2} minecraft:light_gray_concrete")
+L.append(f"fill -8 {G-1} {z-1} 22 {G-1} {z+12} minecraft:light_gray_concrete")
+cx=(len(shapes)-1)*2/2+0.5; cy=G+(len(mats)-1)+0.5
+L.append(f"tp @s {cx} {cy-1.62} {z+8.7} 180 0")
 write('shot1_matrix',L)
 
 # Shot 4: before / after facade. left = blank shapes, right = painted
@@ -44,12 +46,13 @@ def facade(ox,z,painted):
     for dx in (1,2,3): out.append(blk(ox+dx,G+3,z,"contour_gothic_arch","axis=x",m("minecraft:stripped_dark_oak_wood")))
     out.append(blk(ox,G+4,z,"contour_stairs","facing=east,half=bottom,shape=straight",m("minecraft:dark_oak_planks")))
     out.append(blk(ox+4,G+4,z,"contour_stairs","facing=west,half=bottom,shape=straight",m("minecraft:dark_oak_planks")))
-    for dx in (1,2,3): out.append(blk(ox+dx,G+4,z,"contour_slab","type=bottom",m("minecraft:dark_oak_planks")))
-    out.append(blk(ox+2,G+5,z,"contour_cone","facing=up",m("minecraft:cut_copper")))
+    for dx in (1,3): out.append(blk(ox+dx,G+4,z,"contour_slab","type=bottom",m("minecraft:dark_oak_planks")))
+    out.append(blk(ox+2,G+4,z,"contour_cone","facing=up",m("minecraft:cut_copper")))
     for dx in range(-1,6): out.append(blk(ox+dx,G-1,z+1,"contour_slab","type=top",m("minecraft:deepslate_tiles")))
     return out
 L=["function promo:clear","function promo:setup"]+facade(0,-20,False)+facade(8,-20,True)
-L.append(f"tp @s 6.5 {G+2.5-1.62} -8.5 facing 6.5 {G+2.5} -19.5")
+L.append(f"fill -8 {G-1} -23 20 {G+12} -23 minecraft:light_gray_concrete")
+L.append(f"tp @s 6.5 {G+2.6-1.62} -10.5 180 0")
 write('shot4_before_after',L)
 print("ok",OUT)
 
@@ -80,18 +83,22 @@ L.append(blk(x0+2,G+7,z0+2,"contour_pyramid","half=bottom",ROOF))
 L.append(blk(x0+2,G+8,z0+2,"contour_finial","facing=up",ACC))
 for i in range(1,4):  # inner roof fill so no holes from below
     for j in range(1,4): L.append(blk(x0+i,G+4,z0+j,"contour_slab","type=bottom",ROOF))
-L.append(f"tp @s {x0+11.5} {G+5-1.62} {z0+13.5} facing {x0+2.5} {G+3.5} {z0+2.5}")
+L+=[f"place feature minecraft:fancy_oak {x0-6} {G} {z0-5}",f"place feature minecraft:oak {x0+9} {G} {z0-4}",f"place feature minecraft:birch {x0-4} {G} {z0+8}",
+    f"place feature minecraft:flower_plain {x0+5} {G} {z0+8}",f"place feature minecraft:flower_plain {x0-2} {G} {z0+3}","time set 11000"]
+L.append(f"tp @s {x0+9.5} {G+3.2-1.62} {z0+10.5} 135 -8")
 write('shot3_pavilion',L)
 
 # Shot 2: Contour Placer in hand, half-built arch wall in front
 L=["function promo:clear","function promo:setup"]
+for dx in range(-2,9):
+  for dz in range(-20,-15):
+    L.append(blk(dx,G-1,dz,"contour_slab","type=top",BASE))
 for dx in range(0,7):
-    L.append(blk(dx,G-1,-20,"contour_slab","type=top",BASE))
     if dx in (0,6):
         for dy in range(3): L.append(blk(dx,G+dy,-20,"contour_pillar","axis=y","minecraft:polished_andesite"))
 for dx in (1,2): L.append(blk(dx,G+2,-20,"contour_gothic_arch","axis=x","minecraft:polished_andesite"))
 L+=["clear @s","give @s create_contour:contour_placer 1","item replace entity @s hotbar.1 with minecraft:polished_andesite 64",
     "item replace entity @s hotbar.2 with minecraft:cut_copper 64","item replace entity @s hotbar.3 with minecraft:oak_planks 64",
-    f"tp @s 4.5 {G} -16.5 facing 4.0 {G+2.0} -20.5"]
+    f"tp @s 3.5 {G} -15.5 180 32"]
 write('shot2_placer',L)
 print('ok2')
