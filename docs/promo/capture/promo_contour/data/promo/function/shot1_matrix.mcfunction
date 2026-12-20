@@ -42,4 +42,5 @@ setblock 14 -54 -20 create_contour:contour_torus[axis=z]{Material:{Name:"minecra
 setblock 14 -52 -20 create_contour:contour_torus[axis=z]{Material:{Name:"minecraft:oak_planks"}} replace
 fill -8 -61 -22 22 -46 -22 minecraft:light_gray_concrete
 fill -8 -61 -21 22 -61 -8 minecraft:light_gray_concrete
-tp @s 7.5 -57.12 -11.3 180 0
+setblock 7 -58 -11 minecraft:barrier
+tp @s 7.5 -57 -10.5 180 0

@@ -33,7 +33,8 @@ for c,(s,p) in enumerate(shapes):
 L.append(f"fill -8 {G-1} {z-2} 22 {G+14} {z-2} minecraft:light_gray_concrete")
 L.append(f"fill -8 {G-1} {z-1} 22 {G-1} {z+12} minecraft:light_gray_concrete")
 cx=(len(shapes)-1)*2/2+0.5; cy=G+(len(mats)-1)+0.5
-L.append(f"tp @s {cx} {cy-1.62} {z+8.7} 180 0")
+L.append(f"setblock {int(cx//1)} {G+2} {z+9} minecraft:barrier")
+L.append(f"tp @s {cx} {G+3} {z+9.5} 180 0")
 write('shot1_matrix',L)
 
 # Shot 4: before / after facade. left = blank shapes, right = painted
@@ -83,9 +84,10 @@ L.append(blk(x0+2,G+7,z0+2,"contour_pyramid","half=bottom",ROOF))
 L.append(blk(x0+2,G+8,z0+2,"contour_finial","facing=up",ACC))
 for i in range(1,4):  # inner roof fill so no holes from below
     for j in range(1,4): L.append(blk(x0+i,G+4,z0+j,"contour_slab","type=bottom",ROOF))
-L+=[f"place feature minecraft:fancy_oak {x0-6} {G} {z0-5}",f"place feature minecraft:oak {x0+9} {G} {z0-4}",f"place feature minecraft:birch {x0-4} {G} {z0+8}",
-    f"place feature minecraft:flower_plain {x0+5} {G} {z0+8}",f"place feature minecraft:flower_plain {x0-2} {G} {z0+3}","time set 11000"]
-L.append(f"tp @s {x0+9.5} {G+3.2-1.62} {z0+10.5} 135 -8")
+L+=[f"place feature minecraft:fancy_oak {x0+10} {G} {z0-6}",f"place feature minecraft:oak {x0-8} {G} {z0-3}",f"place feature minecraft:oak {x0+12} {G} {z0+6}",
+    f"place feature minecraft:flower_plain {x0-3} {G} {z0+7}",f"place feature minecraft:flower_plain {x0+6} {G} {z0+7}","time set 11000"]
+L.append(f"setblock {x0-7} {G+1} {z0+10} minecraft:barrier")
+L.append(f"tp @s {x0-6.5} {G+2} {z0+10.5} -131.6 -10")
 write('shot3_pavilion',L)
 
 # Shot 2: Contour Placer in hand, half-built arch wall in front
@@ -99,6 +101,6 @@ for dx in range(0,7):
 for dx in (1,2): L.append(blk(dx,G+2,-20,"contour_gothic_arch","axis=x","minecraft:polished_andesite"))
 L+=["clear @s","give @s create_contour:contour_placer 1","item replace entity @s hotbar.1 with minecraft:polished_andesite 64",
     "item replace entity @s hotbar.2 with minecraft:cut_copper 64","item replace entity @s hotbar.3 with minecraft:oak_planks 64",
-    f"tp @s 3.5 {G} -15.5 180 32"]
+    f"tp @s 3.5 {G} -14.5 -149 -18"]
 write('shot2_placer',L)
 print('ok2')
