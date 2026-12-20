@@ -112,16 +112,16 @@ def stage(z=-20,w=(-6,26),h=14):
 def cam(x,y,z,yaw,pitch):  # y = feet; barrier under feet keeps the camera height
     return [f"setblock {int(x//1)} {int(y)-1} {int(z//1)} minecraft:barrier", f"tp @s {x} {y} {z} {yaw} {pitch}"]
 
-# Catalogue pages: every shape in its default state, 10 per row, 3 rows, one material per page
+# Catalogue pages: every shape in its default state on a floor grid (6 x 5), seen from above at 3/4
 pages=[ALL[i:i+30] for i in range(0,len(ALL),30)]
 pmats=["minecraft:oak_planks","minecraft:cut_copper","minecraft:deepslate_tiles","minecraft:cherry_planks"]
 for n,pg in enumerate(pages,1):
-    L=["function promo:clear","function promo:setup"]+stage()
-    for i,s in enumerate(pg):
-        L.append(blk((i%10)*2,G+(2-i//10)*2,-20,s,"",pmats[(n-1)%4]))
-    L+=cam(9.5,G+1,-7.5,180,0)
+    L=["function promo:clear","function promo:setup",f"fill -10 {G-1} -40 30 {G-1} 0 {WALL}"]
+    for i,s_ in enumerate(pg):
+        L.append(blk((i%6)*2,G,-28+(i//6)*2,s_,"",pmats[(n-1)%4]))
+    L+=cam(5.5,G+7,-12.5,180,42)
     write(f'cat{n}',L)
-open(os.path.join(OUT,'catalogue.txt'),'w').write("\n".join(f"cat{n}: "+", ".join(s[8:] for s in pg) for n,pg in enumerate(pages,1)))
+open(os.path.join(OUT,'catalogue.txt'),'w').write("\n".join(f"cat{n}: "+", ".join(x[8:] for x in pg) for n,pg in enumerate(pages,1)))
 
 # Layers / slices stacking like snow
 L=["function promo:clear","function promo:setup"]+stage()
@@ -135,7 +135,7 @@ write('layers',L)
 L=["function promo:clear","function promo:setup",f"fill -2 {G-3} -24 12 {G-1} -14 minecraft:prismarine_bricks",f"fill -1 {G-2} -23 11 {G-1} -15 minecraft:water"]
 for i,s in enumerate(["contour_stairs","contour_slope","contour_slab","contour_sphere","contour_dome","contour_pillar"]):
     L.append(f"setblock {i*2} {G-1} -19 create_contour:{s}[waterlogged=true]{{Material:{{Name:\"minecraft:mossy_stone_bricks\"}}}} replace")
-L+=cam(5.5,G+2,-9.5,180,22)
+L+=cam(5.5,G+2,-12.5,180,30)
 write('water',L)
 
 # Doors: closed row, open row, iron door on a lever
@@ -146,17 +146,16 @@ for i,(d,m) in enumerate(doors):
         L.append(blk(i*3,G+(1 if half=="upper" else 0),-20,d,f"facing=south,half={half},hinge=left,open=false,powered=false",m))
         L.append(blk(i*3+12,G+(1 if half=="upper" else 0),-20,d,f"facing=south,half={half},hinge=left,open=true,powered=false",m))
 L.append(blk(24,G,-20,"contour_trapdoor","facing=south,half=bottom,open=false",  "minecraft:dark_oak_planks"))
-L+=cam(11,G+0.6,-8.5,180,0)
+L+=cam(12,G+3,-5.5,180,18)
 write('doors',L)
 
-# Orientation: one stair in every facing/half, Create wrench in hand
-L=["function promo:clear","function promo:setup"]+stage()
+# Orientation: one stair in every facing and half, 3/4 view
+L=["function promo:clear","function promo:setup",f"fill -10 {G-1} -40 30 {G-1} 0 {WALL}"]
 i=0
 for half in ("bottom","top"):
     for f in ("north","east","south","west"):
-        L.append(blk(i*2,G+(0 if half=="bottom" else 2),-20,"contour_stairs",f"facing={f},half={half},shape=straight","minecraft:polished_andesite")); i+=1
-L=L[:]  # place rows: first row bottom halves at x 0..6, second row top halves at x 8..14 -> keep simple grid
-L+=["clear @s","give @s create:wrench 1"]+cam(7.5,G,-13.5,180,-12)
+        L.append(blk((i%4)*3,G+(0 if half=="bottom" else 0),-24+(i//4)*3,"contour_stairs",f"facing={f},half={half},shape=straight","minecraft:polished_andesite")); i+=1
+L+=cam(4.5,G+4,-14.5,180,30)
 write('orient',L)
 
 # Kinetic cogwheels: painted Contour cogwheels driven by a creative motor
@@ -164,8 +163,8 @@ L=["function promo:clear","function promo:setup"]+stage()
 L.append(f"setblock 0 {G+2} -20 create:creative_motor[facing=south]")
 cm=["minecraft:oak_planks","minecraft:cut_copper","minecraft:deepslate_tiles","minecraft:cherry_planks","create:brass_casing","minecraft:quartz_block"]
 for i,m in enumerate(cm):
-    L.append(blk(i,G+2+(i%2),-19,"contour_cogwheel","axis=z",m))
-L+=cam(3,G+1,-14.5,180,-5)
+    L.append(blk(i,G+2,-19,"contour_cogwheel","axis=z",m))
+L+=cam(0.5,G+1,-15.5,-160,-5)
 write('cogs',L)
 
 # Medieval house front: half-timber, beams, louvers, sills, awning

@@ -19,5 +19,5 @@ setblock 21 -60 -20 create_contour:contour_iron_door[facing=south,half=lower,hin
 setblock 9 -59 -20 create_contour:contour_iron_door[facing=south,half=upper,hinge=left,open=false,powered=false]{Material:{Name:"minecraft:cut_copper"}} replace
 setblock 21 -59 -20 create_contour:contour_iron_door[facing=south,half=upper,hinge=left,open=true,powered=false]{Material:{Name:"minecraft:cut_copper"}} replace
 setblock 24 -60 -20 create_contour:contour_trapdoor[facing=south,half=bottom,open=false]{Material:{Name:"minecraft:dark_oak_planks"}} replace
-setblock 11 -60 -9 minecraft:barrier
-tp @s 11 -59.4 -8.5 180 0
+setblock 12 -58 -6 minecraft:barrier
+tp @s 12 -57 -5.5 180 18
