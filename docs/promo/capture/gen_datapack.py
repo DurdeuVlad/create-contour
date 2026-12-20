@@ -101,6 +101,6 @@ for dx in range(0,7):
 for dx in (1,2): L.append(blk(dx,G+2,-20,"contour_gothic_arch","axis=x","minecraft:polished_andesite"))
 L+=["clear @s","give @s create_contour:contour_placer 1","item replace entity @s hotbar.1 with minecraft:polished_andesite 64",
     "item replace entity @s hotbar.2 with minecraft:cut_copper 64","item replace entity @s hotbar.3 with minecraft:oak_planks 64",
-    f"tp @s 3.5 {G} -14.5 -149 -18"]
+    f"tp @s 4.5 {G} -15.5 -153.4 -17"]
 write('shot2_placer',L)
 print('ok2')

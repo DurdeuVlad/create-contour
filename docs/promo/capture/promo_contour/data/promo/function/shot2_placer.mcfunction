@@ -68,4 +68,4 @@ give @s create_contour:contour_placer 1
 item replace entity @s hotbar.1 with minecraft:polished_andesite 64
 item replace entity @s hotbar.2 with minecraft:cut_copper 64
 item replace entity @s hotbar.3 with minecraft:oak_planks 64
-tp @s 3.5 -60 -14.5 -149 -18
+tp @s 4.5 -60 -15.5 -153.4 -17
