@@ -158,3 +158,23 @@
 [21Dec2026 00:39:41.867] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev: Running function promo:shot4_before_after]
 [21Dec2026 00:39:41.875] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Running function promo:shot4_before_after
 [21Dec2026 00:39:49.525] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Saved screenshot as 2026-12-21_00.39.49.png
+[21Dec2026 00:41:41.884] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev: Reloading!]
+[21Dec2026 00:41:41.894] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Reloading!
+[21Dec2026 00:41:42.173] [Server thread/INFO] [net.minecraft.world.item.crafting.RecipeManager/]: Loaded 3054 recipes
+[21Dec2026 00:41:42.230] [Server thread/INFO] [net.minecraft.advancements.AdvancementTree/]: Loaded 2506 advancements
+[21Dec2026 00:41:43.006] [Render thread/INFO] [net.minecraft.advancements.AdvancementTree/]: Loaded 29 advancements
+[21Dec2026 00:41:49.498] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev: Running function promo:shot1_matrix]
+[21Dec2026 00:41:49.510] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Running function promo:shot1_matrix
+[21Dec2026 00:41:53.677] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev: Running function promo:shot1_matrix]
+[21Dec2026 00:41:53.692] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Running function promo:shot1_matrix
+[21Dec2026 00:42:01.359] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Saved screenshot as 2026-12-21_00.42.01.png
+[21Dec2026 00:42:07.027] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev: Running function promo:shot2_placer]
+[21Dec2026 00:42:07.028] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Running function promo:shot2_placer
+[21Dec2026 00:42:11.210] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev: Running function promo:shot2_placer]
+[21Dec2026 00:42:11.211] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Running function promo:shot2_placer
+[21Dec2026 00:42:18.577] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Saved screenshot as 2026-12-21_00.42.18.png
+[21Dec2026 00:42:23.896] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev: Running function promo:shot3_pavilion]
+[21Dec2026 00:42:23.897] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Running function promo:shot3_pavilion
+[21Dec2026 00:42:28.158] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev: Running function promo:shot3_pavilion]
+[21Dec2026 00:42:28.159] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Running function promo:shot3_pavilion
+[21Dec2026 00:42:35.857] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Saved screenshot as 2026-12-21_00.42.35.png
