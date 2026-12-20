@@ -90,17 +90,14 @@ L.append(f"setblock {x0-7} {G+1} {z0+10} minecraft:barrier")
 L.append(f"tp @s {x0-6.5} {G+2} {z0+10.5} -131.6 -10")
 write('shot3_pavilion',L)
 
-# Shot 2: Contour Placer in hand, half-built arch wall in front
+# Shot 2: Contour Placer in hand, aiming at the next free spot of a half-built copper roof line
 L=["function promo:clear","function promo:setup"]
-for dx in range(-2,9):
-  for dz in range(-20,-15):
-    L.append(blk(dx,G-1,dz,"contour_slab","type=top",BASE))
-for dx in range(0,7):
-    if dx in (0,6):
-        for dy in range(3): L.append(blk(dx,G+dy,-20,"contour_pillar","axis=y","minecraft:polished_andesite"))
-for dx in (1,2): L.append(blk(dx,G+2,-20,"contour_gothic_arch","axis=x","minecraft:polished_andesite"))
-L+=["clear @s","give @s create_contour:contour_placer 1","item replace entity @s hotbar.1 with minecraft:polished_andesite 64",
-    "item replace entity @s hotbar.2 with minecraft:cut_copper 64","item replace entity @s hotbar.3 with minecraft:oak_planks 64",
-    f"tp @s 4.5 {G} -15.5 -153.4 -17"]
+L.append(f"fill -6 {G-1} -21 14 {G+10} -21 minecraft:light_gray_concrete")
+L.append(f"fill -6 {G-1} -20 14 {G-1} -12 minecraft:light_gray_concrete")
+L.append(f"fill 0 {G} -18 8 {G} -18 minecraft:polished_andesite")
+for x in range(0,5): L.append(blk(x,G+1,-18,"contour_slope","facing=south,half=bottom","minecraft:cut_copper"))
+L+=["clear @s","give @s create_contour:contour_placer 1","item replace entity @s hotbar.1 with minecraft:cut_copper 64",
+    "item replace entity @s hotbar.2 with minecraft:polished_andesite 64","item replace entity @s hotbar.3 with minecraft:oak_planks 64",
+    f"tp @s 4.5 {G} -14.5 -163.6 10"]
 write('shot2_placer',L)
 print('ok2')
