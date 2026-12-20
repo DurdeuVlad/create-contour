@@ -29,3 +29,10 @@ Fullscreen (F11), default resource pack, no shaders.
 3. Copy `promo_contour/` into `run/saves/promo/datapacks/`, then run `/reload`.
 4. Per shot: `/function promo:<name>`, wait 3 s for chunks, F1 (if HUD hidden), F2, F1.
 5. Screenshots land in `run/screenshots/`.
+
+## Full-mod scenes (round 2)
+
+`cat1`..`cat4` show every shape (default state, one material per page; names per page in
+`promo_contour/catalogue.txt`). `layers`, `water`, `doors`, `orient` (Create wrench in hand,
+HUD visible), `cogs` (painted Contour cogwheels on a creative motor), `medieval`, `industrial`.
+Run each function twice, 1 s apart, so the camera lands on its barrier.

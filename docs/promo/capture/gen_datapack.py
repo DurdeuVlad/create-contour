@@ -101,3 +101,102 @@ L+=["clear @s","give @s create_contour:contour_placer 1","item replace entity @s
     f"tp @s 4.5 {G} -14.5 -163.6 10"]
 write('shot2_placer',L)
 print('ok2')
+
+# ---------- Full-mod coverage (round 2) ----------
+import glob
+ALL=sorted(os.path.basename(p)[:-5] for p in glob.glob(os.path.join(os.path.dirname(__file__),'../../../src/main/resources/assets/create_contour/blockstates/*.json')))
+ALL=[s for s in ALL if s not in ("contour_blank","contour_ghost")]
+WALL="minecraft:light_gray_concrete"
+def stage(z=-20,w=(-6,26),h=14):
+    return [f"fill {w[0]} {G-1} {z-2} {w[1]} {G+h} {z-2} {WALL}", f"fill {w[0]} {G-1} {z-1} {w[1]} {G-1} {z+14} {WALL}"]
+def cam(x,y,z,yaw,pitch):  # y = feet; barrier under feet keeps the camera height
+    return [f"setblock {int(x//1)} {int(y)-1} {int(z//1)} minecraft:barrier", f"tp @s {x} {y} {z} {yaw} {pitch}"]
+
+# Catalogue pages: every shape in its default state, 10 per row, 3 rows, one material per page
+pages=[ALL[i:i+30] for i in range(0,len(ALL),30)]
+pmats=["minecraft:oak_planks","minecraft:cut_copper","minecraft:deepslate_tiles","minecraft:cherry_planks"]
+for n,pg in enumerate(pages,1):
+    L=["function promo:clear","function promo:setup"]+stage()
+    for i,s in enumerate(pg):
+        L.append(blk((i%10)*2,G+(2-i//10)*2,-20,s,"",pmats[(n-1)%4]))
+    L+=cam(9.5,G+1,-7.5,180,0)
+    write(f'cat{n}',L)
+open(os.path.join(OUT,'catalogue.txt'),'w').write("\n".join(f"cat{n}: "+", ".join(s[8:] for s in pg) for n,pg in enumerate(pages,1)))
+
+# Layers / slices stacking like snow
+L=["function promo:clear","function promo:setup"]+stage()
+for i in range(8):
+    L.append(blk(i*2,G,-20,"contour_layers",f"layers={i+1}","minecraft:cut_copper"))
+    L.append(blk(i*2,G+3,-20,"contour_half_layer",f"layers={min(i+1,8)}","minecraft:oak_planks"))
+L+=cam(7.5,G+0.5,-10.5,180,-8)
+write('layers',L)
+
+# Waterlogged shapes in a pool
+L=["function promo:clear","function promo:setup",f"fill -2 {G-3} -24 12 {G-1} -14 minecraft:prismarine_bricks",f"fill -1 {G-2} -23 11 {G-1} -15 minecraft:water"]
+for i,s in enumerate(["contour_stairs","contour_slope","contour_slab","contour_sphere","contour_dome","contour_pillar"]):
+    L.append(f"setblock {i*2} {G-1} -19 create_contour:{s}[waterlogged=true]{{Material:{{Name:\"minecraft:mossy_stone_bricks\"}}}} replace")
+L+=cam(5.5,G+2,-9.5,180,22)
+write('water',L)
+
+# Doors: closed row, open row, iron door on a lever
+L=["function promo:clear","function promo:setup"]+stage()
+doors=[("contour_door","minecraft:spruce_planks"),("contour_sliding_door","minecraft:birch_planks"),("contour_folding_door","minecraft:cherry_planks"),("contour_iron_door","minecraft:cut_copper")]
+for i,(d,m) in enumerate(doors):
+    for half in ("lower","upper"):
+        L.append(blk(i*3,G+(1 if half=="upper" else 0),-20,d,f"facing=south,half={half},hinge=left,open=false,powered=false",m))
+        L.append(blk(i*3+12,G+(1 if half=="upper" else 0),-20,d,f"facing=south,half={half},hinge=left,open=true,powered=false",m))
+L.append(blk(24,G,-20,"contour_trapdoor","facing=south,half=bottom,open=false",  "minecraft:dark_oak_planks"))
+L+=cam(11,G+0.6,-8.5,180,0)
+write('doors',L)
+
+# Orientation: one stair in every facing/half, Create wrench in hand
+L=["function promo:clear","function promo:setup"]+stage()
+i=0
+for half in ("bottom","top"):
+    for f in ("north","east","south","west"):
+        L.append(blk(i*2,G+(0 if half=="bottom" else 2),-20,"contour_stairs",f"facing={f},half={half},shape=straight","minecraft:polished_andesite")); i+=1
+L=L[:]  # place rows: first row bottom halves at x 0..6, second row top halves at x 8..14 -> keep simple grid
+L+=["clear @s","give @s create:wrench 1"]+cam(7.5,G,-13.5,180,-12)
+write('orient',L)
+
+# Kinetic cogwheels: painted Contour cogwheels driven by a creative motor
+L=["function promo:clear","function promo:setup"]+stage()
+L.append(f"setblock 0 {G+2} -20 create:creative_motor[facing=south]")
+cm=["minecraft:oak_planks","minecraft:cut_copper","minecraft:deepslate_tiles","minecraft:cherry_planks","create:brass_casing","minecraft:quartz_block"]
+for i,m in enumerate(cm):
+    L.append(blk(i,G+2+(i%2),-19,"contour_cogwheel","axis=z",m))
+L+=cam(3,G+1,-14.5,180,-5)
+write('cogs',L)
+
+# Medieval house front: half-timber, beams, louvers, sills, awning
+L=["function promo:clear","function promo:setup","time set 11500"]
+x0=0
+for x in range(x0,x0+9):
+    for y in range(0,6):
+        L.append(f"setblock {x} {G+y} -22 minecraft:white_terracotta")
+for x in (x0,x0+4,x0+8):
+    for y in range(0,6): L.append(blk(x,G+y,-21,"contour_beam","axis=y","minecraft:stripped_dark_oak_log"))
+for x in range(x0+1,x0+8):
+    if x==x0+4: continue
+    L.append(blk(x,G+2,-21,"contour_half_timber","diag_rising=true,facing=south","minecraft:stripped_dark_oak_log"))
+    L.append(blk(x,G+5,-21,"contour_beam","axis=x","minecraft:stripped_dark_oak_log"))
+for x in (x0+2,x0+6):
+    L.append(blk(x,G+3,-21,"contour_louver","facing=south","minecraft:spruce_planks")); L.append(blk(x,G+2,-20,"contour_sill","facing=south","minecraft:spruce_planks"))
+for x in range(x0-1,x0+10): L.append(blk(x,G+6,-21,"contour_slope","facing=north,half=bottom","minecraft:dark_oak_planks"))
+for y in (0,1): L.append(blk(x0+4,G+y,-20,"contour_door",f"facing=south,half={'lower' if y==0 else 'upper'},hinge=left,open=false,powered=false","minecraft:spruce_planks"))
+L.append(blk(x0+4,G+2,-20,"contour_awning","facing=south","minecraft:red_wool"))
+L+=cam(4.5,G+1,-12.5,180,-10)
+write('medieval',L)
+
+# Industrial: catwalk, handrail, I-beams, truss, smokestack, pipe caps
+L=["function promo:clear","function promo:setup"]+stage()
+for x in range(0,12): L.append(blk(x,G+3,-19,"contour_catwalk","axis=x","minecraft:iron_block"))
+for x in range(0,12): L.append(blk(x,G+4,-19,"contour_handrail","facing=south","minecraft:iron_block"))
+for x in (0,5,11):
+    for y in range(0,3): L.append(blk(x,G+y,-19,"contour_i_beam","axis=y","minecraft:cut_copper"))
+for x in range(0,12): L.append(blk(x,G+6,-20,"contour_truss","facing=south","create:brass_casing"))
+for y in range(0,9): L.append(blk(14,G+y,-20,"contour_smokestack","axis=y","minecraft:bricks"))
+L.append(blk(3,G+4,-20,"contour_pipe_cap","facing=up","minecraft:cut_copper"))
+L+=cam(7,G+2,-8.5,180,0)
+write('industrial',L)
+print('round2', len(ALL),'shapes,',len(pages),'pages')
