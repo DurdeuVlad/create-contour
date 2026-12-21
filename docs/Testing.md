@@ -223,3 +223,30 @@ Notes:            <assumptions, flakes, follow-up issue>
   type and the decal uses `rendertype_text` at full-bright UV2 so
   both stay readable; the screen icon is small by design (~3px on
   the model's screen).
+
+## Handheld tools evidence (issue #36, 2026-12-21)
+
+- CI run 50769788856 (PR #37, GitHub Actions, ubuntu-latest):
+  `./gradlew build` BUILD SUCCESSFUL; `./gradlew runGameTestServer`:
+  `178 GAME TESTS COMPLETE`, `All 178 required tests passed` (173
+  previous + 5 `ContourTextureGunGameTests`: load from blocks, paint +
+  refund, strip + refund, empty-gun RMB strip in creative, byte
+  occupant targeting).
+- Same run, job "In-game tool screenshots (xvfb)": real NeoForge dev
+  client under xvfb + Mesa llvmpipe, `./gradlew runToolShots`
+  (`-Dcreate_contour.toolShots=true`). Log:
+  `[contour-toolshots] paint=SUCCESS strip=SUCCESS paint2=SUCCESS
+  materials=minecraft:oak_planks,create:copycat_base,minecraft:copper_block`
+  then `COMPLETE`. Captures (uploaded as the `tool-screenshots`
+  artifact): `tool-placer-firstperson`, `tool-texturegun-firstperson`,
+  `tool-texturegun-firstperson-kick`, `tool-placer-thirdperson`,
+  `tool-texturegun-thirdperson`, `tool-thirdperson-side`, `tool-gui`,
+  `tool-paint-before`, `tool-paint-after`.
+- Found in game and fixed: the placer's wrapper model returned the
+  wrapped model from `applyTransform`, so ItemRenderer never reached
+  the custom renderer (the issue #32 screen icon never drew); the
+  paint cube in the tank was hidden by the glass until both were drawn
+  in one translucent batch; coplanar cog plates z-fought.
+- NOT RUN: multiplayer (dedicated server + remote client) gesture
+  check, RC2 pack profile, left-hand/offhand visuals, JEI recipe view.
+
