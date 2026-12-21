@@ -76,9 +76,8 @@ public final class ContourToolItemRenderer
 
 	/** Texture gun tank interior centre and the shown block's edge. */
 	private static final Vector3f TANK_PX = new Vector3f(8f, 13.5f, 9f);
-	/** Pose scale (in px) for the tank's block icon; tuned on the in-game
-	 *  capture to a ~3 px cube inside the 4 px tank. */
-	private static final float TANK_BLOCK_PX = 24f;
+	/** Edge of the paint cube floating in the 4 px tank. */
+	private static final float TANK_BLOCK_PX = 2.75f;
 
 	public ContourToolItemRenderer() {
 		super(Minecraft.getInstance().getBlockEntityRenderDispatcher(),
@@ -226,10 +225,14 @@ public final class ContourToolItemRenderer
 		pose.mulPose(Axis.YP.rotationDegrees((t * 3f + kick * 180f) % 360f));
 		float s = TANK_BLOCK_PX / 16f;
 		pose.scale(s, s, s);
-		// same path as the placer's screen icon (GUI transform, so the
-		// block reads as a little isometric cube)
-		mc.getItemRenderer().renderStatic(shown, ItemDisplayContext.GUI,
-			light, overlay, pose, buffer, mc.level, 0);
+		pose.translate(-0.5f, -0.5f, -0.5f);
+		// Same batch as the glass (translucent item sheet, depth sorted):
+		// with separate batches the glass wrote depth first in-game and
+		// hid the cube entirely.
+		BakedModel model = mc.getItemRenderer().getModel(shown, mc.level,
+			null, 0);
+		mc.getItemRenderer().renderModelLists(model, shown, light, overlay,
+			pose, buffer.getBuffer(Sheets.translucentItemSheet()));
 		pose.popPose();
 	}
 
