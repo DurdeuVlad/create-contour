@@ -50,7 +50,7 @@ PAL = {
 }
 GLOW = [hexc("#E6FFFB"), hexc("#8CF7EA"), hexc("#3FD9C9"), hexc("#1E9C92")]
 SCREEN = [hexc("#0A1B1E"), hexc("#10292C"), hexc("#163538")]
-GLASS = [hexc("#E8F7FB", 70), hexc("#F4FDFF", 150), hexc("#BFE3EC", 110)]
+GLASS = [hexc("#E8F7FB", 45), hexc("#F4FDFF", 140), hexc("#BFE3EC", 100)]
 DIAL = [hexc("#F1EEE4"), hexc("#D8D3C4"), hexc("#C0392B"), hexc("#2A2A2A")]
 CLEAR = (0, 0, 0, 0)
 
@@ -313,23 +313,28 @@ def cog_parts(axis, centre, radius, thick_lo, thick_hi, mat, layer="spin",
     tooth = 0.75
     parts = []
 
-    def box(u0, u1, v0, v1, rot=None, s=0):
+    def box(u0, u1, v0, v1, rot=None, s=0, inset=0.0):
+        # coplanar plates z-fight in game: the hub stands 0.1 proud and
+        # the 45-degree bars sit 0.05 inside the straight ones
+        lo, hi = thick_lo + inset, thick_hi - inset
         if axis == "z":
-            frm = [u0, v0, thick_lo]
-            to = [u1, v1, thick_hi]
+            frm = [u0, v0, lo]
+            to = [u1, v1, hi]
             origin = [a, b, (thick_lo + thick_hi) / 2]
         else:
-            frm = [thick_lo, u0, v0]
-            to = [thick_hi, u1, v1]
+            frm = [lo, u0, v0]
+            to = [hi, u1, v1]
             origin = [(thick_lo + thick_hi) / 2, a, b]
         r = (axis, rot, origin) if rot else None
         return El(frm, to, mat, rot=r, layer=layer, seed=seed + s)
 
-    parts.append(box(a - hub, a + hub, b - hub, b + hub, s=1))
+    parts.append(box(a - hub, a + hub, b - hub, b + hub, s=1, inset=-0.1))
     parts.append(box(a - radius, a + radius, b - tooth, b + tooth, s=2))
     parts.append(box(a - tooth, a + tooth, b - radius, b + radius, s=3))
-    parts.append(box(a - radius, a + radius, b - tooth, b + tooth, rot=45, s=4))
-    parts.append(box(a - tooth, a + tooth, b - radius, b + radius, rot=45, s=5))
+    parts.append(box(a - radius, a + radius, b - tooth, b + tooth, rot=45, s=4,
+                     inset=0.05))
+    parts.append(box(a - tooth, a + tooth, b - radius, b + radius, rot=45, s=5,
+                     inset=0.05))
     return parts
 
 
