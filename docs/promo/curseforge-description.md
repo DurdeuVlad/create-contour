@@ -15,6 +15,7 @@
 
 *   **Place blank, paint after.** Shapes start blank. Use any full block on one to paint it.
 *   **The Contour Placer.** A place gun for shapes. Sneak and right-click to pick a shape on its back panel, left-click to place, right-click to swoop a placed shape back into blank ammo and refund its material.
+*   **The Contour Texture Gun.** Sneak and right-click any block to load it as paint, right-click a shape to paint it, left-click to strip a shape back to blank and get its material refunded. Works on doors, panels and panes too.
 *   **Layers stack like snow.** Layers, half-layers and slices grow one step per click when the material matches.
 *   **Everything waterlogs.** Build piers, fountains and flooded ruins without air pockets.
 *   **Any orientation.** The wrench cycles a placed shape through every facing and half.
