@@ -189,6 +189,46 @@ public final class MaterialPolicy {
 	}
 
 	/**
+	 * Texture-gun strip (issue #36): return a painted host to the neutral
+	 * sentinel. The paid ledger is refunded as material items to the
+	 * player (survival only; creative paint was never charged), then
+	 * the host is written neutral with zero paid in one atomic payload.
+	 * Unpainted, frozen or client-side calls change nothing and return
+	 * false.
+	 */
+	public static boolean strip(Level level, ContourPaintable be,
+		@Nullable Player player) {
+		if (level == null || level.isClientSide || be == null || be.isFrozen())
+			return false;
+		BlockState old = be.getMaterial();
+		if (old == null || MaterialSafety.isNeutral(old))
+			return false;
+		int oldPaid = be.getPaidUnits();
+		be.applyPayload(MaterialSafety.neutral(), 0, be.getFacing(),
+			be.isTop());
+		refundPaid(player, old, oldPaid);
+		return true;
+	}
+
+	/**
+	 * Gives back `paid` items of `material` to a survival player,
+	 * dropping what the inventory cannot hold. No-op for creative,
+	 * null players, neutral material or zero paid.
+	 */
+	public static void refundPaid(@Nullable Player player,
+		@Nullable BlockState material, int paid) {
+		if (player == null || paid <= 0 || material == null
+			|| MaterialSafety.isNeutral(material)
+			|| player.getAbilities().instabuild)
+			return;
+		ItemStack refund = new ItemStack(material.getBlock().asItem(), paid);
+		if (refund.isEmpty())
+			return;
+		if (!player.getInventory().add(refund))
+			player.drop(refund, false);
+	}
+
+	/**
 	 * Slab-merge accounting: preserve the old paid ledger and add the
 	 * incoming item's paid unit (or the freshly reserved cost), capped at
 	 * host units. Server-side, after a successful merge only.

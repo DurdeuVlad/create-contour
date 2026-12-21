@@ -287,6 +287,93 @@ public abstract class ContourBlock extends WaterloggedCopycatBlock {
 		return ItemInteractionResult.sidedSuccess(false);
 	}
 
+	// --- issue #36: texture gun targeting (sample / strip) ---
+
+	/** Paint-tool target: the host material channel (occupant #0). */
+	public static final int TARGET_HOST = -1;
+	/** Paint-tool target: nothing paintable under the click. */
+	public static final int TARGET_NONE = -2;
+
+	/**
+	 * The unified occupant index a paint tool aims at, mirroring the
+	 * hand-paint targeting: an extra occupant whose footprint holds the
+	 * hit wins, otherwise the host. Shapes with no extras always aim at
+	 * the host. Boards override (face sheets, no host paint).
+	 */
+	protected int paintTarget(BlockState state, ContourBlockEntity be,
+		BlockHitResult hit, BlockPos pos) {
+		Vec3 local = hit.getLocation().subtract(Vec3.atLowerCornerOf(pos));
+		var occ = be.getOccupants();
+		for (int i = 0; i < occ.size(); i++)
+			if (PanelSlots.inBoxes(occ.get(i).footprint(), local))
+				return i;
+		return TARGET_HOST;
+	}
+
+	/**
+	 * Where this block keeps its paint ledger. Double-height shapes
+	 * (doors) keep it on the lower half; everything else on itself.
+	 */
+	protected BlockPos paintHostPos(BlockState state, BlockPos pos) {
+		return pos;
+	}
+
+	/** Hook after a paint tool changed the ledger at hostPos (doors sync). */
+	protected void afterPaintToolChange(Level level, BlockPos hostPos) {
+	}
+
+	/**
+	 * The material under the click, for the texture gun's eyedropper:
+	 * the targeted occupant's or host's material (the neutral sentinel
+	 * when unpainted), or null when nothing paintable is there.
+	 */
+	@org.jetbrains.annotations.Nullable
+	public BlockState materialAt(Level level, BlockPos pos, BlockState state,
+		BlockHitResult hit) {
+		BlockPos host = paintHostPos(state, pos);
+		if (!(level.getBlockEntity(host) instanceof ContourBlockEntity be))
+			return null;
+		int t = paintTarget(state, be, hit, pos);
+		if (t == TARGET_NONE)
+			return null;
+		if (t >= 0)
+			return be.getOccupants().get(t).material();
+		return be.getMaterial();
+	}
+
+	/**
+	 * Texture-gun strip: return the targeted occupant or host to the
+	 * neutral sentinel and refund its paid material items (survival).
+	 * Server-side only; false when nothing painted was hit or the host
+	 * is frozen.
+	 */
+	public boolean stripPaintAt(Level level, BlockPos pos, BlockState state,
+		@org.jetbrains.annotations.Nullable Player player, BlockHitResult hit) {
+		if (level.isClientSide)
+			return false;
+		BlockPos host = paintHostPos(state, pos);
+		if (!(level.getBlockEntity(host) instanceof ContourBlockEntity be)
+			|| be.isFrozen())
+			return false;
+		int t = paintTarget(state, be, hit, pos);
+		boolean changed;
+		if (t == TARGET_NONE) {
+			changed = false;
+		} else if (t >= 0) {
+			ContourBlockEntity.Occupant o = be.getOccupants().get(t);
+			if (o.material() == null || MaterialSafety.isNeutral(o.material()))
+				return false;
+			changed = be.paintOccupant(t, MaterialSafety.neutral(), 0);
+			if (changed)
+				MaterialPolicy.refundPaid(player, o.material(), o.paid());
+		} else {
+			changed = MaterialPolicy.strip(level, be, player);
+		}
+		if (changed)
+			afterPaintToolChange(level, host);
+		return changed;
+	}
+
 	// --- wrench: cycle family / sneak-wrench pick up ---
 
 	@Override

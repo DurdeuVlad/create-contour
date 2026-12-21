@@ -1,0 +1,104 @@
+{
+  "credit": "Create: Contour - original model (tools/gen_tool_models.py)",
+  "texture_size": [
+    64,
+    64
+  ],
+  "textures": {
+    "0": "create_contour:item/contour_texture_gun",
+    "particle": "create_contour:item/contour_texture_gun"
+  },
+  "elements": [
+    {
+      "from": [
+        7,
+        8,
+        0.7
+      ],
+      "to": [
+        9,
+        10,
+        0.75
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            14.5,
+            3.75,
+            15.0,
+            4.25
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "from": [
+        7.5,
+        10.5,
+        13.25
+      ],
+      "to": [
+        8.5,
+        11,
+        13.75
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7.75,
+            5.0,
+            8.0,
+            5.125
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            8.0,
+            5.0,
+            8.25,
+            5.125
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            8.25,
+            5.0,
+            8.375,
+            5.125
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            8.5,
+            5.0,
+            8.625,
+            5.125
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            8.75,
+            5.0,
+            9.0,
+            5.125
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            9.0,
+            5.0,
+            9.25,
+            5.125
+          ],
+          "texture": "#0"
+        }
+      }
+    }
+  ]
+}

@@ -195,6 +195,9 @@ public class ContourPlacerItem extends Item {
 		InteractionResult r = level.isClientSide
 			? trySwoopPreview(level, context.getClickedPos())
 			: trySwoop(level, player, context.getClickedPos());
+		if (level.isClientSide && r.consumesAction()
+			&& FMLEnvironment.dist == Dist.CLIENT)
+			net.createcontour.client.ContourToolAnimation.kick(context.getHand());
 		return r;
 	}
 

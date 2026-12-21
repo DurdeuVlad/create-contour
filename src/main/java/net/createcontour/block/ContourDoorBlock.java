@@ -332,4 +332,18 @@ public class ContourDoorBlock extends ContourBlock {
 	protected Block nextInFamily() {
 		return null;
 	}
+
+	// --- issue #36: texture gun on doors ---
+
+	/** The lower half carries the single paint ledger. */
+	@Override
+	protected BlockPos paintHostPos(BlockState state, BlockPos pos) {
+		return lower(pos, state);
+	}
+
+	/** Mirror a texture-gun strip onto the upper half's render copy. */
+	@Override
+	protected void afterPaintToolChange(Level level, BlockPos hostPos) {
+		syncUpperFromLower(level, hostPos);
+	}
 }

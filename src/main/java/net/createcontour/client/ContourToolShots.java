@@ -1,0 +1,369 @@
+package net.createcontour.client;
+
+import net.createcontour.blockentity.ContourBlockEntity;
+import net.createcontour.item.ContourPlacerItem;
+import net.createcontour.item.ContourTextureGunItem;
+import net.createcontour.registry.ContourRegistries;
+import net.minecraft.client.CameraType;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.LevelSettings;
+import net.minecraft.world.level.WorldDataConfiguration;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.levelgen.WorldOptions;
+import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.ScreenEvent;
+import org.slf4j.Logger;
+
+/**
+ * Opt-in visual capture of the handheld tools (issue #36), built for
+ * headless CI (xvfb) as well as a local dev client:
+ * {@code -Dcreate_contour.toolShots=true} (run config `toolShots`).
+ *
+ * From the title screen it creates a fresh creative superflat world,
+ * builds a small painted scene, then steps through first-person,
+ * third-person, GUI and paint/strip captures into
+ * {@code <gameDir>/screenshots/tool-*.png} and closes the game. Every
+ * world mutation runs on the integrated server thread.
+ */
+@EventBusSubscriber(modid = "create_contour", value = Dist.CLIENT)
+public final class ContourToolShots {
+
+	private static final Logger LOG = com.mojang.logging.LogUtils.getLogger();
+	private static final String PROP = "create_contour.toolShots";
+	private static final int SETTLE_TICKS = 120;
+	private static final int STAGE_TICKS = 20;
+
+	/** Scene origin: superflat surface (grass at y -61). */
+	private static final BlockPos O = new BlockPos(0, -60, 0);
+
+	private static boolean worldRequested;
+	private static int ticks;
+	private static int stage = -1;
+
+	private ContourToolShots() {
+	}
+
+	private static boolean enabled() {
+		return Boolean.getBoolean(PROP);
+	}
+
+	@SubscribeEvent
+	public static void onScreenInit(ScreenEvent.Init.Post event) {
+		if (!enabled() || worldRequested
+			|| !(event.getScreen() instanceof TitleScreen))
+			return;
+		worldRequested = true;
+		Minecraft mc = Minecraft.getInstance();
+		String name = "ContourToolShots-" + System.currentTimeMillis();
+		LOG.info("[contour-toolshots] creating world {}", name);
+		GameRules rules = new GameRules();
+		rules.getRule(GameRules.RULE_DAYLIGHT).set(false, null);
+		rules.getRule(GameRules.RULE_WEATHER_CYCLE).set(false, null);
+		rules.getRule(GameRules.RULE_DOMOBSPAWNING).set(false, null);
+		mc.createWorldOpenFlows().createFreshLevel(name,
+			new LevelSettings(name, GameType.CREATIVE, false, Difficulty.PEACEFUL,
+				true, rules, WorldDataConfiguration.DEFAULT),
+			new WorldOptions(36L, false, false),
+			ra -> ra.registryOrThrow(Registries.WORLD_PRESET)
+				.getHolderOrThrow(WorldPresets.FLAT).value()
+				.createWorldDimensions(),
+			event.getScreen());
+	}
+
+	/** Wall-clock watchdog: a capture run must never hang CI. */
+	private static final long DEADLINE_MS = 8 * 60 * 1000L;
+	private static final long START_MS = System.currentTimeMillis();
+
+	@SubscribeEvent
+	public static void onClientTick(ClientTickEvent.Post event) {
+		if (!enabled())
+			return;
+		Minecraft mc = Minecraft.getInstance();
+		if (System.currentTimeMillis() - START_MS > DEADLINE_MS) {
+			LOG.error("[contour-toolshots] TIMEOUT at stage {}", stage);
+			mc.stop();
+			return;
+		}
+		if (mc.level == null || mc.player == null
+			|| mc.getSingleplayerServer() == null)
+			return;
+		ticks++;
+		if (stage < 0) {
+			if (ticks == 20)
+				onServer(mc, ContourToolShots::buildScene);
+			if (ticks < SETTLE_TICKS)
+				return;
+			stage = 0;
+			ticks = 0;
+		}
+		if (ticks % STAGE_TICKS != 0)
+			return;
+		runStage(mc, stage++);
+	}
+
+	private static void runStage(Minecraft mc, int s) {
+		switch (s) {
+			case 0 -> {
+				mc.options.hideGui = false;
+				mc.options.setCameraType(CameraType.FIRST_PERSON);
+				mc.player.getInventory().selected = 0;
+				aim(mc, 0.5, -60, 2.5, 0.5, -59.5, -1.5);
+			}
+			case 1 -> grab(mc, "tool-placer-firstperson");
+			case 2 -> {
+				mc.player.getInventory().selected = 1;
+				aim(mc, 0.5, -60, 2.5, 0.5, -59.5, -1.5);
+			}
+			case 3 -> grab(mc, "tool-texturegun-firstperson");
+			case 4 -> {
+				// kicked: cog burst + tank bob mid-animation
+				ContourToolAnimation.kick(InteractionHand.MAIN_HAND);
+			}
+			case 5 -> grab(mc, "tool-texturegun-firstperson-kick");
+			case 6 -> {
+				mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+				mc.player.getInventory().selected = 0;
+				aim(mc, 0.5, -60, 2.5, 0.5, -59.5, 6.5);
+			}
+			case 7 -> grab(mc, "tool-placer-thirdperson");
+			case 8 -> mc.player.getInventory().selected = 1;
+			case 9 -> grab(mc, "tool-texturegun-thirdperson");
+			case 10 -> {
+				mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+				aim(mc, 0.5, -60, 3.5, 0.5, -60.5, -2.5);
+			}
+			case 11 -> grab(mc, "tool-texturegun-thirdperson-back");
+			case 12 -> {
+				mc.options.setCameraType(CameraType.FIRST_PERSON);
+				mc.setScreen(new Showcase());
+			}
+			case 13 -> grab(mc, "tool-gui");
+			case 14 -> {
+				mc.setScreen(null);
+				mc.player.getInventory().selected = 1;
+				aim(mc, 0.5, -59, 4.0, 0.5, -60.0, -2.0);
+			}
+			case 15 -> grab(mc, "tool-paint-before");
+			case 16 -> onServer(mc, ContourToolShots::paintDemo);
+			case 17 -> {
+				ContourToolAnimation.kick(InteractionHand.MAIN_HAND);
+			}
+			case 18 -> grab(mc, "tool-paint-after");
+			case 19 -> {
+				LOG.info("[contour-toolshots] COMPLETE");
+				mc.stop();
+			}
+			default -> {
+			}
+		}
+	}
+
+	private static void onServer(Minecraft mc, java.util.function.Consumer<ServerLevel> job) {
+		var server = mc.getSingleplayerServer();
+		server.execute(() -> {
+			try {
+				job.accept(server.overworld());
+			} catch (RuntimeException e) {
+				LOG.error("[contour-toolshots] server job failed", e);
+			}
+		});
+	}
+
+	// --- scene ---
+
+	/** Demo row at z=-2: three shapes painted stone bricks. */
+	private static final BlockPos[] ROW = {
+		O.offset(-2, 0, -2), O.offset(0, 0, -2), O.offset(2, 0, -2)};
+
+	private static void buildScene(ServerLevel level) {
+		level.setDayTime(6000);
+		for (int x = -6; x <= 6; x++)
+			for (int z = -6; z <= 6; z++) {
+				level.setBlock(O.offset(x, -1, z),
+					Blocks.SMOOTH_STONE.defaultBlockState(), 3);
+				for (int y = 0; y <= 3; y++)
+					level.setBlock(O.offset(x, y, z),
+						Blocks.AIR.defaultBlockState(), 3);
+			}
+		// backdrop wall
+		for (int x = -6; x <= 6; x++)
+			for (int y = 0; y <= 3; y++)
+				level.setBlock(O.offset(x, y, -5),
+					Blocks.WHITE_CONCRETE.defaultBlockState(), 3);
+		shape(level, ROW[0], ContourRegistries.CONTOUR_STAIRS.get(),
+			Blocks.STONE_BRICKS);
+		shape(level, ROW[1], ContourRegistries.CONTOUR_SLOPE.get(),
+			Blocks.STONE_BRICKS);
+		shape(level, ROW[2], ContourRegistries.CONTOUR_DOME.get(),
+			Blocks.STONE_BRICKS);
+		// a second row of finished shapes for the backdrop
+		shape(level, O.offset(-2, 0, -4), ContourRegistries.CONTOUR_STAIRS.get(),
+			Blocks.OAK_PLANKS);
+		shape(level, O.offset(0, 0, -4), ContourRegistries.CONTOUR_SLOPE.get(),
+			Blocks.COPPER_BLOCK);
+		shape(level, O.offset(2, 0, -4), ContourRegistries.CONTOUR_DOME.get(),
+			Blocks.POLISHED_ANDESITE);
+
+		ServerPlayer p = level.getServer().getPlayerList().getPlayers().get(0);
+		p.getInventory().clearContent();
+		ItemStack placer = new ItemStack(ContourRegistries.CONTOUR_PLACER.get());
+		ContourPlacerItem.setShape(placer, BuiltInRegistries.ITEM
+			.getKey(ContourRegistries.CONTOUR_STAIRS_ITEM.get()));
+		ItemStack gun = new ItemStack(ContourRegistries.CONTOUR_TEXTURE_GUN.get());
+		ContourTextureGunItem.setPaint(gun, Blocks.OAK_PLANKS.defaultBlockState());
+		ItemStack empty = new ItemStack(ContourRegistries.CONTOUR_TEXTURE_GUN.get());
+		p.getInventory().setItem(0, placer);
+		p.getInventory().setItem(1, gun);
+		p.getInventory().setItem(2, empty);
+		p.getInventory().setItem(3, new ItemStack(Blocks.OAK_PLANKS, 64));
+		LOG.info("[contour-toolshots] scene built");
+	}
+
+	private static void shape(ServerLevel level, BlockPos pos, Block shape,
+		Block material) {
+		level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
+		level.setBlock(pos, shape.defaultBlockState(), 3);
+		if (level.getBlockEntity(pos) instanceof ContourBlockEntity be)
+			be.applyPayload(material.defaultBlockState(), 0, Direction.NORTH,
+				false);
+	}
+
+	/** Gun repaints the left shape with oak planks, strips the middle. */
+	private static void paintDemo(ServerLevel level) {
+		ServerPlayer p = level.getServer().getPlayerList().getPlayers().get(0);
+		p.getInventory().selected = 1;
+		var paint = ContourTextureGunItem.apply(level, p, InteractionHand.MAIN_HAND,
+			top(ROW[0]));
+		var strip = ContourTextureGunItem.strip(level, p, top(ROW[1]));
+		ItemStack copper = new ItemStack(ContourRegistries.CONTOUR_TEXTURE_GUN.get());
+		ContourTextureGunItem.setPaint(copper, Blocks.COPPER_BLOCK.defaultBlockState());
+		p.setItemInHand(InteractionHand.OFF_HAND, copper);
+		var paint2 = ContourTextureGunItem.apply(level, p, InteractionHand.OFF_HAND,
+			top(ROW[2]));
+		p.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+		LOG.info("[contour-toolshots] paint={} strip={} paint2={} materials={},{},{}",
+			paint, strip, paint2, material(level, ROW[0]), material(level, ROW[1]),
+			material(level, ROW[2]));
+	}
+
+	private static String material(ServerLevel level, BlockPos pos) {
+		return level.getBlockEntity(pos) instanceof ContourBlockEntity be
+			? String.valueOf(BuiltInRegistries.BLOCK.getKey(be.getMaterial().getBlock()))
+			: "none";
+	}
+
+	private static BlockHitResult top(BlockPos pos) {
+		return new BlockHitResult(Vec3.atCenterOf(pos).add(0, 0.49, 0),
+			Direction.UP, pos, false);
+	}
+
+	// --- camera + capture ---
+
+	/** Feet position + look target; derives yaw/pitch from the eye. */
+	private static void aim(Minecraft mc, double fx, double fy, double fz,
+		double tx, double ty, double tz) {
+		double dx = tx - fx, dy = ty - (fy + 1.62), dz = tz - fz;
+		double h = Math.sqrt(dx * dx + dz * dz);
+		float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
+		float pitch = (float) -Math.toDegrees(Math.atan2(dy, h));
+		mc.player.getAbilities().flying = true;
+		mc.player.moveTo(fx, fy, fz, yaw, pitch);
+		mc.player.setYHeadRot(yaw);
+		mc.player.setYBodyRot(yaw);
+		ServerPlayer sp = mc.getSingleplayerServer().getPlayerList()
+			.getPlayer(mc.player.getUUID());
+		if (sp != null)
+			mc.getSingleplayerServer().execute(() -> {
+				sp.getAbilities().flying = true;
+				sp.teleportTo(fx, fy, fz);
+				sp.setYRot(yaw);
+				sp.setXRot(pitch);
+			});
+	}
+
+	private static void grab(Minecraft mc, String name) {
+		java.io.File dir = new java.io.File(mc.gameDirectory, "screenshots");
+		dir.mkdirs();
+		java.io.File out = new java.io.File(dir, name + ".png");
+		try (com.mojang.blaze3d.platform.NativeImage img =
+				net.minecraft.client.Screenshot
+					.takeScreenshot(mc.getMainRenderTarget())) {
+			img.writeToFile(out);
+			LOG.info("[contour-toolshots] shot {} -> {}", name, out);
+		} catch (Exception e) {
+			LOG.error("[contour-toolshots] shot {} failed", name, e);
+		}
+	}
+
+	/**
+	 * GUI capture: both tools drawn at 6x (their real GUI transform),
+	 * plus a hotbar-sized row with the slot decorators.
+	 */
+	private static final class Showcase extends Screen {
+
+		Showcase() {
+			super(Component.literal("Contour tools"));
+		}
+
+		@Override
+		public void render(GuiGraphics g, int mouseX, int mouseY, float pt) {
+			g.fill(0, 0, width, height, 0xFF2B2F36);
+			var inv = Minecraft.getInstance().player.getInventory();
+			ItemStack[] tools = {inv.getItem(0), inv.getItem(1), inv.getItem(2)};
+			int big = 6;
+			int cell = 16 * big + 12;
+			int x0 = (width - cell * tools.length) / 2;
+			for (int i = 0; i < tools.length; i++) {
+				var pose = g.pose();
+				pose.pushPose();
+				pose.translate(x0 + i * cell + 6, 20, 0);
+				pose.scale(big, big, 1);
+				g.renderItem(tools[i], 0, 0);
+				pose.popPose();
+				g.drawCenteredString(font, tools[i].getHoverName(),
+					x0 + i * cell + cell / 2, 20 + 16 * big + 4, 0xFFFFFF);
+			}
+			// hotbar row at 2x with slot decorators
+			int hx = (width - 9 * 20 * 2) / 2;
+			int hy = height - 60;
+			var pose = g.pose();
+			pose.pushPose();
+			pose.translate(hx, hy, 0);
+			pose.scale(2, 2, 1);
+			for (int i = 0; i < 9; i++) {
+				g.fill(i * 20, 0, i * 20 + 18, 18, 0xFF8B8B8B);
+				ItemStack s = inv.getItem(i);
+				g.renderItem(s, i * 20 + 1, 1);
+				g.renderItemDecorations(font, s, i * 20 + 1, 1);
+			}
+			pose.popPose();
+		}
+
+		@Override
+		public boolean isPauseScreen() {
+			return false;
+		}
+	}
+}
