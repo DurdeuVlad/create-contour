@@ -76,7 +76,9 @@ public final class ContourToolItemRenderer
 
 	/** Texture gun tank interior centre and the shown block's edge. */
 	private static final Vector3f TANK_PX = new Vector3f(8f, 13.5f, 9f);
-	private static final float TANK_BLOCK_PX = 4.4f; // x0.625 GUI scale = 2.75 px
+	/** Pose scale (in px) for the tank's block icon; tuned on the in-game
+	 *  capture to a ~3 px cube inside the 4 px tank. */
+	private static final float TANK_BLOCK_PX = 12f;
 
 	public ContourToolItemRenderer() {
 		super(Minecraft.getInstance().getBlockEntityRenderDispatcher(),
@@ -208,18 +210,10 @@ public final class ContourToolItemRenderer
 	 * Texture gun: the loaded paint block floats in the tank, turning
 	 * slowly; a gesture spins it once more and makes it bob.
 	 */
-	private static boolean tankLogged;
-
 	private static void renderTankContents(Minecraft mc, ItemStack gun,
 		PoseStack pose, MultiBufferSource buffer, int light, int overlay,
 		float kick) {
 		Block paint = ContourTextureGunItem.loadedPaint(gun);
-		if (Boolean.getBoolean("create_contour.toolShots") && !tankLogged) {
-			tankLogged = true;
-			com.mojang.logging.LogUtils.getLogger().info(
-				"[contour-toolshots] tank paint={} data={}", paint,
-				gun.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA));
-		}
 		if (paint == null)
 			return;
 		ItemStack shown = new ItemStack(paint);
@@ -233,8 +227,7 @@ public final class ContourToolItemRenderer
 		float s = TANK_BLOCK_PX / 16f;
 		pose.scale(s, s, s);
 		// same path as the placer's screen icon (GUI transform, so the
-		// block reads as a little isometric cube); the GUI scale 0.625
-		// is compensated in TANK_BLOCK_PX
+		// block reads as a little isometric cube)
 		mc.getItemRenderer().renderStatic(shown, ItemDisplayContext.GUI,
 			light, overlay, pose, buffer, mc.level, 0);
 		pose.popPose();
