@@ -5,6 +5,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.5.0-alpha] - 2026-12-21
+
 ### Added
 
 - Contour Texture Gun (`contour_texture_gun`, issue #36): sneak+right-click
@@ -24,6 +26,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   style: brass receiver, andesite plates, an accelerator cog that spins
   and bursts on each shot, a glowing stair-stencil muzzle die, a blank
   hopper and status lamps. The shape icon now sits on the rear screen.
+
+### Fixed
+
+- Doors and trapdoors no longer slam shut on any neighbor update: they
+  follow vanilla redstone rules and only move when their power changes
+  (PR #35). Clicking a door or trapdoor while holding the block it is
+  painted with now toggles it instead of doing nothing. Trapdoors gain
+  a POWERED blockstate property.
 
 ## [0.1.0-alpha] - 2026-11-06
 
