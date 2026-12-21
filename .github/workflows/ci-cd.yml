@@ -15,15 +15,13 @@ jobs:
     name: Dependency probe (temporary)
     runs-on: ubuntu-latest
     steps:
-      - name: List Create maven versions
+      - name: List Create maven files
         run: |
-          for p in com/simibubi/create/create-1.20.1 net/createmod/ponder/Ponder-Forge-1.20.1 dev/engine-room/flywheel/flywheel-forge-1.20.1; do
-            echo "== $p"; curl -s https://maven.createmod.net/$p/maven-metadata.xml | grep -E '<version>' | tail -15
-          done
-          curl -s https://maven.createmod.net/com/simibubi/create/create-1.20.1/ | grep -o 'href="6.0.8[^"]*"' | head
-          v=$(curl -s https://maven.createmod.net/com/simibubi/create/create-1.20.1/maven-metadata.xml | grep -o '<version>6.0.8[^<]*' | tail -1 | sed 's/<version>//')
-          echo "latest 6.0.8 build: $v"; curl -s https://maven.createmod.net/com/simibubi/create/create-1.20.1/$v/ | grep -o 'href="[^"]*"'
-          curl -s https://files.minecraftforge.net/net/minecraftforge/forge/promotions_slim.json | python3 -c 'import json,sys;d=json.load(sys.stdin)["promos"];print({k:v for k,v in d.items() if k.startswith("1.20.1")})'
+          for v in 6.0.8-288 6.0.8-289 6.0.8-290 6.0.8-291; do echo "== create $v"; curl -s https://maven.createmod.net/com/simibubi/create/create-1.20.1/$v/ | grep -o 'href="[^"]*"'; done
+          echo "== ponder 1.0.91"; curl -s https://maven.createmod.net/net/createmod/ponder/Ponder-Forge-1.20.1/1.0.91/ | grep -o 'href="[^"]*"'
+          echo "== flywheel 1.0.5"; curl -s https://maven.createmod.net/dev/engine-room/flywheel/flywheel-forge-1.20.1/1.0.5/ | grep -o 'href="[^"]*"'
+          echo "== registrate"; curl -s https://maven.createmod.net/com/tterrag/registrate/Registrate/ | grep -o 'href="[^"]*"' | tail -5
+          echo "== promos"; curl -s https://files.minecraftforge.net/net/minecraftforge/forge/promotions_slim.json | grep -o '"1.20.1[^,]*'
 
   test:
     name: Build + GameTest

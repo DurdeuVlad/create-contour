@@ -20,11 +20,28 @@ java {
 
 repositories {
     mavenCentral()
-    // Create + Ponder + Flywheel (Create's own maven)
-    maven { url = 'https://maven.createmod.net' }
-    // Registrate (Create's runtime dependency), same mirror Create uses
-    maven { url = 'https://maven.ithundxr.dev/mirror' }
-    maven { url = 'https://maven.tterrag.com/' }
+    // Create + Ponder + Flywheel (Create's own maven). Each repository
+    // is limited to the groups it serves, so an outage on one mirror
+    // cannot break resolution of unrelated artifacts.
+    maven {
+        url = 'https://maven.createmod.net'
+        content {
+            includeGroup 'com.simibubi.create'
+            includeGroup 'net.createmod.ponder'
+            includeGroup 'dev.engine-room.flywheel'
+            includeGroup 'dev.engine-room.vanillin'
+            includeGroup 'com.tterrag.registrate'
+        }
+    }
+    // Registrate (Create's runtime dependency), same mirrors Create uses
+    maven {
+        url = 'https://maven.ithundxr.dev/mirror'
+        content { includeGroup 'com.tterrag.registrate' }
+    }
+    maven {
+        url = 'https://maven.tterrag.com/'
+        content { includeGroup 'com.tterrag.registrate' }
+    }
 }
 
 legacyForge {
