@@ -120,8 +120,11 @@ public class ContourDoorBlock extends ContourBlock {
 			? ctx.getClickLocation().z - pos.getZ()
 			: ctx.getClickLocation().x - pos.getX();
 		DoorHingeSide hinge = t > 0.5 ? DoorHingeSide.RIGHT : DoorHingeSide.LEFT;
+		boolean powered = ctx.getLevel().hasNeighborSignal(pos)
+			|| ctx.getLevel().hasNeighborSignal(pos.above());
 		return withWater(defaultBlockState().setValue(FACING, facing)
-			.setValue(HINGE, hinge), ctx);
+			.setValue(HINGE, hinge).setValue(OPEN, powered)
+			.setValue(POWERED, powered), ctx);
 	}
 
 	@Override
@@ -154,7 +157,10 @@ public class ContourDoorBlock extends ContourBlock {
 	protected net.minecraft.world.ItemInteractionResult useItemOn(
 		ItemStack stack, BlockState state, Level level, BlockPos pos,
 		Player player, net.minecraft.world.InteractionHand hand, BlockHitResult hit) {
-		if (state.getValue(HALF) == DoubleBlockHalf.UPPER) {
+		BlockPos materialPos = lower(pos, state);
+		if (isSameMaterialClick(level, materialPos, stack, hit.getDirection())) {
+			// Re-applying the current paint is a no-op: toggle instead.
+		} else if (state.getValue(HALF) == DoubleBlockHalf.UPPER) {
 			BlockPos lp = pos.below();
 			var r = super.useItemOn(stack, level.getBlockState(lp), level, lp,
 				player, hand,
@@ -195,6 +201,12 @@ public class ContourDoorBlock extends ContourBlock {
 		}
 	}
 
+	/**
+	 * Vanilla door semantics: only a CHANGE in redstone power moves the
+	 * door. Unrelated neighbor updates (a block placed beside it, a
+	 * /setblock of the other half) leave a hand-opened or hand-closed
+	 * door alone.
+	 */
 	@Override
 	public void neighborChanged(BlockState state, Level level, BlockPos pos,
 		Block block, BlockPos fromPos, boolean isMoving) {
@@ -203,14 +215,15 @@ public class ContourDoorBlock extends ContourBlock {
 			|| level.hasNeighborSignal(sibling(pos, state));
 		BlockState ls = level.getBlockState(lp);
 		BlockState us = level.getBlockState(lp.above());
-		if (ls.is(this) && us.is(this)
-			&& (powered != ls.getValue(OPEN) || powered != ls.getValue(POWERED))) {
+		if (ls.is(this) && us.is(this) && powered != ls.getValue(POWERED)) {
+			boolean moved = powered != ls.getValue(OPEN);
 			level.setBlock(lp, ls.setValue(OPEN, powered).setValue(POWERED, powered),
 				Block.UPDATE_CLIENTS | Block.UPDATE_IMMEDIATE);
 			level.setBlock(lp.above(),
 				us.setValue(OPEN, powered).setValue(POWERED, powered),
 				Block.UPDATE_CLIENTS | Block.UPDATE_IMMEDIATE);
-			level.levelEvent(null, powered ? 1007 : 1013, lp, 0);
+			if (moved)
+				level.levelEvent(null, powered ? 1007 : 1013, lp, 0);
 		}
 		super.neighborChanged(state, level, pos, block, fromPos, isMoving);
 	}

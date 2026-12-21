@@ -156,6 +156,22 @@ public abstract class ContourBlock extends WaterloggedCopycatBlock {
 		return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
 	}
 
+	/**
+	 * True when the held stack would only re-apply the material this
+	 * shape already has (a no-op paint). Openable shapes treat such a
+	 * click as a toggle, so a door still opens and closes while the
+	 * builder holds the block it was painted with.
+	 */
+	protected boolean isSameMaterialClick(Level level, BlockPos pos,
+		ItemStack stack, Direction face) {
+		if (stack.isEmpty()
+			|| !(level.getBlockEntity(pos) instanceof ContourBlockEntity be))
+			return false;
+		BlockState accepted = getAcceptedBlockState(level, pos, stack, face);
+		return accepted != null && MaterialPolicy.sameBaseMaterial(
+			be.getMaterial(), MaterialSafety.sanitize(accepted));
+	}
+
 	// --- issue #22: universal per-occupant paint targeting ---
 
 	/**
