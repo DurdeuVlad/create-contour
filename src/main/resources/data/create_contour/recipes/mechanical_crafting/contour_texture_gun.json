@@ -1,0 +1,31 @@
+{
+  "type": "create:mechanical_crafting",
+  "category": "tools",
+  "pattern": [
+    "BGC",
+    "NA ",
+    "N A"
+  ],
+  "key": {
+    "B": {
+      "item": "create:brass_ingot"
+    },
+    "G": {
+      "tag": "forge:glass/colorless"
+    },
+    "C": {
+      "item": "minecraft:copper_ingot"
+    },
+    "N": {
+      "item": "minecraft:iron_nugget"
+    },
+    "A": {
+      "item": "create:andesite_alloy"
+    }
+  },
+  "result": {
+    "item": "create_contour:contour_texture_gun",
+    "count": 1
+  },
+  "acceptMirrored": true
+}

@@ -1,25 +1,16 @@
 plugins {
     id 'java-library'
-    id 'net.neoforged.moddev' version '2.0.148'
+    id 'net.neoforged.moddev.legacyforge' version '2.0.148'
 }
 
-// --- Compatibility profile selection --------------------------------------
-// pack   = primary target: RC2 pack profile (Create 6.0.10 / NF 21.1.248)
-// legacy = prompt baseline (Create 6.0.8-168 / NF 21.1.213)
-// Only these two values are accepted; a misspelling must fail loudly.
-def compatProfile = (project.findProperty('compatProfile') ?: 'pack').toString()
-if (!['pack', 'legacy'].contains(compatProfile)) {
-    throw new GradleException(
-        "Invalid -PcompatProfile='${compatProfile}'. Allowed values: pack, legacy.")
-}
-logger.lifecycle("compatProfile=${compatProfile}")
-
-def neoforgeVersion = project.property("neoforge_${compatProfile}").toString()
-def createVersion   = project.property("create_${compatProfile}").toString()
-def jeiVersion      = project.property("jei_${compatProfile}").toString()
+// ver/1.20.1: Minecraft 1.20.1 / Forge 47 / Create 6.0.8 (Java 17).
+// main carries the NeoForge 1.21.1 line; both keep mod id create_contour.
 
 group = project.property('mod_group').toString()
 version = project.property('mod_version').toString()
+base {
+    archivesName = "create_contour-${project.minecraft_version}"
+}
 
 java {
     toolchain {
@@ -31,45 +22,44 @@ repositories {
     mavenCentral()
     // Create + Ponder + Flywheel (Create's own maven)
     maven { url = 'https://maven.createmod.net' }
-    // JEI (soft/optional, compile-time only)
-    maven { url = 'https://maven.blamejared.com' }
+    // Registrate (Create's runtime dependency), same mirror Create uses
+    maven { url = 'https://maven.ithundxr.dev/mirror' }
+    maven { url = 'https://maven.tterrag.com/' }
 }
 
-neoForge {
-    version = neoforgeVersion
+legacyForge {
+    version = "${project.minecraft_version}-${project.forge_version}"
+
     runs {
+        configureEach {
+            systemProperty 'forge.logging.console.level', 'info'
+        }
         client {
             client()
         }
         server {
             server()
+            gameDirectory = project.file('run/server')
+            programArguments.add '--nogui'
         }
-        // MDK-official GameTest run: the `type` property accepts
-        // "gameTestServer" even without a convenience method.
         gameTestServer {
             type = "gameTestServer"
             gameDirectory = project.file('run-gametest')
-            systemProperty 'neoforge.enabledGameTestNamespaces', 'create_contour'
+            systemProperty 'forge.enabledGameTestNamespaces', 'create_contour'
             systemProperty 'create_contour.gametests', 'true'
         }
-        // Opt-in QA client: real dev client + render smoke on world join.
         clientQA {
             client()
             gameDirectory = project.file('run')
             systemProperty 'create_contour.renderSmoke', 'true'
             programArguments.addAll '--quickPlaySingleplayer', 'Contour QA'
         }
-        // issue #36: scripted tool captures (fresh superflat world, first/
-        // third person, GUI, paint/strip) then exit. Runs headless in CI
-        // under xvfb; screenshots land in run-toolshots/screenshots/.
         toolShots {
             client()
             gameDirectory = project.file('run-toolshots')
             systemProperty 'create_contour.toolShots', 'true'
             programArguments.addAll '--width', '1280', '--height', '720'
         }
-        // QA variant with issue-#19 edge blending disabled (fixed-camera
-        // seam pixel-diff: same world, same camera, blend off).
         clientQAnoBlend {
             client()
             gameDirectory = project.file('run')
@@ -86,74 +76,28 @@ neoForge {
 }
 
 dependencies {
-    // Create: declared explicitly with transitives OFF so upstream dev-POM
-    // non-required integrations (FTB, JourneyMap, Architectury, ...) never
-    // leak into our resolved classpath. Create's true required runtime deps
-    // (Registrate, Ponder, Flywheel) arrive inside its jar via JarJar.
-    implementation("com.simibubi.create:create-1.21.1:${createVersion}") {
+    // Mod dependencies published in SRG names are remapped to official
+    // names by MDG Legacy. These configurations are NOT transitive, so
+    // Create's own runtime dependencies are listed explicitly.
+    def mc = project.minecraft_version
+    modImplementation("com.simibubi.create:create-${mc}:${project.create_build}:slim") {
+        transitive = false
+    }
+    modImplementation("net.createmod.ponder:Ponder-Forge-${mc}:${project.ponder_version}") {
+        transitive = false
+    }
+    modImplementation("dev.engine-room.flywheel:flywheel-forge-${mc}:${project.flywheel_version}") {
+        transitive = false
+    }
+    modRuntimeOnly("com.tterrag.registrate:Registrate:${project.registrate_version}") {
         transitive = false
     }
 
-    // JEI: soft/optional integration - compile-time only, never a hard dep.
-    compileOnly("mezz.jei:jei-1.21.1-neoforge:${jeiVersion}") {
-        transitive = false
-    }
-
-    // Ponder API: Create types implement Ponder interfaces, so the API
-    // must be on the compile classpath. Bundled at RUNTIME via JarJar in
-    // the pack profile (bundled 1.0.82 is correct) - compileOnly there.
-    def ponderCoord = project.property("ponder_coord_${compatProfile}").toString()
-    compileOnly(ponderCoord) {
-        transitive = false
-    }
-
-    // Legacy-only runtime pin: the requested Ponder target is 1.0.66 while
-    // Create 6.0.8-168 bundles 1.0.64 via JarJar. Declaring the explicit
-    // official-maven artifact makes the dev runtime select 1.0.66.
-    if (compatProfile == 'legacy') {
-        runtimeOnly(ponderCoord) {
-            transitive = false
-        }
-    }
-
-    // issue #23: Flywheel API for the kinetic visual. Flywheel is bundled
-    // inside Create's jar via JarJar, so transitives-off leaves its
-    // packages off the compile classpath. Unpack the exact bundled jar
-    // (offline-safe, version-identical to runtime) below.
-    compileOnly files({ fileTree(layout.buildDirectory.dir('flywheelApi')
-        .get().asFile).matching { include 'flywheel-*.jar' } })
-
-    // Headless logic tests (registry-free boundaries: geometry parity,
-    // material acceptance). World-dependent GameTests live in the
-    // registered create_contour gametest namespace.
     testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
-// issue #23: extract Create's bundled Flywheel jar so the compileOnly
-// fileTree dependency above resolves the exact runtime version.
-def unpackFlywheelApi = tasks.register('unpackFlywheelApi', Copy) {
-    into(layout.buildDirectory.dir('flywheelApi'))
-    from({
-        configurations.compileClasspath
-            .filter { it.name.startsWith('create-1.21.1-') }
-            .files
-            .collect { zipTree(it) }
-    }) {
-        include 'META-INF/jarjar/flywheel-*.jar'
-        eachFile { it.path = it.path.replace('META-INF/jarjar/', '') }
-        includeEmptyDirs = false
-    }
-}
-tasks.named('compileJava') { dependsOn unpackFlywheelApi }
-
 jar {
-    // Profile-classified output: the pack jar keeps the default name;
-    // legacy gets a classifier so profile builds cannot quietly
-    // overwrite each other's artifacts.
-    if (compatProfile == 'legacy') {
-        archiveClassifier = 'legacy'
-    }
     manifest {
         attributes(
             'Implementation-Title': project.property('mod_id').toString(),
@@ -161,8 +105,6 @@ jar {
             'Implementation-Vendor': 'Create: Contour contributors'
         )
     }
-    // Ship our own MIT license plus required third-party license notices
-    // (Gradle wrapper Apache-2.0, Create MIT attribution) inside the jar.
     from(rootDir) {
         include 'LICENSE'
         include 'licenses/**'
@@ -171,10 +113,10 @@ jar {
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
+    // Report every error in one CI pass instead of stopping at 100.
+    options.compilerArgs.addAll(['-Xmaxerrs', '5000'])
 }
 
-// MDG wires the modded MC classpath only to `main`; mirror it into test
-// so headless logic tests can touch BlockState/Shapes/registries.
 sourceSets.test.compileClasspath += sourceSets.main.compileClasspath
 sourceSets.test.runtimeClasspath += sourceSets.main.runtimeClasspath
 
@@ -183,8 +125,13 @@ test {
 }
 
 tasks.named('processResources') {
-    inputs.property 'mod_version', project.version.toString()
-    filesMatching('META-INF/neoforge.mods.toml') {
-        expand 'mod_version': project.version.toString()
+    def props = [
+        'mod_version': project.version.toString(),
+        'forge_min'  : project.forge_min.toString(),
+        'create_version': project.create_version.toString()
+    ]
+    inputs.properties props
+    filesMatching('META-INF/mods.toml') {
+        expand props
     }
 }
