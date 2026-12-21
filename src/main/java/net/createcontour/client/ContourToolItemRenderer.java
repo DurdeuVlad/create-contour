@@ -76,7 +76,7 @@ public final class ContourToolItemRenderer
 
 	/** Texture gun tank interior centre and the shown block's edge. */
 	private static final Vector3f TANK_PX = new Vector3f(8f, 13.5f, 9f);
-	private static final float TANK_BLOCK_PX = 2.75f;
+	private static final float TANK_BLOCK_PX = 4.4f; // x0.625 GUI scale = 2.75 px
 
 	public ContourToolItemRenderer() {
 		super(Minecraft.getInstance().getBlockEntityRenderDispatcher(),
@@ -232,9 +232,10 @@ public final class ContourToolItemRenderer
 		pose.mulPose(Axis.YP.rotationDegrees((t * 3f + kick * 180f) % 360f));
 		float s = TANK_BLOCK_PX / 16f;
 		pose.scale(s, s, s);
-		// NONE = identity display transform: the block's item model as a
-		// unit cube, re-centred on the pose origin by renderStatic
-		mc.getItemRenderer().renderStatic(shown, ItemDisplayContext.NONE,
+		// same path as the placer's screen icon (GUI transform, so the
+		// block reads as a little isometric cube); the GUI scale 0.625
+		// is compensated in TANK_BLOCK_PX
+		mc.getItemRenderer().renderStatic(shown, ItemDisplayContext.GUI,
 			light, overlay, pose, buffer, mc.level, 0);
 		pose.popPose();
 	}
