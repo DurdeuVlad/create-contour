@@ -47,6 +47,18 @@ public class ContourCornerSlopeBlock extends ContourBlock {
 				case NE -> SE; case SE -> SW; case SW -> NW; default -> NE;
 			};
 		}
+		/** LEFT_RIGHT swaps north and south, FRONT_BACK east and west. */
+		public Corner mirrored(Mirror mirror) {
+			return switch (mirror) {
+				case LEFT_RIGHT -> switch (this) {
+					case NE -> SE; case SE -> NE; case SW -> NW; default -> SW;
+				};
+				case FRONT_BACK -> switch (this) {
+					case NE -> NW; case NW -> NE; case SE -> SW; default -> SE;
+				};
+				default -> this;
+			};
+		}
 		public Corner counterClockwise() {
 			return switch (this) {
 				case NE -> NW; case NW -> SW; case SW -> SE; default -> NE;
@@ -148,20 +160,8 @@ public class ContourCornerSlopeBlock extends ContourBlock {
 
 	@Override
 	public BlockState mirror(BlockState state, Mirror mirror) {
-		// Mirror on Z keeps north/south, flips east/west; on X vice versa.
-		Corner c = state.getValue(CORNER);
-		Corner r = switch (mirror) {
-			case LEFT_RIGHT -> switch (c) { // x mirror
-				case NE -> Corner.NW; case NW -> Corner.NE;
-				case SE -> Corner.SW; default -> Corner.SE;
-			};
-			case FRONT_BACK -> switch (c) { // z mirror
-				case NE -> Corner.SE; case SE -> Corner.NE;
-				case NW -> Corner.SW; default -> Corner.NW;
-			};
-			default -> c;
-		};
-		return state.setValue(CORNER, r);
+		return state.setValue(CORNER,
+			state.getValue(CORNER).mirrored(mirror));
 	}
 
 	@Override

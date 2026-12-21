@@ -8,13 +8,10 @@ import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Mirror;
-import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.shapes.CollisionContext;
-import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
@@ -98,10 +95,7 @@ public class ContourTeeBlock extends ContourBlock {
 	@Override
 	public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos,
 		CollisionContext ctx) {
-		VoxelShape s = Shapes.empty();
-		for (float[] b : boxesFor(state))
-			s = Shapes.or(s, Block.box(b[0], b[1], b[2], b[3], b[4], b[5]));
-		return s;
+		return cachedShape(state, ContourTeeBlock::boxesFor);
 	}
 
 	@Override
@@ -121,22 +115,12 @@ public class ContourTeeBlock extends ContourBlock {
 	}
 
 	@Override
-	public BlockState rotate(BlockState state, Rotation rotation) {
+	protected BlockState turned(BlockState state,
+		java.util.function.UnaryOperator<Direction> turn) {
 		Tee t = state.getValue(TEE);
-		return state.setValue(TEE, Tee.of(t.run == Direction.Axis.X
-			? Direction.Axis.Z : t.run == Direction.Axis.Z
-				? Direction.Axis.X : Direction.Axis.Y,
-			rotation.rotate(t.branch)));
-	}
-
-	@Override
-	public BlockState mirror(BlockState state, Mirror mirror) {
-		Tee t = state.getValue(TEE);
-		return state.setValue(TEE, Tee.of(t.run == Direction.Axis.X
-			&& mirror == Mirror.LEFT_RIGHT ? Direction.Axis.Z
-			: t.run == Direction.Axis.Z && mirror == Mirror.LEFT_RIGHT
-				? Direction.Axis.X : t.run,
-			mirror.mirror(t.branch)));
+		return state.setValue(TEE, Tee.of(turn.apply(Direction.get(
+			Direction.AxisDirection.POSITIVE, t.run)).getAxis(),
+			turn.apply(t.branch)));
 	}
 
 	@Override

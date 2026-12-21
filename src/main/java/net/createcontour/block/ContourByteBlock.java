@@ -18,7 +18,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 /**
  * Quarter-block mini cube: one 8px octant per block space. Placement
  * hugs the clicked face at the clicked quadrant; the wrench cycles the
- * eight octants. (Multi-byte-per-cell is a deferred multipart family.)
+ * eight octants. Up to eight bytes share a cell.
  */
 public class ContourByteBlock extends ContourBlock {
 
@@ -57,19 +57,18 @@ public class ContourByteBlock extends ContourBlock {
 		super.createBlockStateDefinition(builder.add(OCTANT));
 	}
 
+	/** The octant's 8px cube. */
+	private static java.util.List<float[]> boxesFor(BlockState state) {
+		Octant o = state.getValue(OCTANT);
+		return java.util.List.of(new float[]{o.x * 8, o.y * 8, o.z * 8,
+			o.x * 8 + 8, o.y * 8 + 8, o.z * 8 + 8});
+	}
+
 	@Override
 	public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos,
 		CollisionContext ctx) {
-		Octant o = state.getValue(OCTANT);
-		VoxelShape shape = Block.box(o.x * 8, o.y * 8, o.z * 8,
-			o.x * 8 + 8, o.y * 8 + 8, o.z * 8 + 8);
-		// issue #22: union EVERY extra occupant's boxes (any kind), not
-		// just same-kind ones.
-		if (level.getBlockEntity(pos) instanceof ContourBlockEntity be)
-			for (float[] b : be.extraFootprintBoxes())
-				shape = net.minecraft.world.phys.shapes.Shapes.or(shape,
-					Block.box(b[0], b[1], b[2], b[3], b[4], b[5]));
-		return shape;
+		return withExtras(cachedShape(state, ContourByteBlock::boxesFor),
+			level, pos);
 	}
 
 	/** Octant index (0-7, matching Octant.ordinal) from a hit position. */
@@ -101,6 +100,32 @@ public class ContourByteBlock extends ContourBlock {
 	 * to the clicked block; the other two axes come from the hit point's
 	 * in-face coordinates.
 	 */
+	/** The octant at the given half of each axis (0 low, 1 high). */
+	public static Octant octant(int x, int y, int z) {
+		return Octant.values()[x | y << 1 | z << 2];
+	}
+
+	/** Where an octant lands when its cell is turned or flipped. */
+	public static Octant turned(Octant o,
+		java.util.function.UnaryOperator<Direction> turn) {
+		int[] at = new int[3];
+		for (Direction d : new Direction[]{
+			o.x == 1 ? Direction.EAST : Direction.WEST,
+			o.y == 1 ? Direction.UP : Direction.DOWN,
+			o.z == 1 ? Direction.SOUTH : Direction.NORTH}) {
+			Direction to = turn.apply(d);
+			at[to.getAxis().ordinal()] = to.getAxisDirection()
+				== Direction.AxisDirection.POSITIVE ? 1 : 0;
+		}
+		return octant(at[0], at[1], at[2]);
+	}
+
+	@Override
+	protected BlockState turned(BlockState state,
+		java.util.function.UnaryOperator<Direction> turn) {
+		return state.setValue(OCTANT, turned(state.getValue(OCTANT), turn));
+	}
+
 	@Override
 	public BlockState getStateForPlacement(BlockPlaceContext ctx) {
 		Vec3 hit = ctx.getClickLocation();

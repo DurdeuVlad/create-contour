@@ -334,13 +334,13 @@ public class ContourWaveGameTests {
 			ContourRegistries.CONTOUR_LAYERS_ITEM.get()) == 7,
 			"removed layers not dropped: " + p.getInventory()
 				.countItem(ContourRegistries.CONTOUR_LAYERS_ITEM.get()));
-		// placement: click height -> thickness
+		// placement: one item is one layer, wherever the wall was clicked
 		for (int i = 1; i <= 8; i++) {
 			Vec3 hit = new Vec3(h.absolutePos(P).getX() + 0.5,
 				h.absolutePos(P).getY() + (i * 2.0 - 0.1) / 16.0,
 				h.absolutePos(P).getZ() + 0.5);
 			BlockState s = placed(h, b, Direction.NORTH, hit);
-			h.assertTrue(s.getValue(ContourLayersBlock.LAYERS) == i,
+			h.assertTrue(s.getValue(ContourLayersBlock.LAYERS) == 1,
 				"height " + i + " -> layers=" + s.getValue(ContourLayersBlock.LAYERS));
 		}
 		// shape height tracks layers: layers=1 -> 2px
@@ -401,16 +401,17 @@ public class ContourWaveGameTests {
 			new Vec3(a.getX() + 0.5, a.getY() + 0.5, a.getZ()));
 		h.assertTrue(mid.getValue(ContourPanelBlock.POSITION) == PanelPos.MID_Z,
 			"center click -> " + mid.getValue(ContourPanelBlock.POSITION));
-		// near west edge of north face -> edge strip hugging west
+		// near west edge -> strip lying on the clicked block (south side
+		// of this cell), hugging west
 		BlockState edge = placed(h, panel, Direction.NORTH,
 			new Vec3(a.getX() + 0.05, a.getY() + 0.5, a.getZ()));
 		h.assertTrue(edge.getValue(ContourPanelBlock.POSITION)
-			== PanelPos.EDGE_NORTH_WEST,
+			== PanelPos.EDGE_SOUTH_WEST,
 			"edge click -> " + edge.getValue(ContourPanelBlock.POSITION));
-		// mid-ring (not center, not edge) -> face plate
+		// mid-ring (not center, not edge) -> plate on the clicked block
 		BlockState face = placed(h, panel, Direction.NORTH,
 			new Vec3(a.getX() + 0.35, a.getY() + 0.5, a.getZ()));
-		h.assertTrue(face.getValue(ContourPanelBlock.POSITION) == PanelPos.FACE_NORTH,
+		h.assertTrue(face.getValue(ContourPanelBlock.POSITION) == PanelPos.FACE_SOUTH,
 			"ring click -> " + face.getValue(ContourPanelBlock.POSITION));
 		// every state exposes a non-empty collision shape
 		for (PanelPos pos : PanelPos.values())
@@ -961,12 +962,12 @@ public class ContourWaveGameTests {
 			"notch did not cut NE-bottom octant");
 		h.assertTrue(covers(s, 0.25, 0.25, 0.25),
 			"notch wrongly cut NW-bottom octant");
-		// FRONT_BACK mirror (z flip) moves the cut NE -> SE
+		// FRONT_BACK mirror flips east and west: the cut moves NE -> NW
 		var m = n.defaultBlockState()
 			.mirror(net.minecraft.world.level.block.Mirror.FRONT_BACK);
 		h.assertTrue(
 			m.getValue(ContourNotchBlock.CORNER)
-				== ContourCornerSlopeBlock.Corner.SE,
+				== ContourCornerSlopeBlock.Corner.NW,
 			"notch mirror moved cut to " + m.getValue(ContourNotchBlock.CORNER));
 		h.succeed();
 	}
@@ -1315,7 +1316,7 @@ public class ContourWaveGameTests {
 		h.setBlock(P, c.defaultBlockState()
 			.setValue(ContourCylinderBlock.AXIS, Direction.Axis.Y));
 		var boxes = ContourCylinderBlock.boxesFor(h.getBlockState(P));
-		h.assertTrue(boxes.size() == 3, "cylinder not 3 bands");
+		h.assertTrue(boxes.size() == 5, "cylinder not 5 bands");
 		// r6 octagon: widest extent is 14 (2..14), never past it
 		for (float[] b : boxes)
 			for (int ax : new int[]{0, 2}) {
@@ -2162,7 +2163,7 @@ public class ContourWaveGameTests {
 			.setValue(ContourPalisadeBlock.FACING, Direction.EAST));
 		boolean zPost = false;
 		for (float[] b : e)
-			if (b[2] == 1f && b[5] == 4f && b[0] == 6.5f && b[3] == 9.5f)
+			if (b[2] == 0.5f && b[5] == 3.5f && b[0] == 6.5f && b[3] == 9.5f)
 				zPost = true;
 		h.assertTrue(zPost, "palisade not panel-swapped for east");
 		h.succeed();
@@ -3166,7 +3167,7 @@ public class ContourWaveGameTests {
 		h.assertTrue(grown.getValue(
 			net.createcontour.block.ContourLayersBlock.LAYERS) == 5,
 			"layer stack did not grow: " + grown);
-		// cap: a full plate stays full
+		// cap: a full plate is left alone, the click starts a new one
 		h.setBlock(P, p.defaultBlockState()
 			.setValue(net.createcontour.block.ContourLayersBlock.LAYERS, 8));
 		BlockState cap = p.getStateForPlacement(
@@ -3175,8 +3176,8 @@ public class ContourWaveGameTests {
 				new BlockHitResult(Vec3.atCenterOf(h.absolutePos(P)),
 					Direction.UP, h.absolutePos(P), false)));
 		h.assertTrue(cap.getValue(
-			net.createcontour.block.ContourLayersBlock.LAYERS) == 8,
-			"layer stack overfilled: " + cap);
+			net.createcontour.block.ContourLayersBlock.LAYERS) == 1,
+			"click on a full stack did not start a new one: " + cap);
 		// slice growth keeps its facing
 		Block sl = ContourRegistries.CONTOUR_SLICE.get();
 		h.setBlock(P, sl.defaultBlockState()

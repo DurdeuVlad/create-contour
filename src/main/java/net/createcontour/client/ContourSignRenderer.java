@@ -46,18 +46,18 @@ public class ContourSignRenderer
 		pose.pushPose();
 		switch (f) {
 			case NORTH -> {
-				pose.translate(0.5, 0.5, -0.002);
+				pose.translate(0.5, 0.5, 0.748);
 				pose.mulPose(Axis.YP.rotationDegrees(180));
 			}
 			case SOUTH -> {
-				pose.translate(0.5, 0.5, 1.002);
+				pose.translate(0.5, 0.5, 0.252);
 			}
 			case EAST -> {
-				pose.translate(1.002, 0.5, 0.5);
+				pose.translate(0.252, 0.5, 0.5);
 				pose.mulPose(Axis.YP.rotationDegrees(90));
 			}
 			case WEST -> {
-				pose.translate(-0.002, 0.5, 0.5);
+				pose.translate(0.748, 0.5, 0.5);
 				pose.mulPose(Axis.YP.rotationDegrees(-90));
 			}
 			case UP -> {

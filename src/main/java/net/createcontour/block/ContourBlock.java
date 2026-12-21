@@ -1,6 +1,8 @@
 package net.createcontour.block;
 
 import java.util.List;
+import com.simibubi.create.api.contraption.transformable.TransformableBlock;
+import com.simibubi.create.content.contraptions.StructureTransform;
 import com.simibubi.create.content.decoration.copycat.CopycatBlockEntity;
 import com.simibubi.create.content.decoration.copycat.WaterloggedCopycatBlock;
 import com.simibubi.create.foundation.block.IBE;
@@ -9,6 +11,7 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.createcontour.item.ContourBlockItem;
 import net.createcontour.material.MaterialPolicy;
 import net.createcontour.material.MaterialSafety;
+import net.createcontour.item.ToolAccess;
 import net.createcontour.registry.ContourRegistries;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -25,15 +28,21 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.BooleanOp;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * Shared base for Create: Contour shapes. Extends Create's
@@ -42,7 +51,8 @@ import net.minecraft.world.phys.Vec3;
  * wrench strips material, onRemove pops loose material - would violate
  * the paid-ledger design, so the accounting surface is fully owned).
  */
-public abstract class ContourBlock extends WaterloggedCopycatBlock {
+public abstract class ContourBlock extends WaterloggedCopycatBlock
+	implements TransformableBlock {
 
 	protected ContourBlock(Properties pProperties) {
 		super(pProperties);
@@ -82,12 +92,124 @@ public abstract class ContourBlock extends WaterloggedCopycatBlock {
 	/**
 	 * Whole material items billed for this state's paint and refunded
 	 * per unit on break/repaint. Defaults to one item per host unit;
-	 * shapes billed at a fraction of a unit override - contour_layers
-	 * bills floor(LAYERS/8): eight 2px layers = one material item, so
-	 * sub-full stacks paint free in whole-item terms (issue #20).
+	 * layered shapes bill per full stack (ContourStackBlock).
 	 */
 	public int materialUnits(BlockState state) {
 		return hostUnits(state);
+	}
+
+	// --- outline cache ---
+
+	private final java.util.Map<BlockState, VoxelShape> outlines =
+		new java.util.concurrent.ConcurrentHashMap<>();
+
+	/**
+	 * The outline built from a shape's pixel boxes, computed once per
+	 * state. Shapes are dynamic (occupants may add to them), so vanilla
+	 * asks for them on every collision check and ray cast.
+	 */
+	protected final VoxelShape cachedShape(BlockState state,
+		java.util.function.Function<BlockState, List<float[]>> boxes) {
+		return outlines.computeIfAbsent(state,
+			s -> unionOf(boxes.apply(s)));
+	}
+
+	private static VoxelShape unionOf(List<float[]> boxes) {
+		VoxelShape out = Shapes.empty();
+		for (float[] b : boxes)
+			out = Shapes.joinUnoptimized(out,
+				Block.box(b[0], b[1], b[2], b[3], b[4], b[5]), BooleanOp.OR);
+		return out.optimize();
+	}
+
+	/** The host outline plus every extra occupant sharing the cell. */
+	protected static VoxelShape withExtras(VoxelShape host,
+		BlockGetter level, BlockPos pos) {
+		return level.getBlockEntity(pos) instanceof ContourBlockEntity be
+			&& !be.getOccupants().isEmpty()
+				? be.outlineWith(host, h -> Shapes.join(h,
+					unionOf(be.extraFootprintBoxes()), BooleanOp.OR))
+				: host;
+	}
+
+	// --- structure transforms ---
+
+	/**
+	 * Turns every directional property a shape can carry, so a shape is
+	 * right on contraptions, trains and schematics without its own code.
+	 * Shapes with other orientation properties (corners, edges, octants)
+	 * override this.
+	 */
+	@Override
+	public BlockState rotate(BlockState state, Rotation rotation) {
+		return turned(state, rotation::rotate);
+	}
+
+	@Override
+	public BlockState mirror(BlockState state, Mirror mirror) {
+		return mirror == Mirror.NONE ? state : turned(state, mirror::mirror);
+	}
+
+	/**
+	 * Create's contraption and schematic hook. Vertical-axis turns go
+	 * through mirror and rotate like in vanilla; turns that tip a shape
+	 * over (horizontal bearings) use every property that can follow.
+	 */
+	@Override
+	public BlockState transform(BlockState state, StructureTransform transform) {
+		BlockState out = transform.mirror == null ? state
+			: state.mirror(transform.mirror);
+		if (transform.rotation == null || transform.rotation == Rotation.NONE)
+			return out;
+		return transform.rotationAxis == Direction.Axis.Y
+			? out.rotate(transform.rotation)
+			: turned(out, transform::rotateFacing);
+	}
+
+	/**
+	 * The state whose shape is this one's after every direction went
+	 * through `turn`. A pose the shape cannot represent is left alone.
+	 */
+	protected BlockState turned(BlockState state,
+		java.util.function.UnaryOperator<Direction> turn) {
+		BlockState out = state;
+		if (state.hasProperty(BlockStateProperties.FACING))
+			out = out.setValue(BlockStateProperties.FACING,
+				turn.apply(state.getValue(BlockStateProperties.FACING)));
+		if (state.hasProperty(BlockStateProperties.HORIZONTAL_FACING)) {
+			Direction f = turn.apply(
+				state.getValue(BlockStateProperties.HORIZONTAL_FACING));
+			if (f.getAxis().isHorizontal())
+				out = out.setValue(BlockStateProperties.HORIZONTAL_FACING, f);
+		}
+		if (state.hasProperty(BlockStateProperties.AXIS))
+			out = out.setValue(BlockStateProperties.AXIS,
+				turnedAxis(state.getValue(BlockStateProperties.AXIS), turn));
+		if (state.hasProperty(BlockStateProperties.HORIZONTAL_AXIS)) {
+			Direction.Axis a = turnedAxis(
+				state.getValue(BlockStateProperties.HORIZONTAL_AXIS), turn);
+			if (a.isHorizontal())
+				out = out.setValue(BlockStateProperties.HORIZONTAL_AXIS, a);
+		}
+		if (turn.apply(Direction.UP) == Direction.DOWN) {
+			if (state.hasProperty(BlockStateProperties.HALF))
+				out = out.cycle(BlockStateProperties.HALF);
+			if (state.hasProperty(BlockStateProperties.SLAB_TYPE))
+				out = switch (state.getValue(BlockStateProperties.SLAB_TYPE)) {
+					case TOP -> out.setValue(BlockStateProperties.SLAB_TYPE,
+						SlabType.BOTTOM);
+					case BOTTOM -> out.setValue(BlockStateProperties.SLAB_TYPE,
+						SlabType.TOP);
+					default -> out;
+				};
+		}
+		return out;
+	}
+
+	private static Direction.Axis turnedAxis(Direction.Axis axis,
+		java.util.function.UnaryOperator<Direction> turn) {
+		return turn.apply(Direction.get(Direction.AxisDirection.POSITIVE,
+			axis)).getAxis();
 	}
 
 	// --- placement: suppress inherited offhand paint; MaterialPolicy owns it ---
@@ -110,7 +232,7 @@ public abstract class ContourBlock extends WaterloggedCopycatBlock {
 
 	protected boolean isTop(BlockState state) {
 		if (state.hasProperty(BlockStateProperties.SLAB_TYPE))
-			return state.getValue(BlockStateProperties.SLAB_TYPE) == net.minecraft.world.level.block.state.properties.SlabType.TOP;
+			return state.getValue(BlockStateProperties.SLAB_TYPE) == SlabType.TOP;
 		if (state.hasProperty(BlockStateProperties.HALF))
 			return state.getValue(BlockStateProperties.HALF) == net.minecraft.world.level.block.state.properties.Half.TOP;
 		return false;
@@ -290,8 +412,10 @@ public abstract class ContourBlock extends WaterloggedCopycatBlock {
 		MaterialPolicy.Reservation res = null;
 		if (consume) {
 			res = MaterialPolicy.reserve(player, newMat.getBlock().asItem(), 1);
-			if (res == null)
+			if (res == null) {
+				MaterialPolicy.tellMissing(player, newMat, 1);
 				return ItemInteractionResult.FAIL;
+			}
 		}
 		apply.apply(newMat, consume ? 1 : (sameBase ? oldPaid : 0));
 		if (!sameBase && oldPaid > 0 && oldMat != null
@@ -334,8 +458,13 @@ public abstract class ContourBlock extends WaterloggedCopycatBlock {
 		return pos;
 	}
 
+	/** The cell that owns this shape's items and paint (doors: lower). */
+	public final BlockPos ledgerPos(BlockState state, BlockPos pos) {
+		return paintHostPos(state, pos);
+	}
+
 	/** Hook after a paint tool changed the ledger at hostPos (doors sync). */
-	protected void afterPaintToolChange(Level level, BlockPos hostPos) {
+	public void afterPaintToolChange(Level level, BlockPos hostPos) {
 	}
 
 	/**
@@ -394,6 +523,12 @@ public abstract class ContourBlock extends WaterloggedCopycatBlock {
 
 	@Override
 	public InteractionResult onWrenched(BlockState state, UseOnContext context) {
+		return cycleWrenched(state, context);
+	}
+
+	/** Swaps the block for wrenchTarget, keeping its paint and ledger. */
+	protected final InteractionResult cycleWrenched(BlockState state,
+		UseOnContext context) {
 		Level level = context.getLevel();
 		BlockPos pos = context.getClickedPos();
 		if (level.isClientSide)
@@ -471,10 +606,14 @@ public abstract class ContourBlock extends WaterloggedCopycatBlock {
 			return InteractionResult.PASS;
 		if (be.isFrozen())
 			return InteractionResult.FAIL; // unknown future payload: no pickup yet
+		if (player != null && !ToolAccess.mayBreak(level, player, pos, state))
+			return InteractionResult.FAIL;
 		List<ItemStack> drops = ledgerDrops(state, be);
 		// Only hand out items AFTER the world removal is confirmed.
 		if (!level.removeBlock(pos, false))
 			return InteractionResult.FAIL;
+		if (player != null && player.isCreative())
+			return InteractionResult.SUCCESS; // like Create's own wrench
 		for (ItemStack stack : drops)
 			if (player == null || !player.getInventory().add(stack))
 				popResource(level, pos, stack);

@@ -99,10 +99,10 @@ public class ContourPanelBlock extends ContourBlock {
 			out.add(switch (p) {
 				case DIAG_Y0 -> new float[]{lo, 0, s, hiCap, 16, e};
 				case DIAG_Y1 -> new float[]{16 - hiCap, 0, s, 16 - lo, 16, e};
-				case DIAG_X0 -> new float[]{s, lo, 0, e, hiCap, 16};
-				case DIAG_X1 -> new float[]{s, 16 - hiCap, 0, e, 16 - lo, 16};
-				case DIAG_Z0 -> new float[]{s, 0, lo, e, 16, hiCap};
-				default -> new float[]{s, 0, 16 - hiCap, e, 16, 16 - lo};
+				case DIAG_X0 -> new float[]{0, lo, s, 16, hiCap, e};
+				case DIAG_X1 -> new float[]{0, 16 - hiCap, s, 16, 16 - lo, e};
+				case DIAG_Z0 -> new float[]{s, lo, 0, e, hiCap, 16};
+				default -> new float[]{s, 16 - hiCap, 0, e, 16 - lo, 16};
 			});
 		}
 		return out;
@@ -204,13 +204,8 @@ public class ContourPanelBlock extends ContourBlock {
 	@Override
 	public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos,
 		CollisionContext ctx) {
-		VoxelShape s = SHAPES[state.getValue(POSITION).ordinal()];
-		// issue #22: union EVERY extra occupant's boxes (any kind).
-		if (level.getBlockEntity(pos) instanceof ContourBlockEntity be)
-			for (float[] b : be.extraFootprintBoxes())
-				s = Shapes.or(s,
-					Block.box(b[0], b[1], b[2], b[3], b[4], b[5]));
-		return s;
+		return withExtras(SHAPES[state.getValue(POSITION).ordinal()], level,
+			pos);
 	}
 
 	@Override
@@ -237,13 +232,13 @@ public class ContourPanelBlock extends ContourBlock {
 
 	/**
 	 * Click geometry -> position. In-face coords u/v of the hit point:
-	 * outer 4px band -> edge strip on the clicked face hugging that edge;
-	 * centered 4x4px -> middle plane normal to the clicked face;
-	 * otherwise -> face plate on the clicked face.
+	 * outer 4px band -> edge strip lying on the clicked block, hugging
+	 * that edge; centered 4x4px -> middle plane parallel to it;
+	 * otherwise -> face plate lying on the clicked block.
 	 */
 	@Override
 	public BlockState getStateForPlacement(BlockPlaceContext ctx) {
-		Direction f = ctx.getClickedFace();
+		Direction f = ctx.getClickedFace().getOpposite();
 		Vec3 hit = ctx.getClickLocation();
 		BlockPos p = ctx.getClickedPos();
 		double u, v;
@@ -297,6 +292,55 @@ public class ContourPanelBlock extends ContourBlock {
 			if (p.name().equals(name))
 				return p;
 		return faceFor(lie);
+	}
+
+	@Override
+	protected BlockState turned(BlockState state,
+		java.util.function.UnaryOperator<Direction> turn) {
+		return state.setValue(POSITION,
+			turned(state.getValue(POSITION), turn));
+	}
+
+	/** Where a panel position lands when its cell is turned or flipped. */
+	static PanelPos turned(PanelPos p,
+		java.util.function.UnaryOperator<Direction> turn) {
+		Direction east = turn.apply(Direction.EAST);
+		boolean swapped = east.getAxis() == Direction.Axis.Z;
+		// a diagonal leans the other way once per flipped in-plane axis
+		boolean flipX = east.getAxisDirection()
+			== Direction.AxisDirection.NEGATIVE;
+		boolean flipZ = turn.apply(Direction.SOUTH).getAxisDirection()
+			== Direction.AxisDirection.NEGATIVE;
+		if (p.isDiagonal() && turn.apply(Direction.UP) != Direction.UP)
+			return p; // tipped over: no matching diagonal, keep the piece
+		return switch (p) {
+			case FACE_UP, FACE_DOWN, FACE_NORTH, FACE_SOUTH, FACE_EAST,
+				FACE_WEST -> PanelSlots.facePos(turn.apply(PanelSlots.faceDir(p)));
+			case MID_X -> midFor(east.getAxis());
+			case MID_Y -> midFor(turn.apply(Direction.UP).getAxis());
+			case MID_Z -> midFor(turn.apply(Direction.SOUTH).getAxis());
+			case DIAG_Y0, DIAG_Y1 -> flipX != flipZ
+				? (p == PanelPos.DIAG_Y0 ? PanelPos.DIAG_Y1 : PanelPos.DIAG_Y0)
+				: p;
+			// X diagonals climb along z, Z diagonals along x
+			case DIAG_X0, DIAG_X1 -> diagonal(p == PanelPos.DIAG_X1,
+				true, swapped, flipX, flipZ);
+			case DIAG_Z0, DIAG_Z1 -> diagonal(p == PanelPos.DIAG_Z1,
+				false, swapped, flipX, flipZ);
+			default -> {
+				String[] parts = p.name().substring(5).split("_");
+				yield edgeOn(turn.apply(Direction.valueOf(parts[0])),
+					turn.apply(Direction.valueOf(parts[1])));
+			}
+		};
+	}
+
+	private static PanelPos diagonal(boolean falling, boolean runsX,
+		boolean swapped, boolean flipX, boolean flipZ) {
+		boolean fall = falling != (runsX ? flipZ : flipX);
+		if (runsX != swapped)
+			return fall ? PanelPos.DIAG_X1 : PanelPos.DIAG_X0;
+		return fall ? PanelPos.DIAG_Z1 : PanelPos.DIAG_Z0;
 	}
 
 	@Override

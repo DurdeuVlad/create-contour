@@ -121,23 +121,8 @@ public class ContourInnerSlopeBlock extends ContourBlock {
 
 	@Override
 	public BlockState mirror(BlockState state, Mirror mirror) {
-		ContourCornerSlopeBlock.Corner c = state.getValue(CORNER);
-		ContourCornerSlopeBlock.Corner r = switch (mirror) {
-			case LEFT_RIGHT -> switch (c) {
-				case NE -> ContourCornerSlopeBlock.Corner.NW;
-				case NW -> ContourCornerSlopeBlock.Corner.NE;
-				case SE -> ContourCornerSlopeBlock.Corner.SW;
-				default -> ContourCornerSlopeBlock.Corner.SE;
-			};
-			case FRONT_BACK -> switch (c) {
-				case NE -> ContourCornerSlopeBlock.Corner.SE;
-				case SE -> ContourCornerSlopeBlock.Corner.NE;
-				case NW -> ContourCornerSlopeBlock.Corner.SW;
-				default -> ContourCornerSlopeBlock.Corner.NW;
-			};
-			default -> c;
-		};
-		return state.setValue(CORNER, r);
+		return state.setValue(CORNER,
+			state.getValue(CORNER).mirrored(mirror));
 	}
 
 	@Override

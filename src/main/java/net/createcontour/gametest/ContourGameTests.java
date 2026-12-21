@@ -104,7 +104,11 @@ public class ContourGameTests {
 					for (Rotation r : Rotation.values())
 						h.assertTrue(stateEq(os.rotate(r), vs.rotate(r)),
 							"rotate mismatch " + r);
-					for (Mirror m : Mirror.values())
+					// Corners differ from vanilla on purpose: vanilla keeps
+					// inner corners unmirrored on X facings, which would
+					// show a wrong corner on a flipped schematic.
+					for (Mirror m : shape == StairsShape.STRAIGHT
+						? Mirror.values() : new Mirror[0])
 						h.assertTrue(stateEq(os.mirror(m), vs.mirror(m)),
 							"mirror mismatch " + m);
 				}

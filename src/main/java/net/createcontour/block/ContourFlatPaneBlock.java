@@ -11,7 +11,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
-import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
@@ -50,15 +49,8 @@ public class ContourFlatPaneBlock extends ContourBlock {
 	@Override
 	public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos,
 		CollisionContext ctx) {
-		VoxelShape s = Shapes.empty();
-		for (float[] b : boxesFor(state))
-			s = Shapes.or(s, Block.box(b[0], b[1], b[2], b[3], b[4], b[5]));
-		// issue #22: union EVERY extra occupant's boxes (any kind).
-		if (level.getBlockEntity(pos) instanceof ContourBlockEntity be)
-			for (float[] b : be.extraFootprintBoxes())
-				s = Shapes.or(s,
-					Block.box(b[0], b[1], b[2], b[3], b[4], b[5]));
-		return s;
+		return withExtras(cachedShape(state, ContourFlatPaneBlock::boxesFor), level,
+			pos);
 	}
 
 	@Override

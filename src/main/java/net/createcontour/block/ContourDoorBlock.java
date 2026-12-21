@@ -27,7 +27,6 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
-import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
@@ -90,10 +89,7 @@ public class ContourDoorBlock extends ContourBlock {
 	@Override
 	public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos,
 		CollisionContext ctx) {
-		VoxelShape s = Shapes.empty();
-		for (float[] b : boxesFor(state))
-			s = Shapes.or(s, Block.box(b[0], b[1], b[2], b[3], b[4], b[5]));
-		return s;
+		return cachedShape(state, ContourDoorBlock::boxesFor);
 	}
 
 	@Override
@@ -356,7 +352,7 @@ public class ContourDoorBlock extends ContourBlock {
 
 	/** Mirror a texture-gun strip onto the upper half's render copy. */
 	@Override
-	protected void afterPaintToolChange(Level level, BlockPos hostPos) {
+	public void afterPaintToolChange(Level level, BlockPos hostPos) {
 		syncUpperFromLower(level, hostPos);
 	}
 }

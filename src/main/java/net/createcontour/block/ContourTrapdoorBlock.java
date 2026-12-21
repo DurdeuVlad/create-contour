@@ -66,11 +66,7 @@ public class ContourTrapdoorBlock extends ContourBlock {
 	@Override
 	public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos,
 		CollisionContext ctx) {
-		VoxelShape s = net.minecraft.world.phys.shapes.Shapes.empty();
-		for (float[] b : boxesFor(state))
-			s = net.minecraft.world.phys.shapes.Shapes.or(s,
-				Block.box(b[0], b[1], b[2], b[3], b[4], b[5]));
-		return s;
+		return cachedShape(state, ContourTrapdoorBlock::boxesFor);
 	}
 
 	@Override

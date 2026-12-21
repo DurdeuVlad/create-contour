@@ -605,6 +605,26 @@ public class ContourBlockEntity extends CopycatBlockEntity
 	}
 
 	/** Flattened pixel-space boxes of every extra (shape unions). */
+	private net.minecraft.world.phys.shapes.VoxelShape outlineHost;
+	private net.minecraft.world.phys.shapes.VoxelShape outlineAll;
+	private java.util.List<Occupant> outlineOccupants = java.util.List.of();
+
+	/**
+	 * The combined outline of this cell, rebuilt only when the host shape
+	 * or the set of occupants changed since the last call.
+	 */
+	public net.minecraft.world.phys.shapes.VoxelShape outlineWith(
+		net.minecraft.world.phys.shapes.VoxelShape host,
+		java.util.function.UnaryOperator<
+			net.minecraft.world.phys.shapes.VoxelShape> join) {
+		if (host != outlineHost || !outlineOccupants.equals(occupants)) {
+			outlineAll = join.apply(host);
+			outlineHost = host;
+			outlineOccupants = java.util.List.copyOf(occupants);
+		}
+		return outlineAll;
+	}
+
 	public java.util.List<float[]> extraFootprintBoxes() {
 		java.util.List<float[]> out = new java.util.ArrayList<>();
 		for (Occupant o : occupants)
@@ -875,33 +895,48 @@ public class ContourBlockEntity extends CopycatBlockEntity
 		return new ItemRequirement(ItemRequirement.ItemUseType.CONSUME, stacks);
 	}
 
+	private static int turnedSlot(OccupantKind kind, int slot,
+		java.util.function.UnaryOperator<Direction> turn) {
+		return switch (kind) {
+			case BYTE -> net.createcontour.block.ContourByteBlock.turned(
+				net.createcontour.block.ContourByteBlock.Octant.values()[slot],
+				turn).ordinal();
+			case PANEL -> {
+				int panel = net.createcontour.block.PanelSlots.slotKind(slot);
+				yield net.createcontour.block.PanelSlots.encodeSlot(
+					net.createcontour.block.PanelSlots.turned(
+						net.createcontour.block.PanelSlots.slotFace(slot),
+						panel, turn), panel);
+			}
+			case PANE -> turn.apply(Direction.get(
+				Direction.AxisDirection.POSITIVE,
+				Direction.Axis.values()[slot])).getAxis().ordinal();
+			case BOARD -> turn.apply(Direction.values()[slot]).ordinal();
+		};
+	}
+
 	@Override
 	public void transform(BlockEntity be, StructureTransform transform) {
 		if (frozen)
 			return;
 		if (hasCustomMaterial() && ContourConfig.rotateTextures())
 			material = transform.apply(material);
-		// Board face anchors are directions: they must track the
-		// structure rotation/mirror alongside the blockstate face flags
-		// (rotate()/mirror() on the block remap the flags themselves).
-		// Other occupant slots (octants, face-quadrant sub-slots, axes)
-		// historically do NOT remap and their materials do NOT rotate -
-		// preserved semantics, documented as a limitation in
-		// docs/Continuation.md.
+		// Every extra occupant turns with the cell, like the host's own
+		// blockstate does, and its paint turns like the host's paint.
+		java.util.function.UnaryOperator<Direction> turn = d ->
+			transform.rotateFacing(transform.mirrorFacing(d));
 		for (int i = 0; i < occupants.size(); i++) {
 			Occupant o = occupants.get(i);
-			if (o.kind() != OccupantKind.BOARD)
-				continue;
-			Direction f = transform.mirrorFacing(transform.rotation
-				.rotate(Direction.values()[o.slot()]));
 			BlockState m = o.material() != null
 				&& !MaterialSafety.isNeutral(o.material())
 				&& ContourConfig.rotateTextures()
 					? transform.apply(o.material()) : o.material();
-			occupants.set(i, new Occupant(o.kind(), f.ordinal(), m,
-				o.paid()));
+			occupants.set(i, new Occupant(o.kind(),
+				turnedSlot(o.kind(), o.slot(), turn), m, o.paid()));
 		}
-		facing = transform.mirrorFacing(transform.rotation.rotate(facing));
+		Direction turnedFacing = turn.apply(facing);
+		if (turnedFacing.getAxis().isHorizontal())
+			facing = turnedFacing;
 		notifyUpdate();
 	}
 

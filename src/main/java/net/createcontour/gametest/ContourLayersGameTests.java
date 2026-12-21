@@ -119,8 +119,8 @@ public class ContourLayersGameTests {
 			h.assertTrue(frames.getCount() == 1,
 				"frames not consumed per layer: " + frames.getCount());
 			// Cap: a full plate rejects the merge - the click resolves to
-			// the adjacent cell and builds a NEW painted full block (one
-			// more whole-eighth charge).
+			// the adjacent cell and starts a NEW painted plate, free until
+			// it is full.
 			p.getInventory().add(new ItemStack(Items.STONE, 1));
 			h.assertTrue(frames.getItem()
 					.useOn(ctx(h, p, frames, P, Direction.UP))
@@ -131,10 +131,12 @@ public class ContourLayersGameTests {
 				.getBlockEntity(h.absolutePos(P.above()));
 			h.assertTrue(topBe != null
 					&& topBe.getMaterial().getBlock() == Blocks.STONE
-					&& topBe.getPaidUnits() == 1,
-				"new full block at cap lost paint/credit");
-			h.assertTrue(count(p, Items.STONE) == 0,
-				"full-block paint under-charged");
+					&& topBe.getPaidUnits() == 0
+					&& h.getBlockState(P.above())
+						.getValue(ContourLayersBlock.LAYERS) == 1,
+				"new plate at cap wrong");
+			h.assertTrue(count(p, Items.STONE) == 1,
+				"single layer was charged a whole item");
 		} finally {
 			ContourConfig.CONSUME_MATERIAL.set(wasConsume);
 		}

@@ -18,7 +18,6 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
-import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.api.distmarker.Dist;
@@ -74,15 +73,15 @@ public class ContourSignBlock extends ContourBlock {
 			out.add(plate);
 			return out;
 		}
-		// wall plate: 2px thick against the face + 2px mount nib
+		// wall plate: 2px thick, held off the wall by a 2px mount nib
 		float[] plate = {1, 3, 1, 15, 13, 15};
 		float[] nib = {7, 6, 7, 9, 10, 9};
 		if (pos) {
-			plate[a] = 14; plate[a + 3] = 16;
-			nib[a] = 12; nib[a + 3] = 14;
+			plate[a] = 2; plate[a + 3] = 4;
+			nib[a] = 0; nib[a + 3] = 2;
 		} else {
-			plate[a] = 0; plate[a + 3] = 2;
-			nib[a] = 2; nib[a + 3] = 4;
+			plate[a] = 12; plate[a + 3] = 14;
+			nib[a] = 14; nib[a + 3] = 16;
 		}
 		out.add(plate);
 		out.add(nib);
@@ -92,10 +91,7 @@ public class ContourSignBlock extends ContourBlock {
 	@Override
 	public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos,
 		CollisionContext ctx) {
-		VoxelShape s = Shapes.empty();
-		for (float[] b : boxesFor(state))
-			s = Shapes.or(s, Block.box(b[0], b[1], b[2], b[3], b[4], b[5]));
-		return s;
+		return cachedShape(state, ContourSignBlock::boxesFor);
 	}
 
 	@Override

@@ -8,7 +8,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoorHingeSide;
 import net.minecraft.world.phys.shapes.CollisionContext;
-import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
@@ -27,7 +26,8 @@ public class ContourSlidingDoorBlock extends ContourDoorBlock {
 	/** Pixel-space boxes for collision AND render (single source). */
 	public static List<float[]> boxesFor(BlockState state) {
 		Direction f = state.getValue(FACING);
-		boolean hi = openSide(f, state.getValue(HINGE)) == f.getClockWise();
+		boolean hi = openSide(f, state.getValue(HINGE)).getAxisDirection()
+			== Direction.AxisDirection.POSITIVE;
 		if (!state.getValue(OPEN))
 			return List.of(plateFor(f));
 		// OPEN: leaf slid to the hinge-side half, still on the facing plane
@@ -53,9 +53,6 @@ public class ContourSlidingDoorBlock extends ContourDoorBlock {
 	@Override
 	public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos,
 		CollisionContext ctx) {
-		VoxelShape s = Shapes.empty();
-		for (float[] b : boxesFor(state))
-			s = Shapes.or(s, Block.box(b[0], b[1], b[2], b[3], b[4], b[5]));
-		return s;
+		return cachedShape(state, ContourSlidingDoorBlock::boxesFor);
 	}
 }

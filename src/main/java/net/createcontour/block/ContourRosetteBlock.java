@@ -14,7 +14,6 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.shapes.CollisionContext;
-import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
@@ -60,10 +59,7 @@ public class ContourRosetteBlock extends ContourBlock {
 	@Override
 	public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos,
 		CollisionContext ctx) {
-		VoxelShape s = Shapes.empty();
-		for (float[] b : boxesFor(state))
-			s = Shapes.or(s, Block.box(b[0], b[1], b[2], b[3], b[4], b[5]));
-		return s;
+		return cachedShape(state, ContourRosetteBlock::boxesFor);
 	}
 
 	@Override
@@ -74,7 +70,7 @@ public class ContourRosetteBlock extends ContourBlock {
 	@Override
 	public BlockState getStateForPlacement(BlockPlaceContext ctx) {
 		return withWater(defaultBlockState()
-			.setValue(FACING, ctx.getClickedFace()), ctx);
+			.setValue(FACING, ctx.getClickedFace().getOpposite()), ctx);
 	}
 
 	@Override

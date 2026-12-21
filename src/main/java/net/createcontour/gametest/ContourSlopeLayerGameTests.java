@@ -262,18 +262,36 @@ public class ContourSlopeLayerGameTests {
 			h.assertTrue(((ContourBlock) b).hostUnits(slopeLayer(Direction.NORTH, 8)) == 8,
 				"hostUnits != 8 at full stack");
 
-			// Painting a SIZE=3 stack costs 3 units (whole-block paint,
-			// per-slice price).
-			ContourBlockEntity be = be(h, P, slopeLayer(Direction.NORTH, 3));
+			// Paint is priced like every other stack: a full ramp costs one
+			// material item, a partial one paints free.
+			ContourBlockEntity be = be(h, P, slopeLayer(Direction.NORTH, 7));
 			Player p = player(h);
 			p.getInventory().add(new ItemStack(Items.STONE, 3));
 			h.assertTrue(MaterialPolicy.paint(h.getLevel(), be, p,
 				Blocks.STONE.defaultBlockState()), "paint rejected");
-			h.assertTrue(be.getPaidUnits() == 3, "paid != 3: " + be.getPaidUnits());
-			h.assertTrue(p.getInventory().countItem(Items.STONE) == 0,
-				"paint did not charge 3 units");
+			h.assertTrue(be.getPaidUnits() == 0
+					&& p.getInventory().countItem(Items.STONE) == 3,
+				"partial ramp was charged: " + be.getPaidUnits());
 
-			// Break drops: SIZE blank slices + paid material refund.
+			// The slice that completes the ramp pays the one item.
+			p.setYRot(180); // NORTH = stack facing
+			p.setItemInHand(InteractionHand.MAIN_HAND,
+				new ItemStack(ContourRegistries.CONTOUR_SLOPE_LAYER_ITEM.get(), 1));
+			p.getInventory().add(new ItemStack(Items.STONE, 1));
+			int before = p.getInventory().countItem(Items.STONE);
+			p.getItemInHand(InteractionHand.MAIN_HAND).getItem().useOn(
+				ctx(h, p, p.getItemInHand(InteractionHand.MAIN_HAND),
+					P, Direction.UP));
+			be = (ContourBlockEntity) h.getLevel()
+				.getBlockEntity(h.absolutePos(P));
+			h.assertTrue(h.getBlockState(P)
+					.getValue(ContourSlopeLayerBlock.SIZE) == 8
+					&& be.getPaidUnits() == 1
+					&& p.getInventory().countItem(Items.STONE) == before - 1,
+				"full ramp not billed once: " + h.getBlockState(P)
+					+ " paid=" + be.getPaidUnits());
+
+			// Break drops: SIZE blank slices + the paid material item.
 			var drops = ((ContourBlock) b).ledgerDrops(h.getBlockState(P), be);
 			int blanks = 0, stone = 0;
 			for (ItemStack s : drops) {
@@ -282,31 +300,8 @@ public class ContourSlopeLayerGameTests {
 				else if (s.is(Items.STONE))
 					stone += s.getCount();
 			}
-			h.assertTrue(blanks == 3, "drops not 3 slices: " + blanks);
-			h.assertTrue(stone == 3, "refund not 3 units: " + stone);
-
-			// Merge accumulates per-slice paid: painted SIZE=2 stack +
-			// blank slice (look-fallback material match) charges one unit.
-			ContourBlockEntity be2 = be(h, P.east(2),
-				slopeLayer(Direction.NORTH, 2));
-			be2.applyPayload(Blocks.STONE.defaultBlockState(), 2,
-				Direction.NORTH, false);
-			Player p2 = player(h);
-			p2.setYRot(180); // NORTH = stack facing
-			p2.setItemInHand(InteractionHand.MAIN_HAND,
-				new ItemStack(ContourRegistries.CONTOUR_SLOPE_LAYER_ITEM.get(), 1));
-			p2.getInventory().add(new ItemStack(Items.STONE, 1));
-			p2.getItemInHand(InteractionHand.MAIN_HAND).getItem().useOn(
-				ctx(h, p2, p2.getItemInHand(InteractionHand.MAIN_HAND),
-					P.east(2), Direction.UP));
-			ContourBlockEntity mbe = (ContourBlockEntity) h.getLevel()
-				.getBlockEntity(h.absolutePos(P.east(2)));
-			h.assertTrue(h.getBlockState(P.east(2))
-					.getValue(ContourSlopeLayerBlock.SIZE) == 3
-					&& mbe.getPaidUnits() == 3,
-				"merge lost ledger: SIZE="
-					+ h.getBlockState(P.east(2)).getValue(ContourSlopeLayerBlock.SIZE)
-					+ " paid=" + mbe.getPaidUnits());
+			h.assertTrue(blanks == 8, "drops not 8 slices: " + blanks);
+			h.assertTrue(stone == 1, "refund not 1 item: " + stone);
 		} finally {
 			ContourConfig.CONSUME_MATERIAL.set(wasConsume);
 		}
@@ -319,16 +314,16 @@ public class ContourSlopeLayerGameTests {
 	public void slopeLayerWriteSafe(GameTestHelper h) {
 		boolean wasConsume = ContourConfig.consumeMaterial();
 		try {
-			// consume-on: painted SIZE=5 exports PaidUnits=5 (the ledger the
+			// consume-on: a painted full ramp exports PaidUnits=1 (what the
 			// schematic will charge at print), not the stored paid.
 			ContourConfig.CONSUME_MATERIAL.set(true);
-			ContourBlockEntity be = be(h, P, slopeLayer(Direction.NORTH, 5));
+			ContourBlockEntity be = be(h, P, slopeLayer(Direction.NORTH, 8));
 			be.applyPayload(Blocks.STONE.defaultBlockState(), 2,
 				Direction.NORTH, false);
 			CompoundTag tag = new CompoundTag();
 			be.writeSafe(tag, h.getLevel().registryAccess());
-			h.assertTrue(tag.getInt("PaidUnits") == 5,
-				"safeNBT paid != hostUnits: " + tag.getInt("PaidUnits"));
+			h.assertTrue(tag.getInt("PaidUnits") == 1,
+				"safeNBT paid != materialUnits: " + tag.getInt("PaidUnits"));
 			h.assertTrue(tag.contains("Material"), "safeNBT material missing");
 
 			// consume-off: no credit is exported.
