@@ -7,7 +7,7 @@ only the owner can create the project and upload files (CurseForge account).
 
 - **Name**: Create: Contour
 - **Summary**: Create-native paintable shape blocks - 114 forms that copy any
-  block's material - plus the Contour Placer and Codex.
+  block's material - plus the Contour Placer, a place gun for every shape.
 - **License**: MIT (LICENSE file included in jar and repo)
 - **Categories**: Create addons; Building; Cosmetic (suggest Create + Building)
 - **Avatar**: `docs/publishing/curseforge-avatar.png` (128x128 preview of
@@ -30,7 +30,6 @@ door, folding door and many more architectural forms.
 - The **Contour Placer** turns placement into a tool: pick the shape on its
   rear display, left-click to place, right-click to swoop a shape back into
   blank ammo and refund its material.
-- The **Contour Codex** documents every shape and gesture in-world.
 - Layers, half-layers and slices stack like snow when the material matches.
 - Wrench cycles orientation; all shapes waterlog; doors pair, sync and obey
   redstone (iron variants are redstone-only).
