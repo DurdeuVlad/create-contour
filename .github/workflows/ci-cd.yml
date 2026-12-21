@@ -22,6 +22,8 @@ jobs:
           distribution: temurin
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
+      - name: Resolve dependencies (retried on mirror errors)
+        run: .github/scripts/gradle-retry.sh compileJava compileTestJava
       - name: Build
         run: ./gradlew build --continue
       - name: GameTest server suite
@@ -90,6 +92,8 @@ jobs:
         run: |
           mkdir -p run-toolshots
           printf 'onboardAccessibility:false\nskipMultiplayerWarning:true\ntutorialStep:none\nrenderDistance:6\nsimulationDistance:6\nguiScale:3\npauseOnLostFocus:false\n' > run-toolshots/options.txt
+      - name: Resolve dependencies (retried on mirror errors)
+        run: .github/scripts/gradle-retry.sh compileJava
       - name: Capture tool screenshots
         env:
           LIBGL_ALWAYS_SOFTWARE: '1'
@@ -119,6 +123,8 @@ jobs:
           distribution: temurin
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
+      - name: Resolve dependencies (retried on mirror errors)
+        run: .github/scripts/gradle-retry.sh compileJava compileTestJava
       - name: Build
         run: ./gradlew build
       - name: Checksums
