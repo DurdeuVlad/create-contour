@@ -233,5 +233,20 @@ public final class ContourToolItemRenderer
 		public boolean isCustomRenderer() {
 			return true;
 		}
+
+		/**
+		 * ItemRenderer replaces the model with the result of
+		 * applyTransform before it checks isCustomRenderer(); the
+		 * wrapper default returns the wrapped model, which silently
+		 * skipped this renderer (the issue #32 screen icon never drew).
+		 * Apply the display transform, keep the wrapper.
+		 */
+		@Override
+		public BakedModel applyTransform(ItemDisplayContext context,
+			PoseStack poseStack, boolean applyLeftHandTransform) {
+			originalModel.applyTransform(context, poseStack,
+				applyLeftHandTransform);
+			return this;
+		}
 	}
 }

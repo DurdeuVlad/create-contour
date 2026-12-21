@@ -418,21 +418,24 @@ PIVOTS = {
 }
 
 DISPLAY = {
-    # hand/ground/head/fixed transforms keep the in-game-tuned values of
-    # the previous placer model (same grip position and barrel axis);
-    # gui is a side view with the muzzle to the right.
-    "thirdperson_righthand": {"rotation": [0, -15, 0],
-                              "translation": [0, 0, -4]},
-    "thirdperson_lefthand": {"rotation": [0, -15, 0],
-                             "translation": [0, 0, -4]},
-    "firstperson_righthand": {"rotation": [10, 18, 5],
-                              "translation": [-4.5, 3.0, 2.4],
-                              "scale": [0.7, 0.7, 0.7]},
-    "firstperson_lefthand": {"rotation": [10, -18, -5],
-                             "translation": [4.5, 3.0, 2.4],
-                             "scale": [0.7, 0.7, 0.7]},
+    # Tuned against the in-game captures (toolShots run, issue #36):
+    # third person holds the grip with the barrel forward and the top
+    # up; first person sits low right at about half the old size so it
+    # no longer covers the view; gui is a side view, muzzle right.
+    "thirdperson_righthand": {"rotation": [90, 0, 0],
+                              "translation": [0, 3.5, 3],
+                              "scale": [0.85, 0.85, 0.85]},
+    "thirdperson_lefthand": {"rotation": [90, 0, 0],
+                             "translation": [0, 3.5, 3],
+                             "scale": [0.85, 0.85, 0.85]},
+    "firstperson_righthand": {"rotation": [4, 8, 0],
+                              "translation": [-1, 1, -1.5],
+                              "scale": [0.6, 0.6, 0.6]},
+    "firstperson_lefthand": {"rotation": [4, -8, 0],
+                             "translation": [1, 1, -1.5],
+                             "scale": [0.6, 0.6, 0.6]},
     "ground": {"rotation": [0, 0, 90], "translation": [0, -1.3, 0],
-               "scale": [0.76914, 0.76914, 0.76914]},
+               "scale": [0.6, 0.6, 0.6]},
     "gui": {"rotation": [20, -120, 0], "translation": [0, -0.5, 0],
             "scale": [0.9, 0.9, 0.9]},
     "head": {"translation": [0, 8, 0], "scale": [1.4, 1.4, 1.4]},
