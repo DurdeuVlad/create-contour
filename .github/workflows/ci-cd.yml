@@ -70,6 +70,7 @@ jobs:
           fi
           echo "version=$V" >> "$GITHUB_OUTPUT"
       - name: Boot server with Create + Contour
+        timeout-minutes: 20
         run: |
           JAR=$(ls build/libs/create_contour-*.jar | grep -v -- '-sources' | head -1)
           .github/scripts/server-boot.sh ${{ matrix.loader }} ${{ steps.v.outputs.version }} "$JAR"

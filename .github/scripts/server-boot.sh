@@ -18,18 +18,18 @@ else
   URL="https://maven.neoforged.net/releases/net/neoforged/forge/${MC}-${VERSION}/forge-${MC}-${VERSION}-installer.jar"
 fi
 echo "Installer: $URL"
-curl -fsSL --retry 4 -o installer.jar "$URL"
-java -jar installer.jar --installServer > installer.log 2>&1 || { tail -50 installer.log; exit 1; }
+curl -fsSL --retry 4 --max-time 300 -o installer.jar "$URL"
+timeout 600 java -jar installer.jar --installServer > installer.log 2>&1 || { tail -50 installer.log; exit 1; }
 
 # Create: the exact release file players download (Modrinth API, version 6.0.8, 1.20.1 forge).
-CREATE_URL=$(curl -fsSL --retry 4 'https://api.modrinth.com/v2/project/create/version?game_versions=%5B%221.20.1%22%5D&loaders=%5B%22forge%22%5D' \
+CREATE_URL=$(curl -fsSL --retry 4 --max-time 60 'https://api.modrinth.com/v2/project/create/version?game_versions=%5B%221.20.1%22%5D&loaders=%5B%22forge%22%5D' \
   | python3 -c 'import json,sys
 vs=json.load(sys.stdin)
 v=[v for v in vs if v["version_number"].endswith("6.0.8")] or vs
 f=[f for f in v[0]["files"] if f["primary"]] or v[0]["files"]
 print(f[0]["url"])')
 echo "Create: $CREATE_URL"
-curl -fsSL --retry 4 -o mods/create.jar "$CREATE_URL"
+curl -fsSL --retry 4 --max-time 300 -o mods/create.jar "$CREATE_URL"
 cp "../$JAR" mods/
 
 echo 'eula=true' > eula.txt
@@ -60,7 +60,17 @@ if [ $ok = 1 ]; then
   echo 'stop' >&3
 fi
 exec 3>&-
-wait $PID || true
+# Never wait forever: a server that missed "Done (" or ignores "stop"
+# (seen once: boot hung with no output for 30 minutes) gets a thread dump
+# in the log, then is killed, so the job fails fast and shows why.
+for i in $(seq 1 60); do kill -0 $PID 2>/dev/null || break; sleep 2; done
+if kill -0 $PID 2>/dev/null; then
+  echo "Server still running; thread dump, then kill"
+  for j in $(pgrep -f 'forge|minecraft' | grep -v $$); do jstack "$j" 2>/dev/null | head -150 || true; done
+  pkill -9 -P $PID 2>/dev/null || true
+  kill -9 $PID 2>/dev/null || true
+fi
+wait $PID 2>/dev/null || true
 
 echo "----- server log (tail) -----"
 tail -80 server.out
