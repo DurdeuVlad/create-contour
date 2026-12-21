@@ -151,10 +151,16 @@ public final class ContourToolShots {
 			case 8 -> mc.player.getInventory().selected = 1;
 			case 9 -> grab(mc, "tool-texturegun-thirdperson");
 			case 10 -> {
-				mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
-				aim(mc, 0.5, -60, 3.5, 0.5, -60.5, -2.5);
+				// side view of both tools held by armor stands (the
+				// player camera can't orbit to a side angle)
+				mc.options.setCameraType(CameraType.FIRST_PERSON);
+				mc.options.hideGui = true;
+				aim(mc, -4.0, -59.6, 4.8, -4.0, -59.0, 2.0);
 			}
-			case 11 -> grab(mc, "tool-texturegun-thirdperson-back");
+			case 11 -> {
+				grab(mc, "tool-thirdperson-side");
+				mc.options.hideGui = false;
+			}
 			case 12 -> {
 				mc.options.setCameraType(CameraType.FIRST_PERSON);
 				mc.setScreen(new Showcase());
@@ -225,6 +231,20 @@ public final class ContourToolShots {
 			Blocks.COPPER_BLOCK);
 		shape(level, O.offset(2, 0, -4), ContourRegistries.CONTOUR_DOME.get(),
 			Blocks.POLISHED_ANDESITE);
+
+		// armor stands holding the tools, facing east, right hand south
+		var server = level.getServer();
+		var src = server.createCommandSourceStack().withSuppressedOutput();
+		server.getCommands().performPrefixedCommand(src,
+			"summon armor_stand -5.0 -60 2.0 {ShowArms:1b,NoBasePlate:1b,"
+				+ "NoGravity:1b,Rotation:[-90f,0f],HandItems:[{id:\"create_contour:contour_placer\","
+				+ "count:1,components:{\"minecraft:custom_data\":{contour_shape:"
+				+ "\"create_contour:contour_stairs\"}}},{}]}");
+		server.getCommands().performPrefixedCommand(src,
+			"summon armor_stand -3.0 -60 2.0 {ShowArms:1b,NoBasePlate:1b,"
+				+ "NoGravity:1b,Rotation:[-90f,0f],HandItems:[{id:\"create_contour:contour_texture_gun\","
+				+ "count:1,components:{\"minecraft:custom_data\":{contour_paint:"
+				+ "\"minecraft:oak_planks\"}}},{}]}");
 
 		ServerPlayer p = level.getServer().getPlayerList().getPlayers().get(0);
 		p.getInventory().clearContent();

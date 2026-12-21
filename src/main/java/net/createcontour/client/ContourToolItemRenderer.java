@@ -10,6 +10,7 @@ import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.ModelResourceLocation;
@@ -71,8 +72,9 @@ public final class ContourToolItemRenderer
 	private static final Vector3f SCREEN_PX = new Vector3f(8f, 12.379f, 13.154f);
 	/** Lift the icon off the screen surface (no z-fighting). */
 	private static final float ICON_LIFT = 0.02f;
-	/** Icon footprint: about 3.3 px of the 4.5 x 3.5 px screen. */
-	private static final float ICON_SCALE = 0.33f;
+	/** Icon footprint: about 2 px block icon on the 4.5 x 3.5 px screen
+	 *  (in-game capture: 0.33 overhung the screen). */
+	private static final float ICON_SCALE = 0.2f;
 
 	/** Texture gun tank interior centre and the shown block's edge. */
 	private static final Vector3f TANK_PX = new Vector3f(8f, 13.5f, 9f);
@@ -134,7 +136,7 @@ public final class ContourToolItemRenderer
 				overlay);
 		} else {
 			renderTankContents(mc, stack, pose, buffer, light, overlay, kick);
-			renderParts(itemRenderer, partModel(mc, spec.name(), "glass"),
+			renderGlass(itemRenderer, partModel(mc, spec.name(), "glass"),
 				stack, pose, buffer, light, overlay);
 		}
 	}
@@ -170,6 +172,20 @@ public final class ContourToolItemRenderer
 				itemRenderer.renderModelLists(pass, stack, light, overlay,
 					pose, vc);
 			}
+	}
+
+	/**
+	 * The paint tank always goes through the translucent item sheet:
+	 * the model's render_type hint is not honoured for standalone item
+	 * parts, and cutout would draw the 27%-alpha glass opaque.
+	 */
+	private static void renderGlass(ItemRenderer itemRenderer,
+		BakedModel model, ItemStack stack, PoseStack pose,
+		MultiBufferSource buffer, int light, int overlay) {
+		if (model == null)
+			return;
+		VertexConsumer vc = buffer.getBuffer(Sheets.translucentItemSheet());
+		itemRenderer.renderModelLists(model, stack, light, overlay, pose, vc);
 	}
 
 	/** Placer: the selected shape icon, flat on the tilted screen. */
