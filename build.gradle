@@ -110,6 +110,10 @@ dependencies {
         transitive = false
     }
 
+    // Create's mixins use MixinExtras, which its release jar bundles via
+    // JarJar; the dev runtime needs it explicitly (Maven Central).
+    runtimeOnly("io.github.llamalad7:mixinextras-forge:${project.mixinextras_version}")
+
     testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
