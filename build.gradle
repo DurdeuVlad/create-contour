@@ -139,6 +139,39 @@ sourceSets.test.runtimeClasspath += sourceSets.main.runtimeClasspath
 
 test {
     useJUnitPlatform()
+    // MDG Legacy's dev Minecraft+Forge jar keeps Forge's signed manifest
+    // while its class bytes differ from the signed ones, so a plain JVM
+    // (no FML class loader) rejects it with "SHA-256 digest error for
+    // net/minecraftforge/common/extensions/IForgeBlock.class". Run the
+    // headless tests against copies with the signature files removed;
+    // the game runs (gametest, client, server) are untouched.
+    doFirst {
+        def outDir = layout.buildDirectory.dir('unsigned-test-jars').get().asFile
+        outDir.mkdirs()
+        classpath = files(classpath.files.collect { File f ->
+            if (!f.name.endsWith('.jar') || !f.isFile())
+                return f
+            def zf = new java.util.zip.ZipFile(f)
+            boolean signed = zf.entries().toList().any {
+                it.name ==~ /META-INF\/[^\/]+\.(SF|RSA|DSA|EC)/
+            }
+            zf.close()
+            if (!signed)
+                return f
+            def out = new File(outDir, f.name)
+            if (!out.exists() || out.lastModified() < f.lastModified()) {
+                ant.zip(destfile: out) {
+                    zipfileset(src: f) {
+                        exclude(name: 'META-INF/*.SF')
+                        exclude(name: 'META-INF/*.RSA')
+                        exclude(name: 'META-INF/*.DSA')
+                        exclude(name: 'META-INF/*.EC')
+                    }
+                }
+            }
+            return out
+        })
+    }
     testLogging {
         exceptionFormat = 'full'
         events 'failed'
