@@ -84,6 +84,12 @@ public final class ContourKineticGeometry {
 			}
 		};
 
+	/** Drops meshes of the previous resource packs after a reload. */
+	public static synchronized void clear() {
+		MODELS.clear();
+		BUFFERS.clear();
+	}
+
 	private static Direction.Axis axisOf(BlockState state) {
 		return state.hasProperty(BlockStateProperties.AXIS)
 			? state.getValue(BlockStateProperties.AXIS) : Direction.Axis.Y;
@@ -165,20 +171,22 @@ public final class ContourKineticGeometry {
 		long seed = state.getSeed(BlockPos.ZERO);
 		List<Model.ConfiguredMesh> meshes = new ArrayList<>();
 		for (RenderType rt : baked.getRenderTypes(state, rand, gathered)) {
-			ByteBufferBuilder byteBuf = new ByteBufferBuilder(1 << 20);
-			BufferBuilder bb =
-				new BufferBuilder(byteBuf, rt.mode(), rt.format());
-			mc.getBlockRenderer().getModelRenderer().tesselateBlock(getter,
-				baked, state, BlockPos.ZERO, new PoseStack(), bb, true, rand,
-				seed, OverlayTexture.NO_OVERLAY, gathered, rt);
-			MeshData md = bb.build();
-			if (md != null) {
-				Material mat = ModelUtil.getMaterial(rt, true, true);
-				meshes.add(new Model.ConfiguredMesh(mat,
-					blockVerticesToMesh(md, "contour_cogwheel")));
-				md.close();
-			} else {
-				byteBuf.close();
+			// The buffer is native memory: close it, not only the mesh
+			// view built from it.
+			try (ByteBufferBuilder byteBuf = new ByteBufferBuilder(1 << 16)) {
+				BufferBuilder bb =
+					new BufferBuilder(byteBuf, rt.mode(), rt.format());
+				mc.getBlockRenderer().getModelRenderer().tesselateBlock(
+					getter, baked, state, BlockPos.ZERO, new PoseStack(), bb,
+					true, rand, seed, OverlayTexture.NO_OVERLAY, gathered,
+					rt);
+				try (MeshData md = bb.build()) {
+					if (md == null)
+						continue;
+					Material mat = ModelUtil.getMaterial(rt, true, true);
+					meshes.add(new Model.ConfiguredMesh(mat,
+						blockVerticesToMesh(md, "contour_cogwheel")));
+				}
 			}
 		}
 		return new SimpleModel(meshes);
@@ -232,22 +240,26 @@ public final class ContourKineticGeometry {
 		RandomSource rand = RandomSource.create(42L);
 		List<BufferEntry> out = new ArrayList<>();
 		for (RenderType rt : model.getRenderTypes(state, rand, data)) {
-			BufferBuilder bb = new BufferBuilder(new ByteBufferBuilder(8192),
-				VertexFormat.Mode.QUADS, DefaultVertexFormat.BLOCK);
-			PoseStack.Pose pose = new PoseStack().last();
-			for (BakedQuad q : model.getQuads(state, null, rand, data, rt))
-				bb.putBulkData(pose, q, 1f, 1f, 1f, 1f,
-					net.minecraft.client.renderer.LightTexture.FULL_BRIGHT,
-					OverlayTexture.NO_OVERLAY);
-			for (Direction side : Direction.values())
-				for (BakedQuad q : model.getQuads(state, side, rand, data, rt))
+			try (ByteBufferBuilder byteBuf = new ByteBufferBuilder(8192)) {
+				BufferBuilder bb = new BufferBuilder(byteBuf,
+					VertexFormat.Mode.QUADS, DefaultVertexFormat.BLOCK);
+				PoseStack.Pose pose = new PoseStack().last();
+				for (BakedQuad q : model.getQuads(state, null, rand, data, rt))
 					bb.putBulkData(pose, q, 1f, 1f, 1f, 1f,
 						net.minecraft.client.renderer.LightTexture.FULL_BRIGHT,
 						OverlayTexture.NO_OVERLAY);
-			MeshData mesh = bb.build();
-			if (mesh != null)
-				out.add(new BufferEntry(rt,
-					SuperBufferFactory.getInstance().create(mesh)));
+				for (Direction side : Direction.values())
+					for (BakedQuad q : model.getQuads(state, side, rand, data, rt))
+						bb.putBulkData(pose, q, 1f, 1f, 1f, 1f,
+							net.minecraft.client.renderer.LightTexture.FULL_BRIGHT,
+							OverlayTexture.NO_OVERLAY);
+				// Catnip copies the vertices, so the native buffer can go.
+				try (MeshData mesh = bb.build()) {
+					if (mesh != null)
+						out.add(new BufferEntry(rt,
+							SuperBufferFactory.getInstance().create(mesh)));
+				}
+			}
 		}
 		return List.copyOf(out);
 	}

@@ -84,6 +84,17 @@ public abstract class ContourBlock extends WaterloggedCopycatBlock
 		return MaterialSafety.isAccepted(candidate) ? candidate : null;
 	}
 
+	/**
+	 * Create reads only the paint's light. Shapes that glow by themselves
+	 * (torch, lit lamp) keep doing so whatever they are painted with.
+	 */
+	@Override
+	public int getLightEmission(BlockState state, BlockGetter level,
+		BlockPos pos) {
+		return Math.max(state.getLightEmission(),
+			super.getLightEmission(state, level, pos));
+	}
+
 	/** Host shape units carried by this block state (1 or 2 for doubles). */
 	public int hostUnits(BlockState state) {
 		return 1;
@@ -130,6 +141,75 @@ public abstract class ContourBlock extends WaterloggedCopycatBlock
 				? be.outlineWith(host, h -> Shapes.join(h,
 					unionOf(be.extraFootprintBoxes()), BooleanOp.OR))
 				: host;
+	}
+
+	private final java.util.Map<BlockState, VoxelShape> tallColliders =
+		new java.util.concurrent.ConcurrentHashMap<>();
+
+	/**
+	 * The outline's footprint raised to one and a half blocks: what
+	 * vanilla fences, walls and closed gates use so that nothing jumps
+	 * over them.
+	 */
+	protected final VoxelShape tallCollision(BlockState state,
+		BlockGetter level, BlockPos pos) {
+		return tallColliders.computeIfAbsent(state, s -> {
+			VoxelShape out = Shapes.empty();
+			for (net.minecraft.world.phys.AABB b : s.getShape(level, pos)
+				.toAabbs())
+				out = Shapes.joinUnoptimized(out, Shapes.box(b.minX, 0,
+					b.minZ, b.maxX, 1.5, b.maxZ), BooleanOp.OR);
+			return out.optimize();
+		});
+	}
+
+	// --- what mobs and contraptions make of a shape ---
+
+	/** Highest surface a mob still walks over as if it were not there. */
+	private static final double WALK_OVER = 3 / 16.0;
+
+	/**
+	 * Mobs treat a shape like vanilla treats slabs, stairs and fences:
+	 * something to climb or walk around. Only flat plates and shapes
+	 * without collision count as open ground. The vanilla default would
+	 * send them straight through every partial block.
+	 */
+	@Override
+	protected boolean isPathfindable(BlockState state,
+		net.minecraft.world.level.pathfinder.PathComputationType type) {
+		if (type == net.minecraft.world.level.pathfinder.PathComputationType.WATER)
+			return state.getFluidState().is(net.minecraft.tags.FluidTags.WATER);
+		VoxelShape solid = state.getCollisionShape(
+			net.minecraft.world.level.EmptyBlockGetter.INSTANCE,
+			BlockPos.ZERO);
+		return solid.isEmpty()
+			|| solid.max(Direction.Axis.Y) <= WALK_OVER;
+	}
+
+	/**
+	 * Direction of the block this one hangs on, or null for a shape that
+	 * stands by itself. Losing that block breaks the shape, and Create
+	 * contraptions keep the two together.
+	 */
+	protected Direction mountSide(BlockState state) {
+		return null;
+	}
+
+	/** Create's rule for picking up a neighbour; null leaves it to Create. */
+	public Boolean attachedTowards(BlockState state, Direction dir) {
+		Direction mount = mountSide(state);
+		return mount == null ? null : dir == mount;
+	}
+
+	@Override
+	public BlockState updateShape(BlockState state, Direction dir,
+		BlockState neighbor, net.minecraft.world.level.LevelAccessor level,
+		BlockPos pos, BlockPos neighborPos) {
+		if (dir == mountSide(state) && !state.canSurvive(level, pos))
+			return net.minecraft.world.level.block.Blocks.AIR
+				.defaultBlockState();
+		return super.updateShape(state, dir, neighbor, level, pos,
+			neighborPos);
 	}
 
 	// --- structure transforms ---

@@ -559,11 +559,14 @@ public class ContourWaveGameTests {
 		// open gate lets entities through the middle (posts-only shape)
 		var s = h.getBlockState(P).getShape(h.getLevel(), P, CollisionContext.empty());
 		h.assertTrue(s.max(Direction.Axis.Y) >= 0.99, "open gate lost posts");
-		// in_wall drops when both span ends meet connective blocks
+		// in_wall drops the leaves beside walls, not beside fences
 		h.setBlock(P, gate.defaultBlockState()
 			.setValue(ContourFenceGateBlock.FACING, Direction.NORTH));
 		h.setBlock(P.east(), ContourRegistries.CONTOUR_FENCE.get().defaultBlockState());
 		h.setBlock(P.west(), ContourRegistries.CONTOUR_FENCE.get().defaultBlockState());
+		h.assertTrue(!h.getBlockState(P).getValue(ContourFenceGateBlock.IN_WALL),
+			"gate sank between fences");
+		h.setBlock(P.east(), ContourRegistries.CONTOUR_WALL.get().defaultBlockState());
 		h.assertTrue(h.getBlockState(P).getValue(ContourFenceGateBlock.IN_WALL),
 			"gate did not detect in-wall");
 		h.succeed();
@@ -584,7 +587,7 @@ public class ContourWaveGameTests {
 		h.assertTrue(s.getValue(ContourLeverBlock.POWERED), "lever did not power");
 		h.assertTrue(s.getSignal(h.getLevel(), P, Direction.UP) == 15,
 			"lever emitted no signal");
-		h.assertTrue(s.getDirectSignal(h.getLevel(), P, Direction.DOWN) == 15,
+		h.assertTrue(s.getDirectSignal(h.getLevel(), P, Direction.UP) == 15,
 			"lever did not power its mount");
 		h.succeed();
 	}
@@ -793,7 +796,7 @@ public class ContourWaveGameTests {
 			"button did not power on click");
 		h.assertTrue(s.getSignal(h.getLevel(), P, Direction.UP) == 15,
 			"button emitted no signal");
-		h.assertTrue(s.getDirectSignal(h.getLevel(), P, Direction.DOWN) == 15,
+		h.assertTrue(s.getDirectSignal(h.getLevel(), P, Direction.UP) == 15,
 			"button did not power its mount");
 		h.succeed();
 	}
@@ -828,10 +831,9 @@ public class ContourWaveGameTests {
 			"plate powered without entity");
 		// spawn a living entity on the plate; detection is entity-driven
 		h.spawn(net.minecraft.world.entity.EntityType.PIG, P);
-		h.runAfterDelay(15, () -> h.assertTrue(
+		h.succeedWhen(() -> h.assertTrue(
 			h.getBlockState(P).getValue(ContourPressurePlateBlock.POWERED),
 			"plate did not detect standing entity"));
-		h.succeed();
 	}
 
 	@GameTest(template = "test_empty")

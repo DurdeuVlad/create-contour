@@ -108,8 +108,33 @@ public class ContourTrapdoorBlock extends ContourBlock {
 			return net.minecraft.world.ItemInteractionResult.SUCCESS;
 		state = state.cycle(OPEN);
 		level.setBlock(pos, state, Block.UPDATE_CLIENTS | Block.UPDATE_IMMEDIATE);
-		level.levelEvent(player, state.getValue(OPEN) ? 1007 : 1013, pos, 0);
+		MovingPartSounds.trapdoor(level, pos, player, !canManualOpen(),
+			state.getValue(OPEN));
 		return net.minecraft.world.ItemInteractionResult.CONSUME;
+	}
+
+	@Override
+	protected boolean isPathfindable(BlockState state,
+		net.minecraft.world.level.pathfinder.PathComputationType type) {
+		return type == net.minecraft.world.level.pathfinder.PathComputationType.WATER
+			? state.getValue(WATERLOGGED) : state.getValue(OPEN);
+	}
+
+	/** An open trapdoor over a ladder on the same wall climbs like it. */
+	@Override
+	public boolean isLadder(BlockState state,
+		net.minecraft.world.level.LevelReader level, BlockPos pos,
+		net.minecraft.world.entity.LivingEntity entity) {
+		if (!state.getValue(OPEN))
+			return false;
+		BlockState below = level.getBlockState(pos.below());
+		Direction wall = state.getValue(FACING);
+		// Contour ladders name their wall, vanilla ladders face away.
+		if (below.getBlock() instanceof ContourLadderBlock)
+			return below.getValue(ContourLadderBlock.FACING) == wall;
+		return below.getBlock() instanceof net.minecraft.world.level.block.LadderBlock
+			&& below.getValue(net.minecraft.world.level.block.LadderBlock.FACING)
+				== wall.getOpposite();
 	}
 
 	/** Wooden trapdoors respond to hands; the iron variant is redstone-only. */
@@ -127,7 +152,8 @@ public class ContourTrapdoorBlock extends ContourBlock {
 			level.setBlock(pos, state.setValue(OPEN, powered).setValue(POWERED, powered),
 				Block.UPDATE_CLIENTS | Block.UPDATE_IMMEDIATE);
 			if (moved)
-				level.levelEvent(null, powered ? 1007 : 1013, pos, 0);
+				MovingPartSounds.trapdoor(level, pos, null, !canManualOpen(),
+					powered);
 		}
 		super.neighborChanged(state, level, pos, block, fromPos, isMoving);
 	}

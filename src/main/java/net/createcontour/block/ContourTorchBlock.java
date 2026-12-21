@@ -61,18 +61,26 @@ public class ContourTorchBlock extends ContourBlock {
 	}
 
 	@Override
+	public VoxelShape getCollisionShape(BlockState state, BlockGetter level,
+		BlockPos pos, CollisionContext ctx) {
+		return net.minecraft.world.phys.shapes.Shapes.empty();
+	}
+
+	@Override
 	public boolean useShapeForLightOcclusion(BlockState state) {
 		return true;
 	}
 
-	private Direction mountFace(BlockState state) {
+	/** FACING names the wall that holds the torch, UP a standing one. */
+	@Override
+	protected Direction mountSide(BlockState state) {
 		Direction f = state.getValue(FACING);
 		return f == Direction.UP ? Direction.DOWN : f;
 	}
 
 	@Override
 	public boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
-		Direction mount = mountFace(state);
+		Direction mount = mountSide(state);
 		return level.getBlockState(pos.relative(mount))
 			.isFaceSturdy(level, pos.relative(mount), mount.getOpposite());
 	}
@@ -83,16 +91,8 @@ public class ContourTorchBlock extends ContourBlock {
 		if (f == Direction.DOWN)
 			return null; // torches cannot hang from ceilings
 		BlockState state = withWater(defaultBlockState()
-			.setValue(FACING, f), ctx);
+			.setValue(FACING, f == Direction.UP ? f : f.getOpposite()), ctx);
 		return canSurvive(state, ctx.getLevel(), ctx.getClickedPos()) ? state : null;
-	}
-
-	@Override
-	public BlockState updateShape(BlockState state, Direction dir,
-		BlockState neighbor, LevelAccessor level, BlockPos pos, BlockPos fromPos) {
-		if (dir == mountFace(state) && !canSurvive(state, level, pos))
-			return Blocks.AIR.defaultBlockState();
-		return super.updateShape(state, dir, neighbor, level, pos, fromPos);
 	}
 
 	@Override

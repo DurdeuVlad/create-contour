@@ -22,6 +22,9 @@ public final class CreateContour {
 	public CreateContour(IEventBus modEventBus, ModContainer container) {
 		ContourRegistries.register(modEventBus);
 		container.registerConfig(ModConfig.Type.SERVER, ContourConfig.SERVER_SPEC);
+		modEventBus.addListener(
+			(net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent e) ->
+				e.enqueueWork(net.createcontour.compat.CreateContraptions::register));
 		modEventBus.addListener((net.neoforged.neoforge.event.RegisterGameTestsEvent e) ->
 			e.register(net.createcontour.gametest.ContourGameTests.class));
 	}

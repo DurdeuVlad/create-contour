@@ -61,6 +61,18 @@ public class ContourLadderBlock extends ContourBlock {
 	}
 
 	@Override
+	protected Direction mountSide(BlockState state) {
+		return state.getValue(FACING);
+	}
+
+	/** A ladder is a way through, not an obstacle. */
+	@Override
+	protected boolean isPathfindable(BlockState state,
+		net.minecraft.world.level.pathfinder.PathComputationType type) {
+		return true;
+	}
+
+	@Override
 	public boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
 		Direction f = state.getValue(FACING);
 		return level.getBlockState(pos.relative(f))

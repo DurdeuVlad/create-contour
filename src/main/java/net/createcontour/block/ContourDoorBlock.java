@@ -180,6 +180,20 @@ public class ContourDoorBlock extends ContourBlock {
 		return net.minecraft.world.ItemInteractionResult.CONSUME;
 	}
 
+	@Override
+	protected boolean isPathfindable(BlockState state,
+		net.minecraft.world.level.pathfinder.PathComputationType type) {
+		return type != net.minecraft.world.level.pathfinder.PathComputationType.WATER
+			&& state.getValue(OPEN);
+	}
+
+	/** Both halves travel together, and with the floor under them. */
+	@Override
+	public Boolean attachedTowards(BlockState state, Direction dir) {
+		return dir == Direction.DOWN || (dir == Direction.UP
+			&& state.getValue(HALF) == DoubleBlockHalf.LOWER);
+	}
+
 	/** Wooden doors respond to hands; the iron variant is redstone-only. */
 	protected boolean canManualOpen() {
 		return true;
@@ -193,7 +207,8 @@ public class ContourDoorBlock extends ContourBlock {
 				Block.UPDATE_CLIENTS | Block.UPDATE_IMMEDIATE);
 			level.setBlock(lowerPos.above(), us.setValue(OPEN, open),
 				Block.UPDATE_CLIENTS | Block.UPDATE_IMMEDIATE);
-			level.levelEvent(null, open ? 1007 : 1013, lowerPos, 0);
+			MovingPartSounds.door(level, lowerPos, null, !canManualOpen(),
+				open);
 		}
 	}
 
@@ -219,7 +234,8 @@ public class ContourDoorBlock extends ContourBlock {
 				us.setValue(OPEN, powered).setValue(POWERED, powered),
 				Block.UPDATE_CLIENTS | Block.UPDATE_IMMEDIATE);
 			if (moved)
-				level.levelEvent(null, powered ? 1007 : 1013, lp, 0);
+				MovingPartSounds.door(level, lp, null, !canManualOpen(),
+					powered);
 		}
 		super.neighborChanged(state, level, pos, block, fromPos, isMoving);
 	}

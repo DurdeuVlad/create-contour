@@ -779,8 +779,33 @@ public class ContourBlockEntity extends CopycatBlockEntity
 		return null;
 	}
 
+	/** The brightest paint in the cell: a glowstone byte lights it up. */
+	private int paintLight() {
+		int light = lightOf(material);
+		for (Occupant o : occupants)
+			light = Math.max(light, lightOf(o.material()));
+		return light;
+	}
+
+	private int lightOf(@org.jetbrains.annotations.Nullable BlockState m) {
+		return m == null || MaterialSafety.isNeutral(m) ? 0
+			: Math.min(15, m.getLightEmission(level, getBlockPos()));
+	}
+
+	/** Stores the paint's light; the manager relights only on a change. */
+	private void refreshLight() {
+		var lights = level.getAuxLightManager(getBlockPos());
+		if (lights == null)
+			return; // virtual levels have no light to store
+		try {
+			lights.setLightAt(getBlockPos(), paintLight());
+		} catch (RuntimeException ignored) {
+			// a foreign material that cannot answer here does not glow
+		}
+	}
+
 	/**
-	 * Owned appearance refresh: aux light + light engine +, on the client,
+	 * Owned appearance refresh: aux light +, on the client,
 	 * model-data invalidation AND the levelRenderer remesh trigger. The
 	 * last one is what our stripped super.read cannot reach (Create's
 	 * private redraw), which is why painted material used to stay gray on
@@ -789,13 +814,7 @@ public class ContourBlockEntity extends CopycatBlockEntity
 	private void refreshMaterialAppearance() {
 		if (level == null)
 			return;
-		try {
-			level.getAuxLightManager(getBlockPos()).setLightAt(getBlockPos(),
-				hasCustomMaterial()
-					? Math.min(15, material.getLightEmission(level, getBlockPos())) : 0);
-		} catch (RuntimeException ignored) {
-		}
-		level.getLightEngine().checkBlock(getBlockPos());
+		refreshLight();
 		if (level.isClientSide) {
 			if (!isVirtual())
 				requestModelDataUpdate();
@@ -1218,10 +1237,10 @@ public class ContourBlockEntity extends CopycatBlockEntity
 	@Override
 	public void onLoad() {
 		super.onLoad();
-		if (level != null) {
-			refreshMaterialAppearance();
-			sendData();
-		}
+		// The chunk already carries the block entity data and the stored
+		// light, so loading one must not resend or relight anything.
+		if (level != null)
+			refreshLight();
 	}
 
 	// Defined WITHOUT @Override: Create 6.0.8's CBE does not implement

@@ -38,6 +38,7 @@ public class ContourPaneBlock extends ContourConnectiveBlock {
 		BlockGetter level, BlockPos pos, BlockPos neighborPos) {
 		return neighbor.getBlock() instanceof ContourPaneBlock
 			|| neighbor.getBlock() instanceof IronBarsBlock
+			|| neighbor.is(net.minecraft.tags.BlockTags.WALLS)
 			|| sturdy(neighbor, dir, level, pos, neighborPos);
 	}
 }

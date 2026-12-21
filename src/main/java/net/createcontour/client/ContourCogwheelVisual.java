@@ -75,9 +75,6 @@ public class ContourCogwheelVisual
 			.setup(blockEntity)
 			.setPosition(getVisualPosition());
 		rotatingModel.setChanged();
-		com.mojang.logging.LogUtils.getLogger().info(
-			"[contour-cog] visual created pos={} mat={} meshes={}",
-			getVisualPosition(), lastMaterial, model.meshes().size());
 	}
 
 	@Override

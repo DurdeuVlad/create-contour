@@ -21,7 +21,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * so from that direction the block is see-through while the other five
  * faces render opaque (classic observation-window behavior). Collision
  * is a full cube - see-through, not pass-through. FACING is set from
- * the clicked face's opposite (the see-through side faces the placer).
+ * the look direction: the see-through side faces the placer.
  */
 public class ContourOneWayBlock extends ContourBlock {
 
@@ -53,7 +53,7 @@ public class ContourOneWayBlock extends ContourBlock {
 	@Override
 	public BlockState getStateForPlacement(BlockPlaceContext ctx) {
 		return withWater(defaultBlockState()
-			.setValue(FACING, ctx.getClickedFace().getOpposite()), ctx);
+			.setValue(FACING, ctx.getNearestLookingDirection().getOpposite()), ctx);
 	}
 
 	@Override

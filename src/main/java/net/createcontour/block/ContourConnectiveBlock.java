@@ -58,7 +58,16 @@ public abstract class ContourConnectiveBlock extends ContourBlock {
 	/** Vanilla-compatible shortcut: the neighbor's facing side is solid. */
 	protected boolean sturdy(BlockState neighbor, Direction dir,
 		BlockGetter level, BlockPos pos, BlockPos neighborPos) {
-		return neighbor.isFaceSturdy(level, neighborPos, dir.getOpposite());
+		return !isExceptionForConnection(neighbor)
+			&& neighbor.isFaceSturdy(level, neighborPos, dir.getOpposite());
+	}
+
+	/** A fence gate whose posts, not its leaves, meet this side. */
+	protected static boolean gateInLine(BlockState neighbor, Direction dir) {
+		return neighbor.is(net.minecraft.tags.BlockTags.FENCE_GATES)
+			&& neighbor.hasProperty(BlockStateProperties.HORIZONTAL_FACING)
+			&& neighbor.getValue(BlockStateProperties.HORIZONTAL_FACING)
+				.getAxis() != dir.getAxis();
 	}
 
 	/** Full box list: post + an arm per connected horizontal side. */

@@ -100,8 +100,9 @@ public class ContourCatalogAuditGameTests {
 			STANDS_CLEAR.put("contour_" + n, "d");
 		STANDS_CLEAR.put("contour_valley", "u");
 		for (String n : new String[]{"door", "iron_door", "sliding_door",
-			"folding_door", "pressure_plate", "torch"})
+			"folding_door", "pressure_plate"})
 			REFUSES.put("contour_" + n, "dnswe");
+		REFUSES.put("contour_torch", "d");
 		REFUSES.put("contour_ladder", "du");
 	}
 
