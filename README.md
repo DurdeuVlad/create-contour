@@ -31,7 +31,7 @@ lives on `main`. Both lines have the same blocks, tools and save format.
 
 | Minecraft | Loader | Java | Create | Branch | Release tags |
 |---|---|---|---|---|---|
-| **1.20.1** | Forge **47.1.3+** (also runs on NeoForge 47.1) | **17** | **6.0.8** | `ver/1.20.1` | `v<version>-mc1.20.1` |
+| **1.20.1** | Forge **47.1.7+** (also runs on NeoForge 47.1) | **17** | **6.0.8** | `ver/1.20.1` | `v<version>-mc1.20.1` |
 | 1.21.1 | NeoForge 21.1.x | 21 | 6.0.x | `main` | `v<version>` |
 
 [Create](https://github.com/Creators-of-Create/Create) bundles Flywheel and
