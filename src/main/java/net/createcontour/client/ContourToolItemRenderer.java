@@ -78,7 +78,7 @@ public final class ContourToolItemRenderer
 	private static final Vector3f TANK_PX = new Vector3f(8f, 13.5f, 9f);
 	/** Pose scale (in px) for the tank's block icon; tuned on the in-game
 	 *  capture to a ~3 px cube inside the 4 px tank. */
-	private static final float TANK_BLOCK_PX = 12f;
+	private static final float TANK_BLOCK_PX = 24f;
 
 	public ContourToolItemRenderer() {
 		super(Minecraft.getInstance().getBlockEntityRenderDispatcher(),
