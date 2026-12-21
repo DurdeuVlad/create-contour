@@ -1,0 +1,67 @@
+[
+ {
+  "file": "01-pavilion.jpg",
+  "title": "Build what blocks can't",
+  "description": "Every part of this pavilion is a Contour shape: pillars, capitals, arches, slopes and a finial."
+ },
+ {
+  "file": "02-timber.jpg",
+  "title": "Timber-frame fronts in minutes",
+  "description": "Half-timber braces, beams, louvers, sills, an awning and a door, all painted from vanilla blocks."
+ },
+ {
+  "file": "03-paint.jpg",
+  "title": "Place blank, paint after",
+  "description": "Shapes start blank. Apply any full block and the shape renders and collides as that material."
+ },
+ {
+  "file": "04-shapes.jpg",
+  "title": "114 shapes, any material",
+  "description": "Stairs, slopes, arches, spheres, domes, cones and 108 more, each in the material you choose."
+ },
+ {
+  "file": "05-catalogue-1.jpg",
+  "title": "Every shape, page 1 of 4",
+  "description": "30 shapes, arc wall to crenellation. Shown in their default orientation."
+ },
+ {
+  "file": "06-catalogue-2.jpg",
+  "title": "Every shape, page 2 of 4",
+  "description": "30 shapes, cross to lattice. Shown in their default orientation."
+ },
+ {
+  "file": "07-layers.jpg",
+  "title": "Layers stack like snow",
+  "description": "Layers, half-layers and slices grow one step per click when the material matches."
+ },
+ {
+  "file": "08-water.jpg",
+  "title": "Every shape waterlogs",
+  "description": "Build piers, fountains and flooded ruins without air pockets around the shapes."
+ },
+ {
+  "file": "09-orient.jpg",
+  "title": "Any orientation",
+  "description": "The Create wrench cycles a placed shape through every facing and half. Here: one stair, 8 ways."
+ },
+ {
+  "file": "10-cogs.jpg",
+  "title": "Painted cogwheels that really turn",
+  "description": "Contour cogwheels are real Create kinetic parts: paint them any material and they still mesh and spin."
+ },
+ {
+  "file": "11-placer.jpg",
+  "title": "The Contour Placer",
+  "description": "Aim to see a ghost of the shape, left-click to place it. Its accelerator cog spins on every shot and the rear screen shows the selected shape."
+ },
+ {
+  "file": "12-texture-gun.jpg",
+  "title": "Contour Texture Gun",
+  "description": "Sneak and right-click a block to load its paint. Right-click a shape to paint it, left-click to strip it and get the material back."
+ },
+ {
+  "file": "13-tools.jpg",
+  "title": "Two tools in Create's style",
+  "description": "Both craft by hand or in a mechanical crafter. The slot icon shows the Placer's shape and the gun's loaded paint."
+ }
+]
