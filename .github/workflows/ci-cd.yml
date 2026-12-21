@@ -74,6 +74,39 @@ jobs:
           JAR=$(ls build/libs/create_contour-*.jar | grep -v -- '-sources' | head -1)
           .github/scripts/server-boot.sh ${{ matrix.loader }} ${{ steps.v.outputs.version }} "$JAR"
 
+  forge-floor:
+    name: Find lowest Forge that boots Create 6.0.8 (temporary)
+    needs: test
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/download-artifact@v4
+        with:
+          name: jars
+          path: build/libs
+      - name: Bisect 47.x versions
+        run: |
+          JAR=$(ls build/libs/create_contour-*.jar | grep -v -- '-sources' | head -1)
+          mapfile -t VS < <(curl -fsSL https://maven.minecraftforge.net/net/minecraftforge/forge/maven-metadata.xml \
+            | grep -o '<version>1\.20\.1-47\.[0-9.]*</version>' | sed 's/<[^>]*>//g; s/^1\.20\.1-//' | sort -V | awk -F. '$2>=1')
+          echo "candidates: ${VS[*]}"
+          lo=0; hi=$((${#VS[@]}-1))
+          while [ $lo -lt $hi ]; do
+            mid=$(( (lo+hi)/2 ))
+            if .github/scripts/server-boot.sh forge "${VS[$mid]}" "$JAR" > "boot-${VS[$mid]}.txt" 2>&1; then
+              echo "PASS ${VS[$mid]}"; hi=$mid
+            else
+              echo "FAIL ${VS[$mid]}: $(grep -m1 -o 'NoClassDefFoundError[^ ]*\|NoSuchMethodError[^ ]*\|FAIL:.*' boot-${VS[$mid]}.txt)"; lo=$((mid+1))
+            fi
+          done
+          echo "LOWEST BOOTING FORGE: ${VS[$lo]}"
+
   tool-shots:
     name: In-game tool screenshots (xvfb)
     needs: test
