@@ -11,18 +11,6 @@ on:
   pull_request:
 
 jobs:
-  probe:
-    name: Dependency probe (temporary)
-    runs-on: ubuntu-latest
-    steps:
-      - name: List Create maven files
-        run: |
-          for v in 6.0.8-288 6.0.8-289 6.0.8-290 6.0.8-291; do echo "== create $v"; curl -s https://maven.createmod.net/com/simibubi/create/create-1.20.1/$v/ | grep -o 'href="[^"]*"'; done
-          echo "== ponder 1.0.91"; curl -s https://maven.createmod.net/net/createmod/ponder/Ponder-Forge-1.20.1/1.0.91/ | grep -o 'href="[^"]*"'
-          echo "== flywheel 1.0.5"; curl -s https://maven.createmod.net/dev/engine-room/flywheel/flywheel-forge-1.20.1/1.0.5/ | grep -o 'href="[^"]*"'
-          echo "== registrate"; curl -s https://maven.createmod.net/com/tterrag/registrate/Registrate/ | grep -o 'href="[^"]*"' | tail -5
-          echo "== promos"; curl -s https://files.minecraftforge.net/net/minecraftforge/forge/promotions_slim.json | grep -o '"1.20.1[^,]*'
-
   test:
     name: Build + GameTest
     runs-on: ubuntu-latest
@@ -147,6 +135,15 @@ jobs:
           elif [[ "${GITHUB_REF_NAME}" == *beta* ]]; then echo "type=beta" >> "$GITHUB_OUTPUT";
           else echo "type=release" >> "$GITHUB_OUTPUT"; fi
           V="${GITHUB_REF_NAME#v}"; echo "modver=${V%-mc1.20.1}" >> "$GITHUB_OUTPUT"
+      - name: Release notes from CHANGELOG.md
+        # The section "## [<modver>+mc1.20.1]" of this branch's changelog,
+        # up to the next "## [" heading. Fails if the section is missing so
+        # a release never ships with an empty or wrong changelog.
+        run: |
+          H="## [${{ steps.rt.outputs.modver }}+mc1.20.1]"
+          awk -v h="$H" 'index($0,h)==1{f=1;next} f&&/^## \[/{exit} f' CHANGELOG.md > build/release-notes.md
+          test -s build/release-notes.md || { echo "No CHANGELOG section starting with: $H"; exit 1; }
+          cat build/release-notes.md
       - name: GitHub prerelease
         uses: softprops/action-gh-release@v2
         with:
@@ -154,7 +151,7 @@ jobs:
           name: 'Create: Contour ${{ steps.rt.outputs.modver }} for Minecraft 1.20.1 (Forge)'
           prerelease: ${{ contains(github.ref_name, 'alpha') || contains(github.ref_name, 'beta') }}
           make_latest: false
-          generate_release_notes: true
+          body_path: build/release-notes.md
       - name: CurseForge upload
         if: vars.CURSEFORGE_PROJECT_ID != ''
         uses: Kir-Antipov/mc-publish@v3.3
@@ -164,11 +161,11 @@ jobs:
           files: ${{ env.JAR }}
           name: 'Create: Contour ${{ steps.rt.outputs.modver }} (1.20.1 Forge)'
           version: ${{ steps.rt.outputs.modver }}+mc1.20.1
-          version-type: ${{ steps.rt.outputs.rt_type || steps.rt.outputs.type }}
+          version-type: ${{ steps.rt.outputs.type }}
           loaders: |
             forge
             neoforge
           game-versions: 1.20.1
           java: 17
           dependencies: create
-          changelog-file: CHANGELOG.md
+          changelog-file: build/release-notes.md
