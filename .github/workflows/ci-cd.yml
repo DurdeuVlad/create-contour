@@ -55,8 +55,7 @@ jobs:
         if: always()
         run: |
           for f in run-toolshots/screenshots/*.png; do
-            convert "$f" -quality 88 /tmp/shot.jpg
-            echo "SHOT-BEGIN $(basename "$f")"; base64 -w0 /tmp/shot.jpg; echo; echo "SHOT-END"
+            echo "SHOT-BEGIN $(basename "$f")"; base64 -w0 "$f"; echo; echo "SHOT-END"
           done
       - name: Upload screenshots
         if: always()
