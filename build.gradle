@@ -20,6 +20,14 @@ java {
 
 repositories {
     mavenCentral()
+    // Forge's eventbus asks for net.jodah:typetools:0.6.+, a dynamic
+    // version, so Gradle lists its versions in EVERY repository. A 502 on
+    // any of them (seen on maven.neoforged.net) then fails the build.
+    // typetools lives on Maven Central only; search nowhere else for it.
+    exclusiveContent {
+        forRepository { mavenCentral() }
+        filter { includeGroup 'net.jodah' }
+    }
     // Create + Ponder + Flywheel (Create's own maven). Each repository
     // is limited to the groups it serves, so an outage on one mirror
     // cannot break resolution of unrelated artifacts.
