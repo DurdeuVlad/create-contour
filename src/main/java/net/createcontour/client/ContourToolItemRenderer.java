@@ -20,10 +20,8 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import net.neoforged.neoforge.client.model.BakedModelWrapper;
-import net.neoforged.neoforge.client.model.data.ModelData;
 import org.joml.Vector3f;
 
 /**
@@ -216,7 +214,9 @@ public final class ContourToolItemRenderer
 		Block paint = ContourTextureGunItem.loadedPaint(gun);
 		if (paint == null)
 			return;
-		BlockState state = paint.defaultBlockState();
+		ItemStack shown = new ItemStack(paint);
+		if (shown.isEmpty())
+			return;
 		float t = ContourToolAnimation.now();
 		float bob = Mth.sin(t * 0.15f) * 0.15f + kick * 0.4f;
 		pose.pushPose();
@@ -224,9 +224,10 @@ public final class ContourToolItemRenderer
 		pose.mulPose(Axis.YP.rotationDegrees((t * 3f + kick * 180f) % 360f));
 		float s = TANK_BLOCK_PX / 16f;
 		pose.scale(s, s, s);
-		pose.translate(-0.5f, -0.5f, -0.5f);
-		mc.getBlockRenderer().renderSingleBlock(state, pose, buffer, light,
-			overlay, ModelData.EMPTY, null);
+		// NONE = identity display transform: the block's item model as a
+		// unit cube, re-centred on the pose origin by renderStatic
+		mc.getItemRenderer().renderStatic(shown, ItemDisplayContext.NONE,
+			light, overlay, pose, buffer, mc.level, 0);
 		pose.popPose();
 	}
 
