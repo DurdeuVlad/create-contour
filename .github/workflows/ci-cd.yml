@@ -51,6 +51,13 @@ jobs:
         run: xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runToolShots
       - name: Check capture completed
         run: grep -q '\[contour-toolshots\] COMPLETE' run-toolshots/logs/latest.log
+      - name: Print screenshots (temporary, for remote review)
+        if: always()
+        run: |
+          for f in run-toolshots/screenshots/*.png; do
+            convert "$f" -quality 88 /tmp/shot.jpg
+            echo "SHOT-BEGIN $(basename "$f")"; base64 -w0 /tmp/shot.jpg; echo; echo "SHOT-END"
+          done
       - name: Upload screenshots
         if: always()
         uses: actions/upload-artifact@v4
