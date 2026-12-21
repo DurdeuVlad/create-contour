@@ -7,7 +7,7 @@ import net.createcontour.material.MaterialSafety;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.ItemInteractionResult;
+import net.createcontour.compat.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -198,7 +198,7 @@ public class ContourBoardBlock extends ContourBlock {
 	}
 
 	@Override
-	protected ItemInteractionResult useItemOn(ItemStack stack,
+	public ItemInteractionResult useItemOn(ItemStack stack,
 		BlockState state, Level level, BlockPos pos, Player player,
 		net.minecraft.world.InteractionHand hand, BlockHitResult hit) {
 		return useBoardOccupantItemOn(stack, state, level, pos, player,

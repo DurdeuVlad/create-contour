@@ -43,8 +43,8 @@ import org.slf4j.Logger;
  * refactor, so this gate covers collision shapes only - noted in
  * the issue report.
  */
-@net.neoforged.neoforge.gametest.GameTestHolder("create_contour")
-@net.neoforged.neoforge.gametest.PrefixGameTestTemplate(false)
+@net.minecraftforge.gametest.GameTestHolder("create_contour")
+@net.minecraftforge.gametest.PrefixGameTestTemplate(false)
 public class ContourLatticeGameTests {
 
 	private static final Logger LOG = LogUtils.getLogger();

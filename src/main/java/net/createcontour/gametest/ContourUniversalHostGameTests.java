@@ -32,8 +32,8 @@ import net.minecraft.world.phys.Vec3;
  * shells a full-face 1px sheet - co-residence is arranged on faces
  * the host octant does not touch.
  */
-@net.neoforged.neoforge.gametest.GameTestHolder("create_contour")
-@net.neoforged.neoforge.gametest.PrefixGameTestTemplate(false)
+@net.minecraftforge.gametest.GameTestHolder("create_contour")
+@net.minecraftforge.gametest.PrefixGameTestTemplate(false)
 public class ContourUniversalHostGameTests {
 
 	// Anchor at (2,1,2) so neighbours stay inside the 5x5x5 area.
@@ -46,7 +46,7 @@ public class ContourUniversalHostGameTests {
 	}
 
 	private Player player(GameTestHelper h) {
-		return h.makeMockPlayer(GameType.SURVIVAL);
+		return GameTestCompat.mockPlayer(h, GameType.SURVIVAL);
 	}
 
 	private UseOnContext ctx(GameTestHelper h, Player p, ItemStack held,
@@ -245,8 +245,7 @@ public class ContourUniversalHostGameTests {
 			BlockState host = byteHost(ContourByteBlock.Octant.X0Y0Z0);
 			ContourBlockEntity be = be(h, P, host);
 			// A pre-issue-#22 save: per-channel keys, no "Occupants" list.
-			CompoundTag legacy = be.saveWithFullMetadata(
-				h.getLevel().registryAccess());
+			CompoundTag legacy = be.saveWithFullMetadata();
 			legacy.remove("Occupants");
 			var byteList = new net.minecraft.nbt.ListTag();
 			CompoundTag b = new CompoundTag();
@@ -268,7 +267,7 @@ public class ContourUniversalHostGameTests {
 			h.setBlock(P, host);
 			ContourBlockEntity be2 = (ContourBlockEntity) h.getLevel()
 				.getBlockEntity(h.absolutePos(P));
-			be2.loadWithComponents(legacy, h.getLevel().registryAccess());
+			be2.load(legacy);
 			h.assertTrue(be2.getOccupants().size() == 2
 				&& be2.getByteOccupants().size() == 1
 				&& be2.getByteOccupants().get(0).octant()
@@ -281,8 +280,7 @@ public class ContourUniversalHostGameTests {
 					== Blocks.OAK_PLANKS,
 				"legacy extras did not migrate into the unified list");
 			// Migration is forward-only: re-save writes only Occupants.
-			CompoundTag resaved = be2.saveWithFullMetadata(
-				h.getLevel().registryAccess());
+			CompoundTag resaved = be2.saveWithFullMetadata();
 			h.assertTrue(resaved.contains("Occupants")
 				&& !resaved.contains("ByteExtras")
 				&& !resaved.contains("PanelExtras")

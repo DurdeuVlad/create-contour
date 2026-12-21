@@ -14,7 +14,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * The back-mounted shape selector of the place gun: a scrollable
@@ -115,7 +114,7 @@ public final class ContourPlacerScreen extends Screen {
 			int si = shapeAt((int) mx, (int) my);
 			if (si >= 0) {
 				selected = si;
-				PacketDistributor.sendToServer(new PlacerSelectPayload(
+				net.createcontour.network.ContourNetwork.sendToServer(new PlacerSelectPayload(
 					BuiltInRegistries.ITEM.getKey(shapes.get(si).getItem())));
 				onClose();
 				return true;

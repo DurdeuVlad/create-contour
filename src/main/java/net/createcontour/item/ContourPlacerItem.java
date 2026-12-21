@@ -6,7 +6,6 @@ import net.createcontour.client.ContourPlacerClient;
 import net.createcontour.registry.ContourRegistries;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -19,7 +18,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.component.CustomData;
+import net.createcontour.compat.CustomData;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
@@ -29,8 +28,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.fml.loading.FMLEnvironment;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.fml.loading.FMLEnvironment;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -48,11 +47,18 @@ public class ContourPlacerItem extends Item {
 		super(properties);
 	}
 
+	/** 1.20.1: the animated tool BEWLR (main: RegisterClientExtensionsEvent). */
+	@Override
+	public void initializeClient(java.util.function.Consumer<
+		net.minecraftforge.client.extensions.common.IClientItemExtensions> consumer) {
+		consumer.accept(net.createcontour.client.ContourToolItemRenderer.EXTENSIONS);
+	}
+
 	// --- selection state (item-stack local, server authored) ---
 
 	@Nullable
 	public static ResourceLocation selectedShapeId(ItemStack stack) {
-		CustomData data = stack.get(DataComponents.CUSTOM_DATA);
+		CustomData data = CustomData.get(stack);
 		if (data == null)
 			return null;
 		CompoundTag tag = data.copyTag();
@@ -79,7 +85,7 @@ public class ContourPlacerItem extends Item {
 	public static boolean setShape(ItemStack stack, ResourceLocation shapeId) {
 		if (!(BuiltInRegistries.ITEM.get(shapeId) instanceof ContourBlockItem))
 			return false;
-		CustomData.update(DataComponents.CUSTOM_DATA, stack,
+		CustomData.update(stack,
 			t -> t.putString(SHAPE_KEY, shapeId.toString()));
 		return true;
 	}
@@ -219,7 +225,7 @@ public class ContourPlacerItem extends Item {
 	}
 
 	@Override
-	public void appendHoverText(ItemStack stack, Item.TooltipContext context,
+	public void appendHoverText(ItemStack stack, @org.jetbrains.annotations.Nullable Level context,
 		List<Component> tooltip, TooltipFlag flag) {
 		ResourceLocation id = selectedShapeId(stack);
 		tooltip.add(Component.translatable("item.create_contour.contour_placer.shape",

@@ -1,11 +1,8 @@
 package net.createcontour.client;
 
 import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.simibubi.create.content.decoration.copycat.CopycatModel;
 import dev.engine_room.flywheel.api.material.Material;
@@ -14,7 +11,7 @@ import dev.engine_room.flywheel.lib.memory.MemoryBlock;
 import dev.engine_room.flywheel.lib.model.ModelUtil;
 import dev.engine_room.flywheel.lib.model.SimpleModel;
 import dev.engine_room.flywheel.lib.model.SimpleQuadMesh;
-import dev.engine_room.flywheel.lib.model.baked.NeoForgeSinglePosVirtualBlockGetter;
+import dev.engine_room.flywheel.lib.model.baked.SinglePosVirtualBlockGetter;
 import dev.engine_room.flywheel.lib.vertex.NoOverlayVertexView;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -33,7 +30,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.neoforged.neoforge.client.model.data.ModelData;
+import net.minecraftforge.client.model.data.ModelData;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -155,30 +152,29 @@ public final class ContourKineticGeometry {
 		// silhouette rendered as ~rgb(8,7,4)). Create's own partial
 		// buffering uses the full-bright virtual getter for the same
 		// reason.
-		var getter = NeoForgeSinglePosVirtualBlockGetter.createFullBright()
+		// 1.20.1 Flywheel has no ModelData-carrying virtual getter; the
+		// mesh ModelData is passed straight to getModelData instead (on
+		// 1.21 the getter only existed to hand back that same data).
+		var getter = SinglePosVirtualBlockGetter.createFullBright()
 			.pos(BlockPos.ZERO)
-			.blockState(state)
-			.modelData(data);
+			.blockState(state);
 		ModelData gathered = baked.getModelData(getter, BlockPos.ZERO, state,
-			getter.getModelData(BlockPos.ZERO));
+			data);
 		RandomSource rand = RandomSource.create(42L);
 		long seed = state.getSeed(BlockPos.ZERO);
 		List<Model.ConfiguredMesh> meshes = new ArrayList<>();
 		for (RenderType rt : baked.getRenderTypes(state, rand, gathered)) {
-			ByteBufferBuilder byteBuf = new ByteBufferBuilder(1 << 20);
-			BufferBuilder bb =
-				new BufferBuilder(byteBuf, rt.mode(), rt.format());
+			BufferBuilder bb = new BufferBuilder(1 << 16);
+			bb.begin(rt.mode(), rt.format());
 			mc.getBlockRenderer().getModelRenderer().tesselateBlock(getter,
 				baked, state, BlockPos.ZERO, new PoseStack(), bb, true, rand,
 				seed, OverlayTexture.NO_OVERLAY, gathered, rt);
-			MeshData md = bb.build();
+			BufferBuilder.RenderedBuffer md = bb.endOrDiscardIfEmpty();
 			if (md != null) {
-				Material mat = ModelUtil.getMaterial(rt, true, true);
+				Material mat = ModelUtil.getMaterial(rt, true);
 				meshes.add(new Model.ConfiguredMesh(mat,
 					blockVerticesToMesh(md, "contour_cogwheel")));
-				md.close();
-			} else {
-				byteBuf.close();
+				md.release();
 			}
 		}
 		return new SimpleModel(meshes);
@@ -191,8 +187,8 @@ public final class ContourKineticGeometry {
 	 * {@link NoOverlayVertexView} (stride 31, overlay dropped), wrapped
 	 * in a {@link SimpleQuadMesh}.
 	 */
-	private static SimpleQuadMesh blockVerticesToMesh(MeshData meshData,
-		String descriptor) {
+	private static SimpleQuadMesh blockVerticesToMesh(
+		BufferBuilder.RenderedBuffer meshData, String descriptor) {
 		var drawState = meshData.drawState();
 		int vertexCount = drawState.vertexCount();
 		long srcStride = drawState.format().getVertexSize();
@@ -232,19 +228,19 @@ public final class ContourKineticGeometry {
 		RandomSource rand = RandomSource.create(42L);
 		List<BufferEntry> out = new ArrayList<>();
 		for (RenderType rt : model.getRenderTypes(state, rand, data)) {
-			BufferBuilder bb = new BufferBuilder(new ByteBufferBuilder(8192),
-				VertexFormat.Mode.QUADS, DefaultVertexFormat.BLOCK);
+			BufferBuilder bb = new BufferBuilder(8192);
+			bb.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.BLOCK);
 			PoseStack.Pose pose = new PoseStack().last();
 			for (BakedQuad q : model.getQuads(state, null, rand, data, rt))
-				bb.putBulkData(pose, q, 1f, 1f, 1f, 1f,
+				bb.putBulkData(pose, q, 1f, 1f, 1f,
 					net.minecraft.client.renderer.LightTexture.FULL_BRIGHT,
 					OverlayTexture.NO_OVERLAY);
 			for (Direction side : Direction.values())
 				for (BakedQuad q : model.getQuads(state, side, rand, data, rt))
-					bb.putBulkData(pose, q, 1f, 1f, 1f, 1f,
+					bb.putBulkData(pose, q, 1f, 1f, 1f,
 						net.minecraft.client.renderer.LightTexture.FULL_BRIGHT,
 						OverlayTexture.NO_OVERLAY);
-			MeshData mesh = bb.build();
+			BufferBuilder.RenderedBuffer mesh = bb.endOrDiscardIfEmpty();
 			if (mesh != null)
 				out.add(new BufferEntry(rt,
 					SuperBufferFactory.getInstance().create(mesh)));

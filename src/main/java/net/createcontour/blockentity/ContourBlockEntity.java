@@ -20,7 +20,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.client.model.data.ModelData;
+import net.minecraftforge.client.model.data.ModelData;
 
 /**
  * Contour copycat block entity.
@@ -769,12 +769,9 @@ public class ContourBlockEntity extends CopycatBlockEntity
 	private void refreshMaterialAppearance() {
 		if (level == null)
 			return;
-		try {
-			level.getAuxLightManager(getBlockPos()).setLightAt(getBlockPos(),
-				hasCustomMaterial()
-					? Math.min(15, material.getLightEmission(level, getBlockPos())) : 0);
-		} catch (RuntimeException ignored) {
-		}
+		// 1.20.1: no auxiliary light manager. Light comes from the block's
+		// getLightEmission hook (reads this BE's material); re-run the
+		// light engine so a paint change shows immediately.
 		level.getLightEngine().checkBlock(getBlockPos());
 		if (level.isClientSide) {
 			if (!isVirtual())
@@ -908,7 +905,8 @@ public class ContourBlockEntity extends CopycatBlockEntity
 	// --- persistence ---
 
 	@Override
-	protected void read(CompoundTag tag, HolderLookup.Provider provider, boolean clientPacket) {
+	protected void read(CompoundTag tag, boolean clientPacket) {
+		HolderLookup.Provider provider = net.createcontour.compat.Compat.builtinLookup();
 		// Extract OUR keys first from the RAW tag; the base then receives a
 		// sanitized copy so untrusted owned payloads can never reach its
 		// private decode path (and future versions freeze before it runs).
@@ -926,7 +924,7 @@ public class ContourBlockEntity extends CopycatBlockEntity
 			CompoundTag base = tag.copy();
 			base.remove("Material");
 			base.remove("Item");
-			super.read(base, provider, clientPacket);
+			super.read(base, clientPacket);
 			if (level != null)
 				refreshMaterialAppearance();
 			return;
@@ -940,7 +938,7 @@ public class ContourBlockEntity extends CopycatBlockEntity
 		CompoundTag base = tag.copy();
 		base.remove("Material");
 		base.remove("Item");
-		super.read(base, provider, clientPacket);
+		super.read(base, clientPacket);
 		material = parsedMaterial;
 		facing = parsedFacing;
 		top = parsedTop;
@@ -1085,13 +1083,13 @@ public class ContourBlockEntity extends CopycatBlockEntity
 	}
 
 	@Override
-	protected void write(CompoundTag tag, HolderLookup.Provider provider, boolean clientPacket) {
+	protected void write(CompoundTag tag, boolean clientPacket) {
 		if (frozen && unknownTag != null) {
 			// Re-emit the unknown future payload untouched; no downwrite.
 			tag.merge(unknownTag.copy());
 			return;
 		}
-		super.write(tag, provider, clientPacket);
+		super.write(tag, clientPacket);
 		tag.putInt("ContourVersion", SCHEMA_VERSION);
 		tag.put("Material", NbtUtils.writeBlockState(material));
 		tag.putInt("PaidUnits", paidUnits);
@@ -1131,7 +1129,7 @@ public class ContourBlockEntity extends CopycatBlockEntity
 	}
 
 	@Override
-	public void writeSafe(CompoundTag tag, HolderLookup.Provider provider) {
+	public void writeSafe(CompoundTag tag) {
 		if (frozen) {
 			// Refuse schematic export of raw unknown data: the paid ledger
 			// would otherwise leak as reusable currency. Emit a neutralized
@@ -1141,7 +1139,7 @@ public class ContourBlockEntity extends CopycatBlockEntity
 			tag.putInt("PaidUnits", 0);
 			return;
 		}
-		super.writeSafe(tag, provider);
+		super.writeSafe(tag);
 		tag.putInt("ContourVersion", SCHEMA_VERSION);
 		tag.put("Material", NbtUtils.writeBlockState(material));
 		tag.putString("Facing", facing.name());

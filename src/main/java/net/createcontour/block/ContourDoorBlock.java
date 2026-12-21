@@ -154,7 +154,7 @@ public class ContourDoorBlock extends ContourBlock {
 	 * Non-material clicks toggle both halves.
 	 */
 	@Override
-	protected net.minecraft.world.ItemInteractionResult useItemOn(
+	public net.createcontour.compat.ItemInteractionResult useItemOn(
 		ItemStack stack, BlockState state, Level level, BlockPos pos,
 		Player player, net.minecraft.world.InteractionHand hand, BlockHitResult hit) {
 		BlockPos materialPos = lower(pos, state);
@@ -165,23 +165,23 @@ public class ContourDoorBlock extends ContourBlock {
 			var r = super.useItemOn(stack, level.getBlockState(lp), level, lp,
 				player, hand,
 				new BlockHitResult(Vec3.atCenterOf(lp), hit.getDirection(), lp, false));
-			if (r != net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION) {
+			if (r != net.createcontour.compat.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION) {
 				syncUpperFromLower(level, lp);
 				return r;
 			}
 		} else {
 			var r = super.useItemOn(stack, state, level, pos, player, hand, hit);
-			if (r != net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION) {
+			if (r != net.createcontour.compat.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION) {
 				syncUpperFromLower(level, pos);
 				return r;
 			}
 		}
 		if (!canManualOpen())
-			return net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+			return net.createcontour.compat.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
 		if (level.isClientSide)
-			return net.minecraft.world.ItemInteractionResult.SUCCESS;
+			return net.createcontour.compat.ItemInteractionResult.SUCCESS;
 		setOpen(level, lower(pos, state), !state.getValue(OPEN));
-		return net.minecraft.world.ItemInteractionResult.CONSUME;
+		return net.createcontour.compat.ItemInteractionResult.CONSUME;
 	}
 
 	/** Wooden doors respond to hands; the iron variant is redstone-only. */
@@ -264,7 +264,7 @@ public class ContourDoorBlock extends ContourBlock {
 	 * without drops, matching vanilla's prevent-creative-drop rule).
 	 */
 	@Override
-	public BlockState playerWillDestroy(Level level, BlockPos pos,
+	public void playerWillDestroy(Level level, BlockPos pos,
 		BlockState state, Player player) {
 		if (!level.isClientSide && state.getValue(HALF) == DoubleBlockHalf.UPPER) {
 			BlockPos below = pos.below();
@@ -272,7 +272,7 @@ public class ContourDoorBlock extends ContourBlock {
 			if (ls.is(this) && ls.getValue(HALF) == DoubleBlockHalf.LOWER)
 				level.destroyBlock(below, !player.isCreative(), player);
 		}
-		return super.playerWillDestroy(level, pos, state, player);
+		super.playerWillDestroy(level, pos, state, player);
 	}
 
 	/** The upper half is render-only: no item, no ledger split. */

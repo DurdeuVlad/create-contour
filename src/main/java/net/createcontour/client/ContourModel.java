@@ -16,7 +16,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.client.model.data.ModelData;
+import net.minecraftforge.client.model.data.ModelData;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -273,8 +273,8 @@ public abstract class ContourModel extends CopycatModel {
 		return getQuads(state, side, rand, ModelData.EMPTY, null);
 	}
 
-	public static final net.neoforged.neoforge.client.model.data.ModelProperty<ModelData>
-		WRAPPED_PROPERTY = new net.neoforged.neoforge.client.model.data.ModelProperty<>();
+	public static final net.minecraftforge.client.model.data.ModelProperty<ModelData>
+		WRAPPED_PROPERTY = new net.minecraftforge.client.model.data.ModelProperty<>();
 
 	/**
 	 * Issue #19 edge blending: per-direction (Direction.get3DDataValue)
@@ -283,8 +283,8 @@ public abstract class ContourModel extends CopycatModel {
 	 * non-Contour, unpainted, or has no coplanar face. Occupant extras
 	 * compare their own material against these entries.
 	 */
-	public static final net.neoforged.neoforge.client.model.data.ModelProperty<BlockState[]>
-		NEIGHBOR_MATERIALS = new net.neoforged.neoforge.client.model.data.ModelProperty<>();
+	public static final net.minecraftforge.client.model.data.ModelProperty<BlockState[]>
+		NEIGHBOR_MATERIALS = new net.minecraftforge.client.model.data.ModelProperty<>();
 
 	/**
 	 * Issue #19: per-direction material model data gathered AT the
@@ -292,8 +292,8 @@ public abstract class ContourModel extends CopycatModel {
 	 * blended quad samples the tile region the neighbor's inward face
 	 * actually shows ("the neighbor's region").
 	 */
-	public static final net.neoforged.neoforge.client.model.data.ModelProperty<ModelData[]>
-		NEIGHBOR_WRAPPED = new net.neoforged.neoforge.client.model.data.ModelProperty<>();
+	public static final net.minecraftforge.client.model.data.ModelProperty<ModelData[]>
+		NEIGHBOR_WRAPPED = new net.minecraftforge.client.model.data.ModelProperty<>();
 
 	/**
 	 * Issue #22 universal host: ONE extras list every host-family model
@@ -301,9 +301,9 @@ public abstract class ContourModel extends CopycatModel {
 	 * channel geometry via footprint(); the board model additionally
 	 * partitions BOARD-kind records into its per-face material map.
 	 */
-	public static final net.neoforged.neoforge.client.model.data.ModelProperty<
+	public static final net.minecraftforge.client.model.data.ModelProperty<
 		java.util.List<ContourBlockEntity.Occupant>> OCCUPANT_EXTRAS =
-			new net.neoforged.neoforge.client.model.data.ModelProperty<>();
+			new net.minecraftforge.client.model.data.ModelProperty<>();
 
 	/**
 	 * Issue #19: remap the emitted boundary list for `side` to the
@@ -412,7 +412,7 @@ public abstract class ContourModel extends CopycatModel {
 	}
 
 	@Override
-	public net.neoforged.neoforge.client.ChunkRenderTypeSet getRenderTypes(
+	public net.minecraftforge.client.ChunkRenderTypeSet getRenderTypes(
 		BlockState state, RandomSource rand, ModelData data) {
 		BlockState material = materialFromData(data);
 		ModelData wrapped = data != null
@@ -428,7 +428,7 @@ public abstract class ContourModel extends CopycatModel {
 		try {
 			return original.getRenderTypes(state, rand, data);
 		} catch (RuntimeException e) {
-			return net.neoforged.neoforge.client.ChunkRenderTypeSet
+			return net.minecraftforge.client.ChunkRenderTypeSet
 				.of(RenderType.solid());
 		}
 	}

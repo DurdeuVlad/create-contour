@@ -11,7 +11,7 @@ import net.createcontour.registry.ContourRegistries;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
+import net.createcontour.compat.ItemInteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
@@ -37,7 +37,8 @@ import net.minecraft.world.phys.BlockHitResult;
  * mesh is drawn rotating by ContourCogwheelVisual (instanced) or
  * ContourCogwheelRenderer (baked fallback) - never a static fake.
  */
-public class ContourCogwheelBlock extends CogWheelBlock {
+public class ContourCogwheelBlock extends CogWheelBlock
+	implements net.createcontour.compat.ItemUseTarget {
 
 	public ContourCogwheelBlock(Properties pProperties) {
 		super(false, pProperties); // small cog
@@ -71,14 +72,41 @@ public class ContourCogwheelBlock extends CogWheelBlock {
 	 * normal adjacent placement like every other shape.
 	 */
 	@Override
-	protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state,
+	public ItemInteractionResult useItemOn(ItemStack stack, BlockState state,
 		Level level, BlockPos pos, Player player, InteractionHand hand,
 		BlockHitResult hit) {
-		ItemInteractionResult encase =
-			super.useItemOn(stack, state, level, pos, player, hand, hit);
+		return hostPaintItemOn(stack, state, level, pos, player, hand, hit);
+	}
+
+	/**
+	 * 1.20.1 entry point. Create's CogWheelBlock.use does the encasing
+	 * (1.21: its useItemOn); it runs first exactly as on main, then the
+	 * owned paint path through the shared 1.21-order bridge.
+	 */
+	@Override
+	@SuppressWarnings("deprecation")
+	public net.minecraft.world.InteractionResult use(BlockState state,
+		Level level, BlockPos pos, Player player, InteractionHand hand,
+		BlockHitResult hit) {
+		net.minecraft.world.InteractionResult encase =
+			super.use(state, level, pos, player, hand, hit);
 		if (encase.consumesAction())
 			return encase;
-		return hostPaintItemOn(stack, state, level, pos, player, hand, hit);
+		return net.createcontour.compat.ItemUseTarget.bridgeUse(this, state,
+			level, pos, player, hand, hit);
+	}
+
+	/**
+	 * 1.20.1 light: painted cogs glow like their material. (1.21 pushes
+	 * the value into NeoForge's auxiliary light manager instead.)
+	 */
+	@Override
+	public int getLightEmission(BlockState state,
+		net.minecraft.world.level.BlockGetter level, BlockPos pos) {
+		if (level.getBlockEntity(pos) instanceof ContourPaintable be
+			&& be.hasCustomMaterial())
+			return Math.min(15, be.getMaterial().getLightEmission(level, pos));
+		return super.getLightEmission(state, level, pos);
 	}
 
 	/**

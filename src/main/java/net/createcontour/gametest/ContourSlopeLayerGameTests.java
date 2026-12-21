@@ -40,8 +40,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * staircase collision contract and the SIZE=8 contour_slope equivalence,
  * the per-slice (1/8) material ledger, and writeSafe schematic export.
  */
-@net.neoforged.neoforge.gametest.GameTestHolder("create_contour")
-@net.neoforged.neoforge.gametest.PrefixGameTestTemplate(false)
+@net.minecraftforge.gametest.GameTestHolder("create_contour")
+@net.minecraftforge.gametest.PrefixGameTestTemplate(false)
 public class ContourSlopeLayerGameTests {
 
 	private static final BlockPos P = new BlockPos(2, 1, 2);
@@ -53,7 +53,7 @@ public class ContourSlopeLayerGameTests {
 	}
 
 	private Player player(GameTestHelper h) {
-		return h.makeMockPlayer(GameType.SURVIVAL);
+		return GameTestCompat.mockPlayer(h, GameType.SURVIVAL);
 	}
 
 	private UseOnContext ctx(GameTestHelper h, Player p, ItemStack held,
@@ -98,19 +98,18 @@ public class ContourSlopeLayerGameTests {
 			.equals("create_contour"), "slope layer unregistered");
 		h.assertTrue(ContourRegistries.CONTOUR_BE.get()
 			.isValid(b.defaultBlockState()), "BE misses slope layer");
-		h.assertTrue(BuiltInRegistries.ITEM.get(ResourceLocation
-			.fromNamespaceAndPath("create_contour", "contour_slope_layer"))
+		h.assertTrue(BuiltInRegistries.ITEM.get(net.createcontour.compat.Compat.rl("create_contour", "contour_slope_layer"))
 			instanceof ContourBlockItem, "slope layer item missing");
 		var rm = h.getLevel().getServer().getRecipeManager();
-		h.assertTrue(rm.byKey(ResourceLocation.fromNamespaceAndPath(
+		h.assertTrue(rm.byKey(net.createcontour.compat.Compat.rl(
 			"create_contour", "contour_slope_layer")).isPresent(),
 			"manual recipe contour_slope_layer");
-		h.assertTrue(rm.byKey(ResourceLocation.fromNamespaceAndPath(
+		h.assertTrue(rm.byKey(net.createcontour.compat.Compat.rl(
 			"create_contour", "mechanical_crafting/contour_slope_layer"))
 			.isPresent(), "mechanical recipe contour_slope_layer");
 		h.assertTrue(BuiltInRegistries.BLOCK
 			.getTag(TagKey.create(Registries.BLOCK,
-				ResourceLocation.fromNamespaceAndPath("create_contour",
+				net.createcontour.compat.Compat.rl("create_contour",
 					"contour_shapes")))
 			.map(t -> t.contains(b.builtInRegistryHolder())).orElse(false),
 			"contour_shapes tag missing slope layer");
@@ -326,7 +325,7 @@ public class ContourSlopeLayerGameTests {
 			be.applyPayload(Blocks.STONE.defaultBlockState(), 2,
 				Direction.NORTH, false);
 			CompoundTag tag = new CompoundTag();
-			be.writeSafe(tag, h.getLevel().registryAccess());
+			be.writeSafe(tag);
 			h.assertTrue(tag.getInt("PaidUnits") == 5,
 				"safeNBT paid != hostUnits: " + tag.getInt("PaidUnits"));
 			h.assertTrue(tag.contains("Material"), "safeNBT material missing");
@@ -338,7 +337,7 @@ public class ContourSlopeLayerGameTests {
 			be2.applyPayload(Blocks.STONE.defaultBlockState(), 2,
 				Direction.NORTH, false);
 			CompoundTag tag2 = new CompoundTag();
-			be2.writeSafe(tag2, h.getLevel().registryAccess());
+			be2.writeSafe(tag2);
 			h.assertTrue(tag2.getInt("PaidUnits") == 0,
 				"safeNBT exported credit with consume off");
 			h.assertTrue(!MaterialSafety.isNeutral(be2.getMaterial()),

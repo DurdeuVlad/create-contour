@@ -131,18 +131,18 @@ public class ContourFenceGateBlock extends ContourBlock {
 	}
 
 	@Override
-	protected net.minecraft.world.ItemInteractionResult useItemOn(ItemStack stack,
+	public net.createcontour.compat.ItemInteractionResult useItemOn(ItemStack stack,
 		BlockState state, Level level, BlockPos pos, Player player,
 		net.minecraft.world.InteractionHand hand, BlockHitResult hit) {
 		var r = super.useItemOn(stack, state, level, pos, player, hand, hit);
-		if (r != net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION)
+		if (r != net.createcontour.compat.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION)
 			return r;
 		if (level.isClientSide)
-			return net.minecraft.world.ItemInteractionResult.SUCCESS;
+			return net.createcontour.compat.ItemInteractionResult.SUCCESS;
 		state = state.cycle(OPEN);
 		level.setBlock(pos, state, Block.UPDATE_CLIENTS | Block.UPDATE_IMMEDIATE);
 		level.levelEvent(player, state.getValue(OPEN) ? 1008 : 1014, pos, 0);
-		return net.minecraft.world.ItemInteractionResult.CONSUME;
+		return net.createcontour.compat.ItemInteractionResult.CONSUME;
 	}
 
 	@Override

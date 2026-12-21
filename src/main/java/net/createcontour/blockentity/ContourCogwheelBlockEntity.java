@@ -19,7 +19,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.client.model.data.ModelData;
+import net.minecraftforge.client.model.data.ModelData;
 
 /**
  * Kinetic Contour host: a REAL Create kinetic block entity (extends
@@ -140,13 +140,9 @@ public class ContourCogwheelBlockEntity extends BracketedKineticBlockEntity
 	private void refreshMaterialAppearance() {
 		if (level == null)
 			return;
-		try {
-			level.getAuxLightManager(getBlockPos()).setLightAt(getBlockPos(),
-				hasCustomMaterial()
-					? Math.min(15, material.getLightEmission(level, getBlockPos()))
-					: 0);
-		} catch (RuntimeException ignored) {
-		}
+		// 1.20.1: no auxiliary light manager. Light comes from the block's
+		// getLightEmission hook (reads this BE's material); re-run the
+		// light engine so a paint change shows immediately.
 		level.getLightEngine().checkBlock(getBlockPos());
 		if (level.isClientSide) {
 			if (!isVirtual())
@@ -223,8 +219,8 @@ public class ContourCogwheelBlockEntity extends BracketedKineticBlockEntity
 	 * Source, Network...) never collide with ours.
 	 */
 	@Override
-	protected void read(CompoundTag tag, HolderLookup.Provider provider,
-		boolean clientPacket) {
+	protected void read(CompoundTag tag, boolean clientPacket) {
+		HolderLookup.Provider provider = net.createcontour.compat.Compat.builtinLookup();
 		int version = tag.getInt("ContourVersion");
 		if (version > SCHEMA_VERSION) {
 			// Preserve the RAW unknown payload untouched, but reset the
@@ -235,7 +231,7 @@ public class ContourCogwheelBlockEntity extends BracketedKineticBlockEntity
 			paidUnits = 0;
 			facing = Direction.NORTH;
 			top = false;
-			super.read(tag, provider, clientPacket);
+			super.read(tag, clientPacket);
 			if (level != null)
 				refreshMaterialAppearance();
 			return;
@@ -246,7 +242,7 @@ public class ContourCogwheelBlockEntity extends BracketedKineticBlockEntity
 		Direction parsedFacing = parseFacing(tag);
 		boolean parsedTop = tag.getBoolean("Top");
 		int parsedPaid = Math.max(0, tag.getInt("PaidUnits"));
-		super.read(tag, provider, clientPacket);
+		super.read(tag, clientPacket);
 		material = parsedMaterial;
 		facing = parsedFacing;
 		top = parsedTop;
@@ -282,14 +278,13 @@ public class ContourCogwheelBlockEntity extends BracketedKineticBlockEntity
 	}
 
 	@Override
-	protected void write(CompoundTag tag, HolderLookup.Provider provider,
-		boolean clientPacket) {
+	protected void write(CompoundTag tag, boolean clientPacket) {
 		if (frozen && unknownTag != null) {
 			// Re-emit the unknown future payload untouched; no downwrite.
 			tag.merge(unknownTag.copy());
 			return;
 		}
-		super.write(tag, provider, clientPacket);
+		super.write(tag, clientPacket);
 		tag.putInt("ContourVersion", SCHEMA_VERSION);
 		tag.put("Material", NbtUtils.writeBlockState(material));
 		tag.putInt("PaidUnits", paidUnits);
@@ -304,7 +299,7 @@ public class ContourCogwheelBlockEntity extends BracketedKineticBlockEntity
 	 * requirement will charge; consume-off exports no credit.
 	 */
 	@Override
-	public void writeSafe(CompoundTag tag, HolderLookup.Provider provider) {
+	public void writeSafe(CompoundTag tag) {
 		if (frozen) {
 			tag.putInt("ContourVersion", SCHEMA_VERSION);
 			tag.put("Material",
@@ -312,7 +307,7 @@ public class ContourCogwheelBlockEntity extends BracketedKineticBlockEntity
 			tag.putInt("PaidUnits", 0);
 			return;
 		}
-		super.writeSafe(tag, provider);
+		super.writeSafe(tag);
 		tag.putInt("ContourVersion", SCHEMA_VERSION);
 		tag.put("Material", NbtUtils.writeBlockState(material));
 		tag.putString("Facing", facing.name());

@@ -24,13 +24,12 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.ModelEvent;
-import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
-import net.neoforged.neoforge.client.model.data.ModelData;
-import net.neoforged.neoforge.event.tick.LevelTickEvent;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.client.event.ModelEvent;
+import net.minecraftforge.client.event.RegisterColorHandlersEvent;
+import net.minecraftforge.client.model.data.ModelData;
 
 /**
  * Client-only wiring: model wrappers for EVERY blockstate variant and the
@@ -375,7 +374,7 @@ public final class ContourClient {
 
 	@SubscribeEvent
 	public static void onClientSetup(
-		net.neoforged.fml.event.lifecycle.FMLClientSetupEvent event) {
+		net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent event) {
 		event.enqueueWork(() -> net.createmod.ponder.foundation.PonderIndex
 			.addPlugin(new net.createcontour.client.ponder.ContourPonderPlugin()));
 		// issue #23: instanced Flywheel visual for the kinetic cogwheel.
@@ -640,8 +639,8 @@ public final class ContourClient {
 		// isCustomRenderer() so ItemRenderer dispatches to the BEWLR
 		// that animates their parts (cog, glow, screen icon, tank).
 		for (String tool : new String[] {"contour_placer", "contour_texture_gun"}) {
-			ModelResourceLocation inv = ModelResourceLocation.inventory(
-				ResourceLocation.fromNamespaceAndPath("create_contour", tool));
+			ModelResourceLocation inv = new ModelResourceLocation(
+				net.createcontour.compat.Compat.rl("create_contour", tool), "inventory");
 			event.getModels().computeIfPresent(inv,
 				(k, m) -> new ContourToolItemRenderer.ToolModel(m));
 		}
@@ -651,39 +650,24 @@ public final class ContourClient {
 	@SubscribeEvent
 	public static void onRegisterAdditionalModels(
 		ModelEvent.RegisterAdditional event) {
-		for (ModelResourceLocation mrl : ContourToolItemRenderer.allParts())
-			event.register(mrl);
+		for (ResourceLocation part : ContourToolItemRenderer.allParts())
+			event.register(part);
 	}
 
 	/** issue #36: slot overlay showing each tool's payload. */
 	@SubscribeEvent
 	public static void onRegisterItemDecorations(
-		net.neoforged.neoforge.client.event.RegisterItemDecorationsEvent event) {
+		net.minecraftforge.client.event.RegisterItemDecorationsEvent event) {
 		event.register(ContourRegistries.CONTOUR_PLACER.get(),
 			ContourToolDecorator.INSTANCE);
 		event.register(ContourRegistries.CONTOUR_TEXTURE_GUN.get(),
 			ContourToolDecorator.INSTANCE);
 	}
 
-	/** issue #32/#36: one BEWLR shared by both handheld tools. */
-	@SubscribeEvent
-	public static void onRegisterClientExtensions(
-		net.neoforged.neoforge.client.extensions.common
-			.RegisterClientExtensionsEvent event) {
-		event.registerItem(new net.neoforged.neoforge.client.extensions
-			.common.IClientItemExtensions() {
-			private ContourToolItemRenderer renderer;
-
-			@Override
-			public net.minecraft.client.renderer
-				.BlockEntityWithoutLevelRenderer getCustomRenderer() {
-				if (renderer == null)
-					renderer = new ContourToolItemRenderer();
-				return renderer;
-			}
-		}, ContourRegistries.CONTOUR_PLACER.get(),
-			ContourRegistries.CONTOUR_TEXTURE_GUN.get());
-	}
+	// issue #32/#36: the BEWLR shared by both handheld tools is attached
+	// through Item#initializeClient on 1.20.1 (ContourPlacerItem /
+	// ContourTextureGunItem -> ContourToolItemRenderer.EXTENSIONS); main
+	// registers it with NeoForge's RegisterClientExtensionsEvent.
 
 	private static void wrapBlock(ModelEvent.ModifyBakingResult event,
 		Block block, ModelFactory factory, net.minecraft.world.item.Item item) {
@@ -692,10 +676,10 @@ public final class ContourClient {
 			event.getModels().computeIfPresent(mrl,
 				(k, original) -> factory.create(original, state, null));
 		}
-		ModelResourceLocation inv = ModelResourceLocation.inventory(
-			ResourceLocation.fromNamespaceAndPath("create_contour",
+		ModelResourceLocation inv = new ModelResourceLocation(
+			net.createcontour.compat.Compat.rl("create_contour",
 				net.minecraft.core.registries.BuiltInRegistries.ITEM
-					.getKey(item).getPath()));
+					.getKey(item).getPath()), "inventory");
 		event.getModels().computeIfPresent(inv, (k, original) -> {
 			ContourModel wrapped = factory.create(original,
 				block.defaultBlockState(), null);
@@ -708,7 +692,7 @@ public final class ContourClient {
 
 	@SubscribeEvent
 	public static void onRegisterRenderers(
-		net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers event) {
+		net.minecraftforge.client.event.EntityRenderersEvent.RegisterRenderers event) {
 		event.registerBlockEntityRenderer(ContourRegistries.CONTOUR_SIGN_BE.get(),
 			ContourSignRenderer::new);
 		event.registerBlockEntityRenderer(
@@ -814,7 +798,7 @@ public final class ContourClient {
 
 	// --- opt-in render smoke (-Dcreate_contour.renderSmoke=true) ---
 
-	@net.neoforged.fml.common.EventBusSubscriber(
+	@net.minecraftforge.fml.common.Mod.EventBusSubscriber(
 		modid = "create_contour", value = Dist.CLIENT)
 	public static final class RenderSmoke {
 
@@ -822,9 +806,11 @@ public final class ContourClient {
 		private static int waited;
 		private static final BlockPos QA_SYNC_POS = new BlockPos(109, -60, 112);
 
-		@net.neoforged.bus.api.SubscribeEvent
+		@net.minecraftforge.eventbus.api.SubscribeEvent
 		public static void onClientTick(
-			net.neoforged.neoforge.client.event.ClientTickEvent.Post event) {
+			net.minecraftforge.event.TickEvent.ClientTickEvent event) {
+			if (event.phase != net.minecraftforge.event.TickEvent.Phase.END)
+				return;
 			if (!Boolean.getBoolean("create_contour.renderSmoke")
 				|| Minecraft.getInstance().level == null
 				|| Minecraft.getInstance().player == null)
@@ -987,8 +973,7 @@ public final class ContourClient {
 				boolean blank = access.doScenesExistForId(
 					ContourRegistries.CONTOUR_BLANK_ITEM.getId());
 				boolean nbt = net.createmod.ponder.foundation.registration
-					.PonderSceneRegistry.loadSchematic(ResourceLocation
-						.fromNamespaceAndPath("create_contour", "placer"))
+					.PonderSceneRegistry.loadSchematic(net.createcontour.compat.Compat.rl("create_contour", "placer"))
 					!= null;
 				log.info("[contour-smoke] ponder placer={} blank={} nbt={}",
 					placer, blank, nbt);
@@ -1158,7 +1143,7 @@ public final class ContourClient {
 				Direction.Axis.Y),
 			Blocks.GLASS.defaultBlockState(),
 			net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(
-				ResourceLocation.fromNamespaceAndPath("create",
+				net.createcontour.compat.Compat.rl("create",
 					"andesite_casing")).defaultBlockState(),
 			Blocks.OAK_LEAVES.defaultBlockState().setValue(
 				net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true)};
@@ -1354,7 +1339,7 @@ public final class ContourClient {
 		var stone = Blocks.STONE.defaultBlockState();
 		var planks = Blocks.OAK_PLANKS.defaultBlockState();
 		var casing = net.minecraft.core.registries.BuiltInRegistries.BLOCK
-			.get(ResourceLocation.fromNamespaceAndPath("create",
+			.get(net.createcontour.compat.Compat.rl("create",
 				"andesite_casing")).defaultBlockState();
 		var bricks = Blocks.BRICKS.defaultBlockState();
 		var concrete = Blocks.WHITE_CONCRETE.defaultBlockState();
@@ -1574,20 +1559,18 @@ public final class ContourClient {
 				bufferCount = bufs.size();
 				emptyBufs = (int) bufs.stream()
 					.filter(b -> b.buffer().isEmpty()).count();
-				// reproduce bufferBlocks step by step
+				// reproduce the mesh path step by step (1.20.1: the mesh
+				// ModelData goes straight into getModelData; Flywheel's
+				// 1.20.1 getter carries none)
 				var src = ContourKineticGeometry.meshData(
 					Blocks.OAK_PLANKS.defaultBlockState());
 				var getter = dev.engine_room.flywheel.lib.model.baked
-					.NeoForgeSinglePosVirtualBlockGetter.createFullDark()
-					.pos(BlockPos.ZERO).blockState(st).modelData(src);
-				var fromGetter = getter.getModelData(BlockPos.ZERO);
-				steps.append(" getterMesh=").append(
-					fromGetter.get(ContourCogwheelModel.MESH_PROPERTY));
+					.SinglePosVirtualBlockGetter.createFullDark()
+					.pos(BlockPos.ZERO).blockState(st);
 				var m = mc.getBlockRenderer().getBlockModel(st);
 				steps.append(" model=").append(
 					m.getClass().getSimpleName());
-				var gathered = m.getModelData(getter, BlockPos.ZERO, st,
-					fromGetter);
+				var gathered = m.getModelData(getter, BlockPos.ZERO, st, src);
 				steps.append(" gathMesh=").append(
 					gathered.get(ContourCogwheelModel.MESH_PROPERTY))
 					.append(" gathMat=").append(
@@ -1607,49 +1590,7 @@ public final class ContourClient {
 							gathered, rt).size();
 					steps.append(" [").append(rt).append(" n=")
 						.append(n).append(" s=").append(s).append("]");
-					// direct tesselateBlock into a raw BufferBuilder
-					var bbb = new com.mojang.blaze3d.vertex.ByteBufferBuilder(
-						1 << 20);
-					var bb = new com.mojang.blaze3d.vertex.BufferBuilder(bbb,
-						rt.mode(), rt.format());
-					mc.getBlockRenderer().getModelRenderer().tesselateBlock(
-						getter, m, st, BlockPos.ZERO,
-						new com.mojang.blaze3d.vertex.PoseStack(), bb, true,
-						net.minecraft.util.RandomSource.create(42L), 42L,
-						net.minecraft.client.renderer.texture.OverlayTexture
-							.NO_OVERLAY,
-						gathered, rt);
-					var md = bb.build();
-					steps.append(" md=").append(
-						md == null ? "null" : "verts=" + md.drawState()
-							.vertexCount());
-					bbb.close();
 				}
-				// call the exact flywheel entry point directly (pkg-private
-				// class -> reflect)
-				var bufCls = Class.forName(
-					"dev.engine_room.flywheel.lib.model.baked.BakedModelBufferer");
-				var mth = bufCls.getDeclaredMethod("bufferBlocks",
-					java.util.Iterator.class,
-					net.minecraft.world.level.BlockAndTintGetter.class,
-					com.mojang.blaze3d.vertex.PoseStack.class, boolean.class,
-					dev.engine_room.flywheel.lib.model.baked
-						.BlockMaterialFunction.class);
-				mth.setAccessible(true);
-				var sm = (dev.engine_room.flywheel.lib.model.SimpleModel) mth
-					.invoke(null,
-						java.util.List.of(BlockPos.ZERO).iterator(), getter,
-						new com.mojang.blaze3d.vertex.PoseStack(), false,
-						(dev.engine_room.flywheel.lib.model.baked
-							.BlockMaterialFunction) (rt2, sh, ao) -> dev
-								.engine_room.flywheel.lib.model.ModelUtil
-								.getMaterial(rt2, sh, ao));
-				steps.append(" smMeshes=").append(sm.meshes().size());
-				steps.append(" matNull=").append(
-					dev.engine_room.flywheel.lib.model.ModelUtil
-						.getMaterial(
-							net.minecraft.client.renderer.RenderType.solid(),
-							true, true) == null);
 			} catch (Throwable t) {
 				log.info("[contour-smoke] cogDiag {} mesh/buffers threw",
 					when, t);
@@ -1872,7 +1813,7 @@ public final class ContourClient {
 					net.minecraft.world.level.block.Blocks.OAK_LEAVES.defaultBlockState(),
 					net.minecraft.world.level.block.Blocks.WHITE_STAINED_GLASS.defaultBlockState(),
 					net.minecraft.core.registries.BuiltInRegistries.BLOCK
-						.get(ResourceLocation.fromNamespaceAndPath("create", "andesite_casing"))
+						.get(net.createcontour.compat.Compat.rl("create", "andesite_casing"))
 						.defaultBlockState()};
 				check("wrapped-ours/" + block, () -> m instanceof ContourModel);
 				// neutral material data + missing data -> OUR sprites only
@@ -1916,7 +1857,7 @@ public final class ContourClient {
 			// must keep its atlas region through emit - U/V ranges match.
 			check("ctm-uv-region", () -> {
 				BlockState mat = net.minecraft.core.registries.BuiltInRegistries.BLOCK
-					.get(ResourceLocation.fromNamespaceAndPath("create", "andesite_casing"))
+					.get(net.createcontour.compat.Compat.rl("create", "andesite_casing"))
 					.defaultBlockState();
 				BakedModel mm = mc.getBlockRenderer().getBlockModel(mat);
 				ModelData sourceData = mm.getModelData(mc.level,
@@ -1974,8 +1915,7 @@ public final class ContourClient {
 					if (be.getMaterial().getBlock()
 						!= net.minecraft.world.level.block.Blocks.GLOWSTONE)
 						return false;
-					if (level.getAuxLightManager(QA_SYNC_POS)
-						.getLightAt(QA_SYNC_POS) != 15)
+					if (level.getBlockState(QA_SYNC_POS).getLightEmission(level, QA_SYNC_POS) != 15)
 						return false;
 					var stone = be.saveWithFullMetadata(provider);
 					var stoneMat = new net.minecraft.nbt.CompoundTag();
@@ -1983,8 +1923,7 @@ public final class ContourClient {
 					stone.put("Material", stoneMat);
 					stone.putInt("PaidUnits", 0);
 					be.handleUpdateTag(stone, provider);
-					return level.getAuxLightManager(QA_SYNC_POS)
-						.getLightAt(QA_SYNC_POS) == 0;
+					return level.getBlockState(QA_SYNC_POS).getLightEmission(level, QA_SYNC_POS) == 0;
 				} finally {
 					be.handleUpdateTag(snapshot, provider);
 				}
@@ -2078,7 +2017,7 @@ public final class ContourClient {
 						for (var ctx : net.minecraft.world.item.ItemDisplayContext.values())
 							for (boolean left : new boolean[]{false, true}) {
 								var pose = new com.mojang.blaze3d.vertex.PoseStack();
-								var after = net.neoforged.neoforge.client.ClientHooks
+								var after = net.minecraftforge.client.ForgeHooksClient
 									.handleCameraTransforms(pose, bound, ctx, left);
 								if (after != bound
 									|| after.getRenderPasses(pi, false).get(0) != bound)

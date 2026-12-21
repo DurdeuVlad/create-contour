@@ -48,7 +48,7 @@ public class ContourPanelModel extends ContourModel {
 	@Override
 	public List<BakedQuad> getQuads(@Nullable BlockState state,
 		@Nullable Direction side, net.minecraft.util.RandomSource rand,
-		net.neoforged.neoforge.client.model.data.ModelData data,
+		net.minecraftforge.client.model.data.ModelData data,
 		@Nullable net.minecraft.client.renderer.RenderType renderType) {
 		List<BakedQuad> quads = new ArrayList<>(
 			super.getQuads(state, side, rand, data, renderType));

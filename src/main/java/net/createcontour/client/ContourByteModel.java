@@ -31,7 +31,7 @@ public class ContourByteModel extends ContourModel {
 	public List<net.minecraft.client.renderer.block.model.BakedQuad> getQuads(
 		@Nullable BlockState state, @Nullable net.minecraft.core.Direction side,
 		net.minecraft.util.RandomSource rand,
-		net.neoforged.neoforge.client.model.data.ModelData data,
+		net.minecraftforge.client.model.data.ModelData data,
 		@Nullable net.minecraft.client.renderer.RenderType renderType) {
 		List<net.minecraft.client.renderer.block.model.BakedQuad> quads =
 			new java.util.ArrayList<>(super.getQuads(state, side, rand, data,

@@ -51,8 +51,9 @@ public class ContourSignBlockEntity extends ContourBlockEntity {
 	}
 
 	@Override
-	protected void read(CompoundTag tag, HolderLookup.Provider provider, boolean clientPacket) {
-		super.read(tag, provider, clientPacket);
+	protected void read(CompoundTag tag, boolean clientPacket) {
+		HolderLookup.Provider provider = net.createcontour.compat.Compat.builtinLookup();
+		super.read(tag, clientPacket);
 		Arrays.fill(lines, "");
 		if (!isFrozen() && tag.contains("SignLines", Tag.TAG_LIST)) {
 			ListTag lt = tag.getList("SignLines", Tag.TAG_STRING);
@@ -62,8 +63,8 @@ public class ContourSignBlockEntity extends ContourBlockEntity {
 	}
 
 	@Override
-	protected void write(CompoundTag tag, HolderLookup.Provider provider, boolean clientPacket) {
-		super.write(tag, provider, clientPacket);
+	protected void write(CompoundTag tag, boolean clientPacket) {
+		super.write(tag, clientPacket);
 		if (isFrozen())
 			return; // the preserved future payload already carries its own
 		ListTag lt = new ListTag();
@@ -73,8 +74,8 @@ public class ContourSignBlockEntity extends ContourBlockEntity {
 	}
 
 	@Override
-	public void writeSafe(CompoundTag tag, HolderLookup.Provider provider) {
-		super.writeSafe(tag, provider);
+	public void writeSafe(CompoundTag tag) {
+		super.writeSafe(tag);
 		if (isFrozen())
 			return;
 		ListTag lt = new ListTag();

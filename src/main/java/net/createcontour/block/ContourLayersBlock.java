@@ -133,7 +133,7 @@ public class ContourLayersBlock extends ContourBlock {
 			|| be.isFrozen())
 			return InteractionResult.PASS;
 		BlockState newState = state.setValue(LAYERS, size - 1);
-		CompoundTag snap = be.saveWithFullMetadata(level.registryAccess());
+		CompoundTag snap = be.saveWithFullMetadata();
 		if (!level.setBlock(pos, newState, Block.UPDATE_ALL)) {
 			level.setBlock(pos, state, Block.UPDATE_ALL);
 			return InteractionResult.FAIL;
@@ -142,12 +142,12 @@ public class ContourLayersBlock extends ContourBlock {
 			// Rollback: restore the original block AND serialized fields.
 			level.setBlock(pos, state, Block.UPDATE_ALL);
 			if (level.getBlockEntity(pos) instanceof ContourBlockEntity old) {
-				old.loadWithComponents(snap, level.registryAccess());
+				old.load(snap);
 				old.setMaterial(old.getMaterial());
 			}
 			return InteractionResult.FAIL;
 		}
-		nbe.loadWithComponents(snap, level.registryAccess());
+		nbe.load(snap);
 		// Owned refresh seam: NBT load does not fire afterOwnedMutation.
 		nbe.setMaterial(nbe.getMaterial());
 		giveOrDrop(level, pos, player, new ItemStack(asItem()));

@@ -8,7 +8,6 @@ import net.createcontour.material.MaterialPolicy;
 import net.createcontour.material.MaterialSafety;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -24,7 +23,7 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.component.CustomData;
+import net.createcontour.compat.CustomData;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -56,6 +55,13 @@ public class ContourTextureGunItem extends Item {
 		super(properties);
 	}
 
+	/** 1.20.1: the animated tool BEWLR (main: RegisterClientExtensionsEvent). */
+	@Override
+	public void initializeClient(java.util.function.Consumer<
+		net.minecraftforge.client.extensions.common.IClientItemExtensions> consumer) {
+		consumer.accept(net.createcontour.client.ContourToolItemRenderer.EXTENSIONS);
+	}
+
 	// --- loaded paint (item-stack local, server authored) ---
 
 	/**
@@ -77,7 +83,7 @@ public class ContourTextureGunItem extends Item {
 	/** The loaded paint block, or null for an empty (strip-mode) gun. */
 	@Nullable
 	public static Block loadedPaint(ItemStack stack) {
-		CustomData data = stack.get(DataComponents.CUSTOM_DATA);
+		CustomData data = CustomData.get(stack);
 		if (data == null)
 			return null;
 		CompoundTag tag = data.copyTag();
@@ -95,20 +101,20 @@ public class ContourTextureGunItem extends Item {
 		if (b == null)
 			return false;
 		ResourceLocation id = BuiltInRegistries.BLOCK.getKey(b);
-		CustomData.update(DataComponents.CUSTOM_DATA, stack,
+		CustomData.update(stack,
 			t -> t.putString(PAINT_KEY, id.toString()));
 		return true;
 	}
 
 	public static void clearPaint(ItemStack stack) {
-		CustomData data = stack.get(DataComponents.CUSTOM_DATA);
+		CustomData data = CustomData.get(stack);
 		if (data == null || !data.copyTag().contains(PAINT_KEY))
 			return;
-		CustomData.update(DataComponents.CUSTOM_DATA, stack,
+		CustomData.update(stack,
 			t -> t.remove(PAINT_KEY));
-		CustomData after = stack.get(DataComponents.CUSTOM_DATA);
+		CustomData after = CustomData.get(stack);
 		if (after != null && after.isEmpty())
-			stack.remove(DataComponents.CUSTOM_DATA);
+			CustomData.remove(stack);
 	}
 
 	/** True for any block whose paint this gun can read or change. */
@@ -173,7 +179,7 @@ public class ContourTextureGunItem extends Item {
 		BlockState state = level.getBlockState(pos);
 		BlockState before = currentMaterial(level, pos, state, hit);
 		ItemStack key = new ItemStack(paint.asItem());
-		var r = state.useItemOn(key, level, player, hand, hit);
+		var r = net.createcontour.compat.ItemUseTarget.useItemOn(state, key, level, player, hand, hit);
 		if (r.consumesAction()) {
 			BlockState after = currentMaterial(level, pos, state, hit);
 			if (before == null || after == null
@@ -181,7 +187,7 @@ public class ContourTextureGunItem extends Item {
 				feedback(level, player, pos, SoundEvents.DYE_USE, null);
 			return InteractionResult.SUCCESS;
 		}
-		if (r == net.minecraft.world.ItemInteractionResult.FAIL
+		if (r == net.createcontour.compat.ItemInteractionResult.FAIL
 			&& ContourConfig.consumeMaterial()
 			&& !player.getAbilities().instabuild)
 			feedback(level, player, pos, null, Component.translatable(
@@ -247,7 +253,7 @@ public class ContourTextureGunItem extends Item {
 	}
 
 	@Override
-	public void appendHoverText(ItemStack stack, Item.TooltipContext context,
+	public void appendHoverText(ItemStack stack, @org.jetbrains.annotations.Nullable Level context,
 		List<Component> tooltip, TooltipFlag flag) {
 		Block paint = loadedPaint(stack);
 		tooltip.add(paint == null

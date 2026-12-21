@@ -19,7 +19,6 @@ import net.createcontour.material.MaterialSafety;
 import net.createcontour.registry.ContourRegistries;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
@@ -34,7 +33,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.component.CustomData;
+import net.createcontour.compat.CustomData;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.EmptyBlockGetter;
@@ -56,8 +55,8 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 
 /** Common-boundary GameTests for the first three Contour shapes. */
-@net.neoforged.neoforge.gametest.GameTestHolder("create_contour")
-@net.neoforged.neoforge.gametest.PrefixGameTestTemplate(false)
+@net.minecraftforge.gametest.GameTestHolder("create_contour")
+@net.minecraftforge.gametest.PrefixGameTestTemplate(false)
 public class ContourGameTests {
 
 	// Anchor at (2,1,2) so P.north(2)/P.west(2) stay inside the 5x5x5 area.
@@ -74,11 +73,10 @@ public class ContourGameTests {
 		h.assertTrue(ContourRegistries.CONTOUR_BE.get() != null, "BE type missing");
 		var rm = h.getLevel().getServer().getRecipeManager();
 		for (String id : new String[]{"contour_slab", "contour_vertical_slab", "contour_stairs"})
-			h.assertTrue(rm.byKey(net.minecraft.resources.ResourceLocation
-				.fromNamespaceAndPath("create_contour", id)).isPresent(), "recipe missing: " + id);
+			h.assertTrue(rm.byKey(net.createcontour.compat.Compat.rl("create_contour", id)).isPresent(), "recipe missing: " + id);
 		h.assertTrue(BuiltInRegistries.BLOCK
 			.getTag(net.minecraft.tags.TagKey.create(Registries.BLOCK,
-				ResourceLocation.fromNamespaceAndPath("create_contour", "contour_shapes")))
+				net.createcontour.compat.Compat.rl("create_contour", "contour_shapes")))
 			.map(t -> t.size() == 117).orElse(false), "contour_shapes tag missing members");
 		h.succeed();
 	}
@@ -338,7 +336,7 @@ public class ContourGameTests {
 			Player p = player(h);
 			// legacy-id frame for a removed material, stale paid 1
 			ItemStack frame = new ItemStack(ContourRegistries.CONTOUR_SLAB_ITEM.get());
-			CustomData.update(DataComponents.CUSTOM_DATA, frame, t -> {
+			CustomData.update(frame, t -> {
 				t.putString("contour_material_id", "missing_mod:removed");
 				t.putInt("contour_paid", 1);
 			});
@@ -380,8 +378,7 @@ public class ContourGameTests {
 				.getCloneItemStack(h.getBlockState(P.east(2)), null, h.getLevel(),
 					h.absolutePos(P.east(2)), null);
 			h.assertTrue(ContourBlockItem.storedPaid(picked) == 0, "clone paid");
-			picked.set(DataComponents.BLOCK_ENTITY_DATA,
-				CustomData.of(src.saveWithFullMetadata(h.getLevel().registryAccess())));
+			picked.addTagElement("BlockEntityTag", src.saveWithFullMetadata());
 			// unpaid stone target
 			ContourBlockEntity target = be(h,
 				ContourRegistries.CONTOUR_SLAB.get().defaultBlockState());
@@ -390,8 +387,7 @@ public class ContourGameTests {
 			// skip the playerLoggedIn event (Create's TrackGraphSync packet
 			// crashes the makeMockServerPlayerInLevel path)
 			ServerPlayer c = new ServerPlayer(h.getLevel().getServer(), h.getLevel(),
-				new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "qactrl"),
-				net.minecraft.server.level.ClientInformation.createDefault());
+				new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "qactrl"));
 			c.getAbilities().instabuild = true;
 			// vanilla only honors BLOCK_ENTITY_DATA with gm-block permission;
 			// preserve and restore any prior op entry for this profile
@@ -452,7 +448,7 @@ public class ContourGameTests {
 	// Create 6.0.10 (TrackGraphSync sends an unregistered payload to the mock
 	// connection). makeMockPlayer returns a plain mock without login events.
 	private Player player(GameTestHelper h) {
-		return h.makeMockPlayer(GameType.SURVIVAL);
+		return GameTestCompat.mockPlayer(h, GameType.SURVIVAL);
 	}
 
 	@GameTest(template = "test_empty")
@@ -573,7 +569,7 @@ public class ContourGameTests {
 
 	@GameTest(template = "test_empty")
 	public void wrenchCycleAndPickup(GameTestHelper h) {
-		Player p = h.makeMockPlayer(GameType.SURVIVAL);
+		Player p = GameTestCompat.mockPlayer(h, GameType.SURVIVAL);
 		ContourBlockEntity be = be(h, ContourRegistries.CONTOUR_SLAB.get().defaultBlockState());
 		be.applyPayload(Blocks.OAK_PLANKS.defaultBlockState(), 1, Direction.EAST, true);
 		BlockState state = h.getBlockState(P);
@@ -827,7 +823,7 @@ public class ContourGameTests {
 
 		// creative paint: free, zero ledger credit (makeMockPlayer does not
 		// set abilities.instabuild - set it explicitly)
-		Player c = h.makeMockPlayer(GameType.CREATIVE);
+		Player c = GameTestCompat.mockPlayer(h, GameType.CREATIVE);
 		c.getAbilities().instabuild = true;
 		// creative repaint of a PAID block must NOT refund the old ledger
 		be.applyPayload(Blocks.OAK_PLANKS.defaultBlockState(), 1, Direction.NORTH, false);
@@ -845,7 +841,7 @@ public class ContourGameTests {
 		ContourBlockEntity be = be(h, ContourRegistries.CONTOUR_SLAB.get().defaultBlockState());
 		BlockPos abs = h.absolutePos(P);
 		be.applyPayload(Blocks.GLOWSTONE.defaultBlockState(), 1, Direction.NORTH, false);
-		h.assertTrue(h.getLevel().getAuxLightManager(abs).getLightAt(abs) == 15,
+		h.assertTrue(h.getLevel().getBlockState(abs).getLightEmission(h.getLevel(), abs) == 15,
 			"glowstone aux != 15");
 		// slab -> vertical wrench keeps material + aux light
 		ContourSlabBlock slab = ContourRegistries.CONTOUR_SLAB.get();
@@ -859,10 +855,10 @@ public class ContourGameTests {
 			&& ((ContourBlockEntity) nbe).getMaterial().getBlock() == Blocks.GLOWSTONE
 			&& ((ContourBlockEntity) nbe).getPaidUnits() == 1,
 			"wrench lost material/ledger");
-		h.assertTrue(h.getLevel().getAuxLightManager(abs).getLightAt(abs) == 15,
+		h.assertTrue(h.getLevel().getBlockState(abs).getLightEmission(h.getLevel(), abs) == 15,
 			"wrench dropped aux light");
 		((ContourBlockEntity) nbe).setMaterial(Blocks.STONE.defaultBlockState());
-		h.assertTrue(h.getLevel().getAuxLightManager(abs).getLightAt(abs) == 0,
+		h.assertTrue(h.getLevel().getBlockState(abs).getLightEmission(h.getLevel(), abs) == 0,
 			"stone still emits aux light");
 		h.succeed();
 	}
@@ -874,7 +870,7 @@ public class ContourGameTests {
 		Player p = player(h);
 		// Material stack carrying a custom-name component.
 		ItemStack oak = new ItemStack(Items.OAK_PLANKS, 62);
-		oak.set(DataComponents.CUSTOM_NAME, Component.literal("paid-oak"));
+		oak.setHoverName(Component.literal("paid-oak"));
 		p.getInventory().add(oak);
 		var res = net.createcontour.material.MaterialPolicy.reserve(p,
 			Items.OAK_PLANKS, 2);
@@ -900,12 +896,12 @@ public class ContourGameTests {
 				Vec3.atCenterOf(p.blockPosition().offset(-4, -4, -4)),
 				Vec3.atCenterOf(p.blockPosition().offset(4, 4, 4))))
 			.stream().anyMatch(e -> e.getItem().is(Items.OAK_PLANKS)
-				&& e.getItem().has(DataComponents.CUSTOM_NAME));
+				&& e.getItem().hasCustomHoverName());
 		h.assertTrue(dropped, "remainder drop missing or components lost");
 		// Named oak inside inventory still carries the component.
 		boolean kept = false;
 		for (ItemStack s : p.getInventory().items)
-			if (s.has(DataComponents.CUSTOM_NAME))
+			if (s.hasCustomHoverName())
 				kept = true;
 		h.assertTrue(kept, "component lost on refund");
 		// Second refund is a no-op.
@@ -920,7 +916,7 @@ public class ContourGameTests {
 		Player p = player(h);
 		// (a) named component stone at LATE main slot 20, earlier holes empty
 		ItemStack named = new ItemStack(Items.STONE, 1);
-		named.set(DataComponents.CUSTOM_NAME, Component.literal("orig"));
+		named.setHoverName(Component.literal("orig"));
 		p.getInventory().setItem(20, named);
 		ItemStack expected = named.copy();
 		var res = net.createcontour.material.MaterialPolicy.reserve(p, Items.STONE, 1);
@@ -937,7 +933,7 @@ public class ContourGameTests {
 		// (b) offhand-only refund returns to OFFHAND, main stays empty
 		Player p2 = player(h);
 		ItemStack named2 = new ItemStack(Items.STONE, 1);
-		named2.set(DataComponents.CUSTOM_NAME, Component.literal("off"));
+		named2.setHoverName(Component.literal("off"));
 		p2.setItemInHand(InteractionHand.OFF_HAND, named2);
 		ItemStack expected2 = named2.copy();
 		var res2 = net.createcontour.material.MaterialPolicy.reserve(p2, Items.STONE, 1);
@@ -956,7 +952,7 @@ public class ContourGameTests {
 		// the named fragment returns via a compatible free slot
 		Player p3 = player(h);
 		ItemStack named3 = new ItemStack(Items.STONE, 1);
-		named3.set(DataComponents.CUSTOM_NAME, Component.literal("c3"));
+		named3.setHoverName(Component.literal("c3"));
 		p3.getInventory().setItem(20, named3);
 		ItemStack expected3 = named3.copy();
 		var res3 = net.createcontour.material.MaterialPolicy.reserve(p3, Items.STONE, 1);
@@ -981,13 +977,13 @@ public class ContourGameTests {
 		// refund must restore the ORIGINAL named stone, not the dirt
 		Player p4 = player(h);
 		ItemStack named4 = new ItemStack(Items.STONE, 1);
-		named4.set(DataComponents.CUSTOM_NAME, Component.literal("real"));
+		named4.setHoverName(Component.literal("real"));
 		p4.getInventory().setItem(20, named4);
 		ItemStack expected4 = named4.copy();
 		var res4 = net.createcontour.material.MaterialPolicy.reserve(p4, Items.STONE, 1);
 		h.assertTrue(res4 != null && res4.totalCount() == 1, "reserve4 failed");
 		ItemStack ghost = new ItemStack(Items.DIRT, 0);
-		ghost.set(DataComponents.CUSTOM_NAME, Component.literal("other"));
+		ghost.setHoverName(Component.literal("other"));
 		p4.getInventory().setItem(20, ghost);
 		net.createcontour.material.MaterialPolicy.refund(res4);
 		h.assertTrue(ItemStack.isSameItemSameComponents(
@@ -999,13 +995,13 @@ public class ContourGameTests {
 		// restores the ORIGINAL name/components, not 'wrong'
 		Player p5 = player(h);
 		ItemStack named5 = new ItemStack(Items.STONE, 1);
-		named5.set(DataComponents.CUSTOM_NAME, Component.literal("real5"));
+		named5.setHoverName(Component.literal("real5"));
 		p5.getInventory().setItem(20, named5);
 		ItemStack expected5 = named5.copy();
 		var res5 = net.createcontour.material.MaterialPolicy.reserve(p5, Items.STONE, 1);
 		h.assertTrue(res5 != null && res5.totalCount() == 1, "reserve5 failed");
 		ItemStack ghost5 = new ItemStack(Items.STONE, 0);
-		ghost5.set(DataComponents.CUSTOM_NAME, Component.literal("wrong"));
+		ghost5.setHoverName(Component.literal("wrong"));
 		p5.getInventory().setItem(20, ghost5);
 		net.createcontour.material.MaterialPolicy.refund(res5);
 		h.assertTrue(ItemStack.isSameItemSameComponents(
@@ -1117,7 +1113,7 @@ public class ContourGameTests {
 				p.getInventory().setItem(0, new ItemStack(Items.DIRT, 0));
 				p.setItemInHand(InteractionHand.MAIN_HAND, stone);
 				BlockState state = h.getBlockState(P);
-				var res = state.useItemOn(stone, h.getLevel(), p,
+				var res = net.createcontour.compat.ItemUseTarget.useItemOn(state, stone, h.getLevel(), p,
 					InteractionHand.MAIN_HAND, new BlockHitResult(
 						Vec3.atCenterOf(h.absolutePos(P)), Direction.UP,
 						h.absolutePos(P), false));
@@ -1141,7 +1137,7 @@ public class ContourGameTests {
 				Direction.NORTH, false);
 			ItemStack spruce = new ItemStack(Items.SPRUCE_LOG, 1);
 			p.setItemInHand(InteractionHand.MAIN_HAND, spruce);
-			var r2 = h.getBlockState(P).useItemOn(spruce, h.getLevel(), p,
+			var r2 = net.createcontour.compat.ItemUseTarget.useItemOn(h.getBlockState(P), spruce, h.getLevel(), p,
 				InteractionHand.MAIN_HAND, new BlockHitResult(
 					Vec3.atCenterOf(h.absolutePos(P)), Direction.UP,
 					h.absolutePos(P), false));
@@ -1250,12 +1246,11 @@ public class ContourGameTests {
 					+ " blank=" + reqBlank);
 
 			// save/load round-trip preserves occupants
-			CompoundTag tag = be.saveWithFullMetadata(
-				h.getLevel().registryAccess());
+			CompoundTag tag = be.saveWithFullMetadata();
 			h.setBlock(P, host);
 			ContourBlockEntity be2 = (ContourBlockEntity) h.getLevel()
 				.getBlockEntity(h.absolutePos(P));
-			be2.loadWithComponents(tag, h.getLevel().registryAccess());
+			be2.load(tag);
 			h.assertTrue(be2.getByteOccupants().size() == 1
 				&& be2.getByteOccupants().get(0).octant() == 7
 				&& be2.getByteOccupants().get(0).paid() == 1
@@ -1266,7 +1261,7 @@ public class ContourGameTests {
 			// writeSafe exports occupants with exactly the charged units
 			// (issue #22 unified "Occupants" list: Kind/Slot/Material/Paid)
 			CompoundTag safe = new CompoundTag();
-			be2.writeSafe(safe, h.getLevel().registryAccess());
+			be2.writeSafe(safe);
 			var extras = safe.getList("Occupants",
 				net.minecraft.nbt.Tag.TAG_COMPOUND);
 			h.assertTrue(extras.size() == 1
@@ -1368,10 +1363,10 @@ public class ContourGameTests {
 			h.assertTrue(be.getMaterial().getBlock() == Blocks.DIRT
 				&& be.getPaidUnits() == 1, "kinetic host ledger wrong");
 			CompoundTag safe = new CompoundTag();
-			be.writeSafe(safe, level.registryAccess());
+			be.writeSafe(safe);
 			h.assertTrue(safe.getInt("PaidUnits") == 1
 				&& !safe.contains("Item"), "writeSafe wrong on kinetic host");
-			full = be.saveWithFullMetadata(level.registryAccess());
+			full = be.saveWithFullMetadata();
 			h.assertTrue(full.getInt("ContourVersion")
 				== ContourCogwheelBlockEntity.SCHEMA_VERSION
 				&& full.contains("Speed"),
@@ -1382,7 +1377,7 @@ public class ContourGameTests {
 		// payload survives a fresh load (material + paid credit).
 		ContourCogwheelBlockEntity probe = new ContourCogwheelBlockEntity(
 			h.absolutePos(P), stateZ);
-		probe.loadWithComponents(full, level.registryAccess());
+		probe.load(full);
 		h.assertTrue(probe.getMaterial().getBlock() == Blocks.DIRT
 			&& probe.getPaidUnits() == 1, "payload round-trip failed");
 
@@ -1394,11 +1389,11 @@ public class ContourGameTests {
 		BlockPos shaftPos = P.offset(0, 0, 1);
 		BlockPos gearPos = P.west();
 		h.setBlock(motorPos, BuiltInRegistries.BLOCK.get(
-			ResourceLocation.fromNamespaceAndPath("create", "creative_motor"))
+			net.createcontour.compat.Compat.rl("create", "creative_motor"))
 			.defaultBlockState()
 			.setValue(CreativeMotorBlock.FACING, Direction.NORTH));
 		h.setBlock(shaftPos, BuiltInRegistries.BLOCK.get(
-			ResourceLocation.fromNamespaceAndPath("create", "shaft"))
+			net.createcontour.compat.Compat.rl("create", "shaft"))
 			.defaultBlockState()
 			.setValue(RotatedPillarKineticBlock.AXIS, Direction.Axis.Z));
 		h.setBlock(gearPos, cog.defaultBlockState().setValue(

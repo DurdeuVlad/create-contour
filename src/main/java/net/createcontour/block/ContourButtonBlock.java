@@ -119,22 +119,22 @@ public class ContourButtonBlock extends ContourBlock {
 	}
 
 	@Override
-	protected net.minecraft.world.ItemInteractionResult useItemOn(ItemStack stack,
+	public net.createcontour.compat.ItemInteractionResult useItemOn(ItemStack stack,
 		BlockState state, Level level, BlockPos pos, Player player,
 		net.minecraft.world.InteractionHand hand, BlockHitResult hit) {
 		var r = super.useItemOn(stack, state, level, pos, player, hand, hit);
-		if (r != net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION)
+		if (r != net.createcontour.compat.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION)
 			return r;
 		if (level.isClientSide)
-			return net.minecraft.world.ItemInteractionResult.SUCCESS;
+			return net.createcontour.compat.ItemInteractionResult.SUCCESS;
 		if (state.getValue(POWERED))
-			return net.minecraft.world.ItemInteractionResult.CONSUME;
+			return net.createcontour.compat.ItemInteractionResult.CONSUME;
 		level.setBlock(pos, state.setValue(POWERED, true),
 			Block.UPDATE_CLIENTS | Block.UPDATE_IMMEDIATE | Block.UPDATE_NEIGHBORS);
 		level.scheduleTick(pos, this, PRESS_TICKS);
 		level.playSound(null, pos, net.minecraft.sounds.SoundEvents.STONE_BUTTON_CLICK_ON,
 			net.minecraft.sounds.SoundSource.BLOCKS, 0.3f, 0.6f);
-		return net.minecraft.world.ItemInteractionResult.CONSUME;
+		return net.createcontour.compat.ItemInteractionResult.CONSUME;
 	}
 
 	@Override

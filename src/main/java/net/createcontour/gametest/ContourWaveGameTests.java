@@ -131,8 +131,8 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** GameTests for the shape-wave blocks: layers, post, byte, panel, wall, pane, fence. */
-@net.neoforged.neoforge.gametest.GameTestHolder("create_contour")
-@net.neoforged.neoforge.gametest.PrefixGameTestTemplate(false)
+@net.minecraftforge.gametest.GameTestHolder("create_contour")
+@net.minecraftforge.gametest.PrefixGameTestTemplate(false)
 public class ContourWaveGameTests {
 
 	private static final BlockPos P = new BlockPos(2, 1, 2);
@@ -280,21 +280,21 @@ public class ContourWaveGameTests {
 		for (Block b : waveBlocks()) {
 			String id = BuiltInRegistries.BLOCK.getKey(b).getPath();
 			h.assertTrue(BuiltInRegistries.ITEM.get(
-				ResourceLocation.fromNamespaceAndPath("create_contour", id))
+				net.createcontour.compat.Compat.rl("create_contour", id))
 				instanceof ContourBlockItem, "item missing " + id);
 		}
 		var rm = h.getLevel().getServer().getRecipeManager();
 		for (Block b : waveBlocks()) {
 			String id = BuiltInRegistries.BLOCK.getKey(b).getPath();
-			h.assertTrue(rm.byKey(ResourceLocation.fromNamespaceAndPath(
+			h.assertTrue(rm.byKey(net.createcontour.compat.Compat.rl(
 				"create_contour", id)).isPresent(), "manual recipe " + id);
-			h.assertTrue(rm.byKey(ResourceLocation.fromNamespaceAndPath(
+			h.assertTrue(rm.byKey(net.createcontour.compat.Compat.rl(
 				"create_contour", "mechanical_crafting/" + id)).isPresent(),
 				"mechanical recipe " + id);
 		}
 		h.assertTrue(BuiltInRegistries.BLOCK
 			.getTag(net.minecraft.tags.TagKey.create(Registries.BLOCK,
-				ResourceLocation.fromNamespaceAndPath("create_contour", "contour_shapes")))
+				net.createcontour.compat.Compat.rl("create_contour", "contour_shapes")))
 			.map(t -> t.size() == 117).orElse(false), "tag != 117 members");
 		h.succeed();
 	}
@@ -303,7 +303,7 @@ public class ContourWaveGameTests {
 
 	@GameTest(template = "test_empty")
 	public void layersStates(GameTestHelper h) {
-		Player p = h.makeMockPlayer(GameType.SURVIVAL);
+		Player p = GameTestCompat.mockPlayer(h, GameType.SURVIVAL);
 		ContourBlockEntity be = be(h, ContourRegistries.CONTOUR_LAYERS.get()
 			.defaultBlockState().setValue(ContourLayersBlock.LAYERS, 8));
 		be.applyPayload(Blocks.STONE.defaultBlockState(), 1, Direction.NORTH, false);
@@ -352,7 +352,7 @@ public class ContourWaveGameTests {
 
 	@GameTest(template = "test_empty")
 	public void postStates(GameTestHelper h) {
-		Player p = h.makeMockPlayer(GameType.SURVIVAL);
+		Player p = GameTestCompat.mockPlayer(h, GameType.SURVIVAL);
 		ContourBlockEntity be = be(h, ContourRegistries.CONTOUR_POST.get()
 			.defaultBlockState());
 		be.applyPayload(Blocks.OAK_LOG.defaultBlockState(), 1, Direction.NORTH, false);
@@ -369,7 +369,7 @@ public class ContourWaveGameTests {
 
 	@GameTest(template = "test_empty")
 	public void byteStates(GameTestHelper h) {
-		Player p = h.makeMockPlayer(GameType.SURVIVAL);
+		Player p = GameTestCompat.mockPlayer(h, GameType.SURVIVAL);
 		be(h, ContourRegistries.CONTOUR_BYTE.get().defaultBlockState());
 		for (int i = 0; i < 8; i++) {
 			BlockState before = h.getBlockState(P);
@@ -420,7 +420,7 @@ public class ContourWaveGameTests {
 				"empty shape " + pos);
 		// wrench cycles all 39 positions and wraps
 		be(h, panel.defaultBlockState());
-		Player p = h.makeMockPlayer(GameType.SURVIVAL);
+		Player p = GameTestCompat.mockPlayer(h, GameType.SURVIVAL);
 		for (int i = 0; i < PanelPos.values().length; i++)
 			((net.createcontour.block.ContourBlock) h.getBlockState(P).getBlock())
 				.onWrenched(h.getBlockState(P), wrenchCtx(h, p, Direction.UP));
@@ -470,7 +470,7 @@ public class ContourWaveGameTests {
 	@GameTest(template = "test_empty")
 	public void slopeStates(GameTestHelper h) {
 		Block slope = ContourRegistries.CONTOUR_SLOPE.get();
-		Player p = h.makeMockPlayer(GameType.SURVIVAL);
+		Player p = GameTestCompat.mockPlayer(h, GameType.SURVIVAL);
 		// every state has non-empty stepped collision
 		for (Direction f : Direction.Plane.HORIZONTAL)
 			for (var half : net.minecraft.world.level.block.state.properties.Half
@@ -503,15 +503,15 @@ public class ContourWaveGameTests {
 	public void trapdoorToggle(GameTestHelper h) {
 		Block td = ContourRegistries.CONTOUR_TRAPDOOR.get();
 		be(h, td.defaultBlockState());
-		Player p = h.makeMockPlayer(GameType.SURVIVAL);
+		Player p = GameTestCompat.mockPlayer(h, GameType.SURVIVAL);
 		// empty-hand click toggles open/closed via the useItemOn pipeline
 		var hit = new BlockHitResult(Vec3.atCenterOf(h.absolutePos(P)),
 			Direction.UP, h.absolutePos(P), false);
-		h.getBlockState(P).useItemOn(ItemStack.EMPTY, h.getLevel(), p,
+		net.createcontour.compat.ItemUseTarget.useItemOn(h.getBlockState(P), ItemStack.EMPTY, h.getLevel(), p,
 			InteractionHand.MAIN_HAND, hit);
 		h.assertTrue(h.getBlockState(P).getValue(ContourTrapdoorBlock.OPEN),
 			"click did not open trapdoor");
-		h.getBlockState(P).useItemOn(ItemStack.EMPTY, h.getLevel(), p,
+		net.createcontour.compat.ItemUseTarget.useItemOn(h.getBlockState(P), ItemStack.EMPTY, h.getLevel(), p,
 			InteractionHand.MAIN_HAND, hit);
 		h.assertTrue(!h.getBlockState(P).getValue(ContourTrapdoorBlock.OPEN),
 			"click did not close trapdoor");
@@ -548,10 +548,10 @@ public class ContourWaveGameTests {
 	public void fenceGateToggle(GameTestHelper h) {
 		Block gate = ContourRegistries.CONTOUR_FENCE_GATE.get();
 		be(h, gate.defaultBlockState());
-		Player p = h.makeMockPlayer(GameType.SURVIVAL);
+		Player p = GameTestCompat.mockPlayer(h, GameType.SURVIVAL);
 		var hit = new BlockHitResult(Vec3.atCenterOf(h.absolutePos(P)),
 			Direction.UP, h.absolutePos(P), false);
-		h.getBlockState(P).useItemOn(ItemStack.EMPTY, h.getLevel(), p,
+		net.createcontour.compat.ItemUseTarget.useItemOn(h.getBlockState(P), ItemStack.EMPTY, h.getLevel(), p,
 			InteractionHand.MAIN_HAND, hit);
 		h.assertTrue(h.getBlockState(P).getValue(ContourFenceGateBlock.OPEN),
 			"gate click did not open");
@@ -574,10 +574,10 @@ public class ContourWaveGameTests {
 		// floor lever needs sturdy floor below
 		h.setBlock(P.below(), Blocks.STONE);
 		h.setBlock(P, lev.defaultBlockState());
-		Player p = h.makeMockPlayer(GameType.SURVIVAL);
+		Player p = GameTestCompat.mockPlayer(h, GameType.SURVIVAL);
 		var hit = new BlockHitResult(Vec3.atCenterOf(h.absolutePos(P)),
 			Direction.UP, h.absolutePos(P), false);
-		h.getBlockState(P).useItemOn(ItemStack.EMPTY, h.getLevel(), p,
+		net.createcontour.compat.ItemUseTarget.useItemOn(h.getBlockState(P), ItemStack.EMPTY, h.getLevel(), p,
 			InteractionHand.MAIN_HAND, hit);
 		var s = h.getBlockState(P);
 		h.assertTrue(s.getValue(ContourLeverBlock.POWERED), "lever did not power");
@@ -601,8 +601,8 @@ public class ContourWaveGameTests {
 				.hostUnits(h.getBlockState(P.above())) == 0,
 			"upper half can drop ledger items");
 		// click toggles BOTH halves
-		Player p = h.makeMockPlayer(GameType.SURVIVAL);
-		h.getBlockState(P).useItemOn(ItemStack.EMPTY, h.getLevel(), p,
+		Player p = GameTestCompat.mockPlayer(h, GameType.SURVIVAL);
+		net.createcontour.compat.ItemUseTarget.useItemOn(h.getBlockState(P), ItemStack.EMPTY, h.getLevel(), p,
 			InteractionHand.MAIN_HAND,
 			new BlockHitResult(Vec3.atCenterOf(h.absolutePos(P)),
 				Direction.UP, h.absolutePos(P), false));
@@ -623,7 +623,7 @@ public class ContourWaveGameTests {
 	}
 
 	private static void click(GameTestHelper h, Player p, BlockPos rel, ItemStack stack) {
-		h.getBlockState(rel).useItemOn(stack, h.getLevel(), p,
+		net.createcontour.compat.ItemUseTarget.useItemOn(h.getBlockState(rel), stack, h.getLevel(), p,
 			InteractionHand.MAIN_HAND, hitAt(h, rel));
 	}
 
@@ -657,7 +657,7 @@ public class ContourWaveGameTests {
 	@GameTest(template = "test_empty")
 	public void doorHandToggleSurvivesNeighborUpdates(GameTestHelper h) {
 		placeSpruceDoor(h);
-		Player p = h.makeMockPlayer(GameType.SURVIVAL);
+		Player p = GameTestCompat.mockPlayer(h, GameType.SURVIVAL);
 		click(h, p, P, ItemStack.EMPTY);
 		h.assertTrue(doorOpen(h), "empty-hand click did not open the door");
 		h.setBlock(P.east(), Blocks.STONE);
@@ -684,7 +684,7 @@ public class ContourWaveGameTests {
 	@GameTest(template = "test_empty")
 	public void doorRedstoneEdgesOnly(GameTestHelper h) {
 		placeSpruceDoor(h);
-		Player p = h.makeMockPlayer(GameType.SURVIVAL);
+		Player p = GameTestCompat.mockPlayer(h, GameType.SURVIVAL);
 		h.setBlock(P.west(), Blocks.REDSTONE_BLOCK);
 		h.assertTrue(doorOpen(h)
 			&& h.getBlockState(P).getValue(ContourDoorBlock.POWERED),
@@ -708,7 +708,7 @@ public class ContourWaveGameTests {
 		ContourBlockEntity tbe = be(h, td.defaultBlockState());
 		tbe.applyPayload(Blocks.OAK_PLANKS.defaultBlockState(), 1,
 			Direction.NORTH, false);
-		Player p = h.makeMockPlayer(GameType.SURVIVAL);
+		Player p = GameTestCompat.mockPlayer(h, GameType.SURVIVAL);
 		click(h, p, P, ItemStack.EMPTY);
 		h.assertTrue(h.getBlockState(P).getValue(ContourTrapdoorBlock.OPEN),
 			"click did not open trapdoor");
@@ -782,8 +782,8 @@ public class ContourWaveGameTests {
 		Block btn = ContourRegistries.CONTOUR_BUTTON.get();
 		h.setBlock(P.below(), Blocks.STONE);
 		h.setBlock(P, btn.defaultBlockState());
-		Player p = h.makeMockPlayer(GameType.SURVIVAL);
-		h.getBlockState(P).useItemOn(ItemStack.EMPTY, h.getLevel(), p,
+		Player p = GameTestCompat.mockPlayer(h, GameType.SURVIVAL);
+		net.createcontour.compat.ItemUseTarget.useItemOn(h.getBlockState(P), ItemStack.EMPTY, h.getLevel(), p,
 			InteractionHand.MAIN_HAND,
 			new BlockHitResult(Vec3.atCenterOf(h.absolutePos(P)),
 				Direction.UP, h.absolutePos(P), false));
@@ -1026,7 +1026,7 @@ public class ContourWaveGameTests {
 	@GameTest(template = "test_empty")
 	public void catalogWrenchPreservesPayload(GameTestHelper h) {
 		for (Block b : waveBlocks()) {
-			Player p = h.makeMockPlayer(GameType.SURVIVAL);
+			Player p = GameTestCompat.mockPlayer(h, GameType.SURVIVAL);
 			ContourBlockEntity be = be(h, b.defaultBlockState());
 			be.applyPayload(Blocks.STONE.defaultBlockState(), 2, Direction.NORTH,
 				false);
@@ -1556,9 +1556,9 @@ public class ContourWaveGameTests {
 		h.assertTrue(be.getLine(3).length() == 24,
 			"sign line not capped");
 		// NBT round trip preserves lines
-		var tag = be.saveWithFullMetadata(h.getLevel().registryAccess());
+		var tag = be.saveWithFullMetadata();
 		be.setLines(new String[]{"", "", "", ""});
-		be.loadWithComponents(tag, h.getLevel().registryAccess());
+		be.load(tag);
 		h.assertTrue(be.getLine(0).equals("hello")
 			&& be.getLine(3).length() == 24, "sign lines not saved");
 		h.succeed();
@@ -1739,7 +1739,7 @@ public class ContourWaveGameTests {
 		h.assertTrue(plate, "scaffold platform missing");
 		h.assertTrue(posts == 4, "scaffold posts != 4");
 		// climbable on every face, no backing wall required
-		Player p = h.makeMockPlayer(GameType.SURVIVAL);
+		Player p = GameTestCompat.mockPlayer(h, GameType.SURVIVAL);
 		h.assertTrue(sc.isLadder(h.getBlockState(P), h.getLevel(),
 			h.absolutePos(P), p), "scaffold not climbable");
 		h.succeed();
@@ -2878,7 +2878,7 @@ public class ContourWaveGameTests {
 	@GameTest(template = "test_empty")
 	public void waveLedgerDrops(GameTestHelper h) {
 		for (Block b : waveBlocks()) {
-			Player p = h.makeMockPlayer(GameType.SURVIVAL);
+			Player p = GameTestCompat.mockPlayer(h, GameType.SURVIVAL);
 			p.setPos(Vec3.atCenterOf(h.absolutePos(P)));
 			p.getInventory().clearContent();
 			ContourBlockEntity be = be(h, b.defaultBlockState());
@@ -3036,7 +3036,7 @@ public class ContourWaveGameTests {
 		var be4 = be(h, ContourRegistries.CONTOUR_SLAB.get().defaultBlockState());
 		be4.applyPayload(Blocks.STONE.defaultBlockState(), 1, Direction.NORTH, false);
 		var tag = new net.minecraft.nbt.CompoundTag();
-		be4.writeSafe(tag, h.getLevel().registryAccess());
+		be4.writeSafe(tag);
 		h.assertTrue(tag.getInt("PaidUnits") == 1,
 			"safeNBT paid not hostUnits: " + tag.getInt("PaidUnits"));
 		h.assertTrue(tag.contains("Material"), "safeNBT material missing");
@@ -3046,7 +3046,7 @@ public class ContourWaveGameTests {
 		be5.applyPayload(net.createcontour.material.MaterialSafety.neutral(), 0,
 			Direction.NORTH, false);
 		var tag2 = new net.minecraft.nbt.CompoundTag();
-		be5.writeSafe(tag2, h.getLevel().registryAccess());
+		be5.writeSafe(tag2);
 		h.assertTrue(tag2.getInt("PaidUnits") == 0,
 			"unpainted safeNBT exported credit");
 		h.succeed();

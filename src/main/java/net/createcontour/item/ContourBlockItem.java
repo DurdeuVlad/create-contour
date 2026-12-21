@@ -11,7 +11,6 @@ import net.createcontour.material.MaterialSafety;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
@@ -25,7 +24,7 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.component.CustomData;
+import net.createcontour.compat.CustomData;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
@@ -60,7 +59,7 @@ public class ContourBlockItem extends BlockItem {
 				s = MaterialSafety.normalize(NbtUtils.readBlockState(
 					provider.lookupOrThrow(Registries.BLOCK), tag.getCompound("contour_material")));
 			else if (tag.contains("contour_material_id")) {
-				ResourceLocation id = ResourceLocation.parse(tag.getString("contour_material_id"));
+				ResourceLocation id = net.createcontour.compat.Compat.parse(tag.getString("contour_material_id"));
 				if (BuiltInRegistries.BLOCK.containsKey(id))
 					s = MaterialSafety.normalize(BuiltInRegistries.BLOCK.get(id).defaultBlockState());
 			}
@@ -85,7 +84,7 @@ public class ContourBlockItem extends BlockItem {
 	}
 
 	private static CompoundTag payloadTag(ItemStack stack) {
-		CustomData data = stack.get(DataComponents.CUSTOM_DATA);
+		CustomData data = CustomData.get(stack);
 		return data == null ? new CompoundTag() : data.copyTag();
 	}
 
@@ -96,17 +95,17 @@ public class ContourBlockItem extends BlockItem {
 		tag.putInt("contour_paid", Math.max(0, Math.min(1, paidUnits)));
 		tag.putString("contour_facing", facing.name());
 		tag.putBoolean("contour_top", top);
-		CustomData.update(DataComponents.CUSTOM_DATA, stack, t -> t.merge(tag));
+		CustomData.update(stack, t -> t.merge(tag));
 	}
 
 	public static void writePaid(ItemStack stack, int paid) {
-		CustomData.update(DataComponents.CUSTOM_DATA, stack,
+		CustomData.update(stack,
 			t -> t.putInt("contour_paid", Math.max(0, Math.min(1, paid))));
 	}
 
 	/** Removes ONLY our keys - never other mods' CUSTOM_DATA content. */
 	public static void clearPayload(ItemStack stack) {
-		CustomData.update(DataComponents.CUSTOM_DATA, stack, t -> {
+		CustomData.update(stack, t -> {
 			t.remove("contour_material");
 			t.remove("contour_material_id");
 			t.remove("contour_paid");
@@ -250,7 +249,7 @@ public class ContourBlockItem extends BlockItem {
 		BlockState beforeState = level.getBlockState(placePos);
 		BlockEntity beforeBe = level.getBlockEntity(placePos);
 		CompoundTag beforeBeTag = beforeBe == null ? null
-			: beforeBe.saveWithFullMetadata(level.registryAccess());
+			: beforeBe.saveWithFullMetadata();
 		BlockState mergeMaterial = null;
 		Direction mergeFacing = null;
 		boolean mergeTop = false;
@@ -390,8 +389,7 @@ public class ContourBlockItem extends BlockItem {
 			// frame (full components) and reservation exactly.
 			level.setBlock(placePos, beforeState, Block.UPDATE_ALL);
 			if (beforeBeTag != null && level.getBlockEntity(placePos) != null)
-				level.getBlockEntity(placePos).loadWithComponents(beforeBeTag,
-					level.registryAccess());
+				level.getBlockEntity(placePos).load(beforeBeTag);
 			MaterialPolicy.refund(res);
 			if (player != null)
 				player.setItemInHand(context.getHand(), frameSnapshot);
@@ -457,7 +455,7 @@ public class ContourBlockItem extends BlockItem {
 	}
 
 	@Override
-	public void appendHoverText(ItemStack stack, Item.TooltipContext context,
+	public void appendHoverText(ItemStack stack, @org.jetbrains.annotations.Nullable Level context,
 		List<Component> tooltip, TooltipFlag flag) {
 		super.appendHoverText(stack, context, tooltip, flag);
 		tooltip.add(Component.translatable(
