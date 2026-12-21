@@ -823,6 +823,11 @@ public final class ContourRegistries {
 		ITEMS.register("contour_placer", () -> new net.createcontour.item.ContourPlacerItem(
 			new net.minecraft.world.item.Item.Properties().stacksTo(1)));
 
+	/** Issue #36: the paint tool - samples, applies and strips paint. */
+	public static final DeferredItem<net.createcontour.item.ContourTextureGunItem> CONTOUR_TEXTURE_GUN =
+		ITEMS.register("contour_texture_gun", () -> new net.createcontour.item.ContourTextureGunItem(
+			new net.minecraft.world.item.Item.Properties().stacksTo(1)));
+
 	public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ContourBlockEntity>> CONTOUR_BE =
 		BLOCK_ENTITIES.register("contour", () -> BlockEntityType.Builder
 			.of(ContourBlockEntity::new,
@@ -1014,6 +1019,7 @@ public final class ContourRegistries {
 				output.accept(CONTOUR_BOARD_ITEM.get());
 				output.accept(CONTOUR_BLANK_ITEM.get());
 				output.accept(CONTOUR_PLACER.get());
+				output.accept(CONTOUR_TEXTURE_GUN.get());
 			})
 			.build());
 

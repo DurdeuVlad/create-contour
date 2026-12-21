@@ -3,6 +3,38 @@
 All notable changes to Create: Contour will be documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+## [0.5.0-alpha] - 2026-12-21
+
+### Added
+
+- Contour Texture Gun (`contour_texture_gun`, issue #36): sneak+right-click
+  a block to load it as paint (a painted shape loads its material),
+  right-click a shape to paint it through the normal paint rules (one
+  item per unit in survival, old paint refunded), left-click to strip a
+  shape back to neutral and refund its paid material. An empty gun
+  strips on right-click too; sneak+right-click the air empties it. Works
+  per occupant on bytes, panels, panes and boards, and on doors.
+  Craftable by hand and with the mechanical crafter.
+- Slot icons: the placer shows its selected shape and the texture gun
+  its loaded paint in the corner of the inventory slot.
+
+### Changed
+
+- Contour Placer remade with a new original model in Create's tool
+  style: brass receiver, andesite plates, an accelerator cog that spins
+  and bursts on each shot, a glowing stair-stencil muzzle die, a blank
+  hopper and status lamps. The shape icon now sits on the rear screen.
+
+### Fixed
+
+- Doors and trapdoors no longer slam shut on any neighbor update: they
+  follow vanilla redstone rules and only move when their power changes
+  (PR #35). Clicking a door or trapdoor while holding the block it is
+  painted with now toggles it instead of doing nothing. Trapdoors gain
+  a POWERED blockstate property.
+
 ## [0.1.0-alpha] - 2026-11-06
 
 First public alpha. Private prototype; play-testing and API feedback welcome -

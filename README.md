@@ -13,6 +13,9 @@ contraptions and builds can take any shape in any material.
   configure the target shape on its rear display, left-click to place,
   right-click to swoop a placed shape back into blank ammo and refund its
   material.
+- **Contour Texture Gun** - repaint without breaking anything:
+  sneak+right-click any block to load it as paint, right-click a shape to
+  paint it, left-click to strip the paint off and get the material back.
 - **Real builder QoL** - wrench orientation cycling, snow-style stacking for
   layers/half-layers/slices, waterlogging, paint-mismatch merge rules, and
   paired doors (normal, iron/redstone-only, sliding, folding).

@@ -636,32 +636,53 @@ public final class ContourClient {
 			ContourRegistries.CONTOUR_PYRAMID_ITEM.get());
 		wrapBlock(event, ContourRegistries.CONTOUR_LAMP.get(), LAMP,
 			ContourRegistries.CONTOUR_LAMP_ITEM.get());
-		// issue #32: the placer's inventory model must report
+		// issue #32/#36: the tools' inventory models must report
 		// isCustomRenderer() so ItemRenderer dispatches to the BEWLR
-		// that draws the gun's back-screen shape icon.
-		ModelResourceLocation placerInv = ModelResourceLocation.inventory(
-			ResourceLocation.fromNamespaceAndPath("create_contour",
-				"contour_placer"));
-		event.getModels().computeIfPresent(placerInv,
-			(k, m) -> new ContourPlacerItemRenderer.ScreenModel(m));
+		// that animates their parts (cog, glow, screen icon, tank).
+		for (String tool : new String[] {"contour_placer", "contour_texture_gun"}) {
+			ModelResourceLocation inv = ModelResourceLocation.inventory(
+				ResourceLocation.fromNamespaceAndPath("create_contour", tool));
+			event.getModels().computeIfPresent(inv,
+				(k, m) -> new ContourToolItemRenderer.ToolModel(m));
+		}
 	}
 
-	/** issue #32: BEWLR for the placer gun's screen icon. */
+	/** issue #36: the tools' moving part models (cog, glow, glass). */
+	@SubscribeEvent
+	public static void onRegisterAdditionalModels(
+		ModelEvent.RegisterAdditional event) {
+		for (ModelResourceLocation mrl : ContourToolItemRenderer.allParts())
+			event.register(mrl);
+	}
+
+	/** issue #36: slot overlay showing each tool's payload. */
+	@SubscribeEvent
+	public static void onRegisterItemDecorations(
+		net.neoforged.neoforge.client.event.RegisterItemDecorationsEvent event) {
+		event.register(ContourRegistries.CONTOUR_PLACER.get(),
+			ContourToolDecorator.INSTANCE);
+		event.register(ContourRegistries.CONTOUR_TEXTURE_GUN.get(),
+			ContourToolDecorator.INSTANCE);
+	}
+
+	/** issue #32/#36: one BEWLR shared by both handheld tools. */
 	@SubscribeEvent
 	public static void onRegisterClientExtensions(
 		net.neoforged.neoforge.client.extensions.common
 			.RegisterClientExtensionsEvent event) {
 		event.registerItem(new net.neoforged.neoforge.client.extensions
 			.common.IClientItemExtensions() {
-			private final ContourPlacerItemRenderer renderer =
-				new ContourPlacerItemRenderer();
+			private ContourToolItemRenderer renderer;
 
 			@Override
 			public net.minecraft.client.renderer
 				.BlockEntityWithoutLevelRenderer getCustomRenderer() {
+				if (renderer == null)
+					renderer = new ContourToolItemRenderer();
 				return renderer;
 			}
-		}, ContourRegistries.CONTOUR_PLACER.get());
+		}, ContourRegistries.CONTOUR_PLACER.get(),
+			ContourRegistries.CONTOUR_TEXTURE_GUN.get());
 	}
 
 	private static void wrapBlock(ModelEvent.ModifyBakingResult event,

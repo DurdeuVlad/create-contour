@@ -28,6 +28,38 @@ jobs:
           name: jars
           path: build/libs/create_contour-*.jar
 
+  tool-shots:
+    name: In-game tool screenshots (xvfb)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Install virtual display
+        run: sudo apt-get update && sudo apt-get install -y xvfb libgl1-mesa-dri
+      - name: Seed client options
+        run: |
+          mkdir -p run-toolshots
+          printf 'onboardAccessibility:false\nskipMultiplayerWarning:true\ntutorialStep:none\nrenderDistance:6\nsimulationDistance:6\nguiScale:3\npauseOnLostFocus:false\n' > run-toolshots/options.txt
+      - name: Capture tool screenshots
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+        run: xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runToolShots
+      - name: Check capture completed
+        run: grep -q '\[contour-toolshots\] COMPLETE' run-toolshots/logs/latest.log
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tool-screenshots
+          path: |
+            run-toolshots/screenshots/
+            run-toolshots/logs/latest.log
+
   release:
     name: GitHub release + CurseForge upload
     needs: test

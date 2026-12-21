@@ -59,6 +59,15 @@ neoForge {
             systemProperty 'create_contour.renderSmoke', 'true'
             programArguments.addAll '--quickPlaySingleplayer', 'Contour QA'
         }
+        // issue #36: scripted tool captures (fresh superflat world, first/
+        // third person, GUI, paint/strip) then exit. Runs headless in CI
+        // under xvfb; screenshots land in run-toolshots/screenshots/.
+        toolShots {
+            client()
+            gameDirectory = project.file('run-toolshots')
+            systemProperty 'create_contour.toolShots', 'true'
+            programArguments.addAll '--width', '1280', '--height', '720'
+        }
         // QA variant with issue-#19 edge blending disabled (fixed-camera
         // seam pixel-diff: same world, same camera, blend off).
         clientQAnoBlend {

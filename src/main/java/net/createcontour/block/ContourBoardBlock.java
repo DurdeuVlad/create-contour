@@ -206,6 +206,31 @@ public class ContourBoardBlock extends ContourBlock {
 	}
 
 	/**
+	 * Issue #36 texture-gun targeting, same order as the board paint
+	 * gesture: non-board extras whose footprint holds the hit, then the
+	 * sheet on the face under the click. Boards have no host paint, so
+	 * a miss (or a face without an occupant record) targets nothing.
+	 */
+	@Override
+	protected int paintTarget(BlockState state, ContourBlockEntity be,
+		BlockHitResult hit, BlockPos pos) {
+		Vec3 local = hit.getLocation().subtract(Vec3.atLowerCornerOf(pos));
+		var occ = be.getOccupants();
+		for (int i = 0; i < occ.size(); i++)
+			if (occ.get(i).kind() != ContourBlockEntity.OccupantKind.BOARD
+				&& PanelSlots.inBoxes(occ.get(i).footprint(), local))
+				return i;
+		Direction f = faceAtLocal(state, local, hit.getDirection());
+		if (f == null)
+			return TARGET_NONE;
+		for (int i = 0; i < occ.size(); i++)
+			if (occ.get(i).kind() == ContourBlockEntity.OccupantKind.BOARD
+				&& occ.get(i).slot() == f.ordinal())
+				return i;
+		return TARGET_NONE;
+	}
+
+	/**
 	 * Wrench removes the sheet under the click: the face's blank plus
 	 * its paid material refund are handed out, its flag clears, and its
 	 * occupant entry drops. Removing the last sheet removes the whole
