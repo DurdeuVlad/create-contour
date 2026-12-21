@@ -208,10 +208,18 @@ public final class ContourToolItemRenderer
 	 * Texture gun: the loaded paint block floats in the tank, turning
 	 * slowly; a gesture spins it once more and makes it bob.
 	 */
+	private static boolean tankLogged;
+
 	private static void renderTankContents(Minecraft mc, ItemStack gun,
 		PoseStack pose, MultiBufferSource buffer, int light, int overlay,
 		float kick) {
 		Block paint = ContourTextureGunItem.loadedPaint(gun);
+		if (Boolean.getBoolean("create_contour.toolShots") && !tankLogged) {
+			tankLogged = true;
+			com.mojang.logging.LogUtils.getLogger().info(
+				"[contour-toolshots] tank paint={} data={}", paint,
+				gun.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA));
+		}
 		if (paint == null)
 			return;
 		ItemStack shown = new ItemStack(paint);
