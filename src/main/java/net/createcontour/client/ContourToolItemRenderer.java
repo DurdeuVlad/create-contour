@@ -20,8 +20,8 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
-import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
-import net.neoforged.neoforge.client.model.BakedModelWrapper;
+import net.minecraftforge.client.extensions.common.IClientItemExtensions;
+import net.minecraftforge.client.model.BakedModelWrapper;
 import org.joml.Vector3f;
 
 /**
@@ -84,15 +84,32 @@ public final class ContourToolItemRenderer
 			Minecraft.getInstance().getEntityModels());
 	}
 
-	/** Standalone part model location: create_contour:item/<tool>/<part>. */
-	public static ModelResourceLocation part(String tool, String part) {
-		return ModelResourceLocation.standalone(ResourceLocation
-			.fromNamespaceAndPath("create_contour", "item/" + tool + "/" + part));
+	/**
+	 * Standalone part model location: create_contour:item/<tool>/<part>.
+	 * (1.20.1 Forge registers and looks up extra models by plain model
+	 * ResourceLocation; 1.21 NeoForge wraps it in a "standalone" MRL.)
+	 */
+	public static ResourceLocation part(String tool, String part) {
+		return net.createcontour.compat.Compat.rl("create_contour", "item/" + tool + "/" + part);
 	}
 
+	/** Item extensions handed to Forge from both tools' initializeClient. */
+	public static final net.minecraftforge.client.extensions.common.IClientItemExtensions
+		EXTENSIONS = new net.minecraftforge.client.extensions.common.IClientItemExtensions() {
+			private ContourToolItemRenderer renderer;
+
+			@Override
+			public net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer
+				getCustomRenderer() {
+				if (renderer == null)
+					renderer = new ContourToolItemRenderer();
+				return renderer;
+			}
+		};
+
 	/** Every part model, for ModelEvent.RegisterAdditional. */
-	public static ModelResourceLocation[] allParts() {
-		return new ModelResourceLocation[] {
+	public static ResourceLocation[] allParts() {
+		return new ResourceLocation[] {
 			part(PLACER.name(), "glow"), part(PLACER.name(), "spin"),
 			part(TEXTURE_GUN.name(), "glow"), part(TEXTURE_GUN.name(), "spin"),
 			part(TEXTURE_GUN.name(), "glass")};

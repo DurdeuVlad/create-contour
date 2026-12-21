@@ -32,8 +32,8 @@ import net.minecraft.world.phys.Vec3;
  * shells a full-face 1px sheet - co-residence is arranged on faces
  * the host octant does not touch.
  */
-@net.neoforged.neoforge.gametest.GameTestHolder("create_contour")
-@net.neoforged.neoforge.gametest.PrefixGameTestTemplate(false)
+@net.minecraftforge.gametest.GameTestHolder("create_contour")
+@net.minecraftforge.gametest.PrefixGameTestTemplate(false)
 public class ContourUniversalHostGameTests {
 
 	// Anchor at (2,1,2) so neighbours stay inside the 5x5x5 area.
@@ -46,7 +46,7 @@ public class ContourUniversalHostGameTests {
 	}
 
 	private Player player(GameTestHelper h) {
-		return h.makeMockPlayer(GameType.SURVIVAL);
+		return GameTestCompat.mockPlayer(h, GameType.SURVIVAL);
 	}
 
 	private UseOnContext ctx(GameTestHelper h, Player p, ItemStack held,
@@ -68,7 +68,7 @@ public class ContourUniversalHostGameTests {
 	public void bytePlusPanelCoResidence(GameTestHelper h) {
 		boolean wasConsume = ContourConfig.consumeMaterial();
 		try {
-			ContourConfig.CONSUME_MATERIAL.set(true);
+			ContourConfig.setConsumeMaterialForTests(true);
 			ContourBlockEntity be = be(h, P,
 				byteHost(ContourByteBlock.Octant.X0Y0Z0));
 			be.applyPayload(Blocks.DIRT.defaultBlockState(), 1,
@@ -103,7 +103,7 @@ public class ContourUniversalHostGameTests {
 				"rejected merge mutated the occupant list");
 			h.succeed();
 		} finally {
-			ContourConfig.CONSUME_MATERIAL.set(wasConsume);
+			ContourConfig.setConsumeMaterialForTests(wasConsume);
 		}
 	}
 
@@ -113,7 +113,7 @@ public class ContourUniversalHostGameTests {
 	public void bytePlusBoardCoResidence(GameTestHelper h) {
 		boolean wasConsume = ContourConfig.consumeMaterial();
 		try {
-			ContourConfig.CONSUME_MATERIAL.set(true);
+			ContourConfig.setConsumeMaterialForTests(true);
 			ContourBlockEntity be = be(h, P,
 				byteHost(ContourByteBlock.Octant.X0Y0Z0));
 			be.applyPayload(Blocks.DIRT.defaultBlockState(), 1,
@@ -152,7 +152,7 @@ public class ContourUniversalHostGameTests {
 				"board shells not counted as occupants");
 			h.succeed();
 		} finally {
-			ContourConfig.CONSUME_MATERIAL.set(wasConsume);
+			ContourConfig.setConsumeMaterialForTests(wasConsume);
 		}
 	}
 
@@ -162,7 +162,7 @@ public class ContourUniversalHostGameTests {
 	public void panelPlusBoardCoResidence(GameTestHelper h) {
 		boolean wasConsume = ContourConfig.consumeMaterial();
 		try {
-			ContourConfig.CONSUME_MATERIAL.set(true);
+			ContourConfig.setConsumeMaterialForTests(true);
 			// host: byte_panel plate on UP quadrant 0 (y15..16 x0..8 z0..8)
 			BlockState host = ContourRegistries.CONTOUR_BYTE_PANEL.get()
 				.defaultBlockState()
@@ -191,7 +191,7 @@ public class ContourUniversalHostGameTests {
 				"co-resident occupants miscounted");
 			h.succeed();
 		} finally {
-			ContourConfig.CONSUME_MATERIAL.set(wasConsume);
+			ContourConfig.setConsumeMaterialForTests(wasConsume);
 		}
 	}
 
@@ -201,7 +201,7 @@ public class ContourUniversalHostGameTests {
 	public void geometricOverlapRejected(GameTestHelper h) {
 		boolean wasConsume = ContourConfig.consumeMaterial();
 		try {
-			ContourConfig.CONSUME_MATERIAL.set(true);
+			ContourConfig.setConsumeMaterialForTests(true);
 			ContourBlockEntity be = be(h, P,
 				byteHost(ContourByteBlock.Octant.X0Y0Z0));
 			// Board shells are full-face 1px sheets; octant X0Y0Z0
@@ -231,7 +231,7 @@ public class ContourUniversalHostGameTests {
 				"pane plane accepted inside byte host");
 			h.succeed();
 		} finally {
-			ContourConfig.CONSUME_MATERIAL.set(wasConsume);
+			ContourConfig.setConsumeMaterialForTests(wasConsume);
 		}
 	}
 
@@ -241,12 +241,11 @@ public class ContourUniversalHostGameTests {
 	public void legacyNbtMigration(GameTestHelper h) {
 		boolean wasConsume = ContourConfig.consumeMaterial();
 		try {
-			ContourConfig.CONSUME_MATERIAL.set(true);
+			ContourConfig.setConsumeMaterialForTests(true);
 			BlockState host = byteHost(ContourByteBlock.Octant.X0Y0Z0);
 			ContourBlockEntity be = be(h, P, host);
 			// A pre-issue-#22 save: per-channel keys, no "Occupants" list.
-			CompoundTag legacy = be.saveWithFullMetadata(
-				h.getLevel().registryAccess());
+			CompoundTag legacy = be.saveWithFullMetadata();
 			legacy.remove("Occupants");
 			var byteList = new net.minecraft.nbt.ListTag();
 			CompoundTag b = new CompoundTag();
@@ -268,7 +267,7 @@ public class ContourUniversalHostGameTests {
 			h.setBlock(P, host);
 			ContourBlockEntity be2 = (ContourBlockEntity) h.getLevel()
 				.getBlockEntity(h.absolutePos(P));
-			be2.loadWithComponents(legacy, h.getLevel().registryAccess());
+			be2.load(legacy);
 			h.assertTrue(be2.getOccupants().size() == 2
 				&& be2.getByteOccupants().size() == 1
 				&& be2.getByteOccupants().get(0).octant()
@@ -281,8 +280,7 @@ public class ContourUniversalHostGameTests {
 					== Blocks.OAK_PLANKS,
 				"legacy extras did not migrate into the unified list");
 			// Migration is forward-only: re-save writes only Occupants.
-			CompoundTag resaved = be2.saveWithFullMetadata(
-				h.getLevel().registryAccess());
+			CompoundTag resaved = be2.saveWithFullMetadata();
 			h.assertTrue(resaved.contains("Occupants")
 				&& !resaved.contains("ByteExtras")
 				&& !resaved.contains("PanelExtras")
@@ -291,7 +289,7 @@ public class ContourUniversalHostGameTests {
 				"resave re-emitted legacy keys");
 			h.succeed();
 		} finally {
-			ContourConfig.CONSUME_MATERIAL.set(wasConsume);
+			ContourConfig.setConsumeMaterialForTests(wasConsume);
 		}
 	}
 
@@ -301,7 +299,7 @@ public class ContourUniversalHostGameTests {
 	public void unifiedDropsMultiKind(GameTestHelper h) {
 		boolean wasConsume = ContourConfig.consumeMaterial();
 		try {
-			ContourConfig.CONSUME_MATERIAL.set(true);
+			ContourConfig.setConsumeMaterialForTests(true);
 			ContourBlockEntity be = be(h, P,
 				byteHost(ContourByteBlock.Octant.X0Y0Z0));
 			be.applyPayload(Blocks.DIRT.defaultBlockState(), 1,
@@ -370,7 +368,7 @@ public class ContourUniversalHostGameTests {
 					+ " board=" + rBoard + " mat=" + rMat);
 			h.succeed();
 		} finally {
-			ContourConfig.CONSUME_MATERIAL.set(wasConsume);
+			ContourConfig.setConsumeMaterialForTests(wasConsume);
 		}
 	}
 }

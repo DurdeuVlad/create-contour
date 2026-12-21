@@ -31,10 +31,10 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.client.event.RenderLevelStageEvent;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -51,8 +51,7 @@ import org.jetbrains.annotations.Nullable;
 @EventBusSubscriber(modid = "create_contour", value = Dist.CLIENT)
 public final class PlacementPreviewRenderer {
 
-	private static final ResourceLocation ARROW_TEXTURE = ResourceLocation
-		.fromNamespaceAndPath("create_contour",
+	private static final ResourceLocation ARROW_TEXTURE = net.createcontour.compat.Compat.rl("create_contour",
 			"textures/misc/placement_arrow.png");
 	/** Decal lift above the clicked face (z-fight margin). */
 	private static final float FACE_OFFSET = 0.01f;
@@ -67,21 +66,35 @@ public final class PlacementPreviewRenderer {
 	 * outline drawn afterwards are never occluded by the translucent
 	 * volume itself.
 	 */
-	private static final RenderType GHOST_FILL = RenderType.create(
-		"create_contour_ghost_fill",
-		DefaultVertexFormat.POSITION_COLOR,
-		VertexFormat.Mode.QUADS,
-		1536,
-		false,
-		true,
-		RenderType.CompositeState.builder()
-			.setShaderState(RenderStateShard.POSITION_COLOR_SHADER)
-			.setLayeringState(RenderStateShard.VIEW_OFFSET_Z_LAYERING)
-			.setTransparencyState(
-				RenderStateShard.TRANSLUCENT_TRANSPARENCY)
-			.setWriteMaskState(RenderStateShard.COLOR_WRITE)
-			.setCullState(RenderStateShard.NO_CULL)
-			.createCompositeState(false));
+	private static final RenderType GHOST_FILL = GhostTypes.GHOST_FILL;
+
+	/**
+	 * 1.20.1 keeps the RenderStateShard constants protected (1.21 made
+	 * them public); a RenderType subclass is the usual way to reach them.
+	 * Never instantiated.
+	 */
+	private static final class GhostTypes extends RenderType {
+		private GhostTypes() {
+			super("", DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS,
+				0, false, false, () -> {}, () -> {});
+		}
+
+		static final RenderType GHOST_FILL = RenderType.create(
+			"create_contour_ghost_fill",
+			DefaultVertexFormat.POSITION_COLOR,
+			VertexFormat.Mode.QUADS,
+			1536,
+			false,
+			true,
+			RenderType.CompositeState.builder()
+				.setShaderState(RenderStateShard.POSITION_COLOR_SHADER)
+				.setLayeringState(RenderStateShard.VIEW_OFFSET_Z_LAYERING)
+				.setTransparencyState(
+					RenderStateShard.TRANSLUCENT_TRANSPARENCY)
+				.setWriteMaskState(RenderStateShard.COLOR_WRITE)
+				.setCullState(RenderStateShard.NO_CULL)
+				.createCompositeState(false));
+	}
 
 	private PlacementPreviewRenderer() {
 	}
@@ -271,10 +284,10 @@ public final class PlacementPreviewRenderer {
 		float ax, float ay, float az, float bx, float by, float bz,
 		float cx, float cy, float cz, float dx, float dy, float dz,
 		float r, float g, float b, float a) {
-		vc.addVertex(pose, ax, ay, az).setColor(r, g, b, a);
-		vc.addVertex(pose, bx, by, bz).setColor(r, g, b, a);
-		vc.addVertex(pose, cx, cy, cz).setColor(r, g, b, a);
-		vc.addVertex(pose, dx, dy, dz).setColor(r, g, b, a);
+		vc.vertex(pose.pose(), ax, ay, az).color(r, g, b, a).endVertex();
+		vc.vertex(pose.pose(), bx, by, bz).color(r, g, b, a).endVertex();
+		vc.vertex(pose.pose(), cx, cy, cz).color(r, g, b, a).endVertex();
+		vc.vertex(pose.pose(), dx, dy, dz).color(r, g, b, a).endVertex();
 	}
 
 	/** Feature 1: textured chevron decal on the clicked face. */
@@ -318,10 +331,11 @@ public final class PlacementPreviewRenderer {
 	/** POSITION_COLOR_TEX_LIGHTMAP vertex: position+color+uv+light. */
 	private static void quadVertex(VertexConsumer vc, PoseStack.Pose pose,
 		Vec3 pos, float u, float v, int light) {
-		vc.addVertex(pose, (float) pos.x, (float) pos.y, (float) pos.z)
-			.setColor(255, 255, 255, 255)
-			.setUv(u, v)
-			.setLight(light);
+		vc.vertex(pose.pose(), (float) pos.x, (float) pos.y, (float) pos.z)
+			.color(255, 255, 255, 255)
+			.uv(u, v)
+			.uv2(light)
+			.endVertex();
 	}
 
 	/**

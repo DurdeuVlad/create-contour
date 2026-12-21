@@ -19,7 +19,6 @@ import net.createcontour.material.MaterialSafety;
 import net.createcontour.registry.ContourRegistries;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
@@ -34,7 +33,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.component.CustomData;
+import net.createcontour.compat.CustomData;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.EmptyBlockGetter;
@@ -56,8 +55,8 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 
 /** Common-boundary GameTests for the first three Contour shapes. */
-@net.neoforged.neoforge.gametest.GameTestHolder("create_contour")
-@net.neoforged.neoforge.gametest.PrefixGameTestTemplate(false)
+@net.minecraftforge.gametest.GameTestHolder("create_contour")
+@net.minecraftforge.gametest.PrefixGameTestTemplate(false)
 public class ContourGameTests {
 
 	// Anchor at (2,1,2) so P.north(2)/P.west(2) stay inside the 5x5x5 area.
@@ -74,11 +73,10 @@ public class ContourGameTests {
 		h.assertTrue(ContourRegistries.CONTOUR_BE.get() != null, "BE type missing");
 		var rm = h.getLevel().getServer().getRecipeManager();
 		for (String id : new String[]{"contour_slab", "contour_vertical_slab", "contour_stairs"})
-			h.assertTrue(rm.byKey(net.minecraft.resources.ResourceLocation
-				.fromNamespaceAndPath("create_contour", id)).isPresent(), "recipe missing: " + id);
+			h.assertTrue(rm.byKey(net.createcontour.compat.Compat.rl("create_contour", id)).isPresent(), "recipe missing: " + id);
 		h.assertTrue(BuiltInRegistries.BLOCK
 			.getTag(net.minecraft.tags.TagKey.create(Registries.BLOCK,
-				ResourceLocation.fromNamespaceAndPath("create_contour", "contour_shapes")))
+				net.createcontour.compat.Compat.rl("create_contour", "contour_shapes")))
 			.map(t -> t.size() == 117).orElse(false), "contour_shapes tag missing members");
 		h.succeed();
 	}
@@ -177,11 +175,11 @@ public class ContourGameTests {
 			.setValue(BlockStateProperties.AXIS, Direction.Axis.X);
 		be.applyPayload(log, 1, Direction.EAST, true);
 		var provider = h.getLevel().registryAccess();
-		CompoundTag tag = be.saveWithFullMetadata(provider);
+		CompoundTag tag = be.saveWithFullMetadata();
 		h.assertTrue(tag.getInt("ContourVersion") == ContourBlockEntity.SCHEMA_VERSION, "version");
 		ContourBlockEntity be2 = new ContourBlockEntity(P,
 			ContourRegistries.CONTOUR_SLAB.get().defaultBlockState());
-		be2.loadWithComponents(tag, provider);
+		be2.load(tag);
 		h.assertTrue(be2.getMaterial().getValue(BlockStateProperties.AXIS) == Direction.Axis.X,
 			"material axis lost");
 		h.assertTrue(be2.getPaidUnits() == 1 && be2.getFacing() == Direction.EAST && be2.isTop(),
@@ -195,7 +193,7 @@ public class ContourGameTests {
 		bad.putInt("PaidUnits", 7);
 		ContourBlockEntity be3 = new ContourBlockEntity(P,
 			ContourRegistries.CONTOUR_SLAB.get().defaultBlockState());
-		be3.loadWithComponents(bad, provider);
+		be3.load(bad);
 		h.assertTrue(MaterialSafety.isNeutral(be3.getMaterial()) && be3.getPaidUnits() == 0,
 			"invalid material not neutralized");
 
@@ -204,7 +202,7 @@ public class ContourGameTests {
 		v0.put("Material", net.minecraft.nbt.NbtUtils.writeBlockState(log));
 		ContourBlockEntity be4 = new ContourBlockEntity(P,
 			ContourRegistries.CONTOUR_SLAB.get().defaultBlockState());
-		be4.loadWithComponents(v0, provider);
+		be4.load(v0);
 		h.assertTrue(be4.getMaterial().getBlock() == Blocks.OAK_LOG && be4.getPaidUnits() == 0,
 			"v0 migration failed");
 
@@ -215,15 +213,15 @@ public class ContourGameTests {
 		future.putString("FutureField", "keepme");
 		ContourBlockEntity be5 = new ContourBlockEntity(P,
 			ContourRegistries.CONTOUR_SLAB.get().defaultBlockState());
-		be5.loadWithComponents(future, provider);
+		be5.load(future);
 		h.assertTrue(be5.isFrozen(), "v99 not frozen");
 		// future tag over a PAINTED BE: raw preserved, operational view reset
 		be.applyPayload(Blocks.GLOWSTONE.defaultBlockState(), 1, Direction.NORTH, false);
-		be.loadWithComponents(future, provider);
+		be.load(future);
 		h.assertTrue(be.isFrozen() && MaterialSafety.isNeutral(be.getMaterial())
 			&& be.getPaidUnits() == 0 && be.getFacing() == Direction.NORTH
 			&& !be.isTop(), "frozen keeps stale paint");
-		h.assertTrue(be.saveWithFullMetadata(provider).equals(future),
+		h.assertTrue(be.saveWithFullMetadata().equals(future),
 			"raw future compound not fully retained");
 		// paid clamp uses a FRESH unfrozen BE at a DIFFERENT pos (the frozen
 		// one at P refuses applyPayload by design)
@@ -233,11 +231,11 @@ public class ContourGameTests {
 			.getBlockEntity(h.absolutePos(other));
 		clamp.applyPayload(Blocks.STONE.defaultBlockState(), 7, Direction.NORTH, false);
 		h.assertTrue(clamp.getPaidUnits() == 1, "paid clamp != hostUnits 1");
-		CompoundTag saved = be5.saveWithFullMetadata(provider);
+		CompoundTag saved = be5.saveWithFullMetadata();
 		h.assertTrue(saved.getInt("ContourVersion") == 99
 			&& "keepme".equals(saved.getString("FutureField")), "raw future payload lost");
 		CompoundTag safe = new CompoundTag();
-		be5.writeSafe(safe, provider);
+		be5.writeSafe(safe);
 		h.assertTrue(safe.getInt("PaidUnits") == 0 && !safe.contains("Item"),
 			"writeSafe leaked credit/item");
 
@@ -247,7 +245,7 @@ public class ContourGameTests {
 		be.applyPayload(log, Integer.MAX_VALUE, Direction.NORTH, false);
 		h.assertTrue(MaterialSafety.isNeutral(be.getMaterial())
 			&& be.getPaidUnits() == 0
-			&& be.saveWithFullMetadata(provider).equals(future),
+			&& be.saveWithFullMetadata().equals(future),
 			"frozen accepted mutation");
 		h.succeed();
 	}
@@ -258,7 +256,7 @@ public class ContourGameTests {
 	public void creativeBreakRefundAndBlankPlace(GameTestHelper h) {
 		boolean wasConsume = ContourConfig.consumeMaterial();
 		try {
-			ContourConfig.CONSUME_MATERIAL.set(true);
+			ContourConfig.setConsumeMaterialForTests(true);
 			// paid-1 slab: drops are blank shape + material refund
 			ContourBlockEntity src = be(h,
 				ContourRegistries.CONTOUR_SLAB.get().defaultBlockState());
@@ -288,7 +286,7 @@ public class ContourGameTests {
 			h.assertTrue(c.getMainHandItem().getCount() == 1,
 				"creative held shape not intact");
 		} finally {
-			ContourConfig.CONSUME_MATERIAL.set(wasConsume);
+			ContourConfig.setConsumeMaterialForTests(wasConsume);
 		}
 		h.succeed();
 	}
@@ -297,7 +295,7 @@ public class ContourGameTests {
 	public void unsupportedStoredNoConsume(GameTestHelper h) {
 		boolean wasConsume = ContourConfig.consumeMaterial();
 		try {
-			ContourConfig.CONSUME_MATERIAL.set(true);
+			ContourConfig.setConsumeMaterialForTests(true);
 			Player p = player(h);
 			// blank frame whose stored material is an unsupported block
 			ItemStack frame = new ItemStack(ContourRegistries.CONTOUR_SLAB_ITEM.get());
@@ -321,7 +319,7 @@ public class ContourGameTests {
 			h.assertTrue(p.getInventory().countItem(Items.CHEST) == 1,
 				"unsupported stored material consumed the real chest");
 		} finally {
-			ContourConfig.CONSUME_MATERIAL.set(wasConsume);
+			ContourConfig.setConsumeMaterialForTests(wasConsume);
 		}
 		h.succeed();
 	}
@@ -330,7 +328,7 @@ public class ContourGameTests {
 	public void missingLegacyNoRetarget(GameTestHelper h) {
 		boolean wasConsume = ContourConfig.consumeMaterial();
 		try {
-			ContourConfig.CONSUME_MATERIAL.set(true);
+			ContourConfig.setConsumeMaterialForTests(true);
 			// unpaid stone bottom-slab target
 			ContourBlockEntity target = be(h,
 				ContourRegistries.CONTOUR_SLAB.get().defaultBlockState());
@@ -338,7 +336,7 @@ public class ContourGameTests {
 			Player p = player(h);
 			// legacy-id frame for a removed material, stale paid 1
 			ItemStack frame = new ItemStack(ContourRegistries.CONTOUR_SLAB_ITEM.get());
-			CustomData.update(DataComponents.CUSTOM_DATA, frame, t -> {
+			CustomData.update(frame, t -> {
 				t.putString("contour_material_id", "missing_mod:removed");
 				t.putInt("contour_paid", 1);
 			});
@@ -361,7 +359,7 @@ public class ContourGameTests {
 						"neighbor host minted credit at " + d);
 			}
 		} finally {
-			ContourConfig.CONSUME_MATERIAL.set(wasConsume);
+			ContourConfig.setConsumeMaterialForTests(wasConsume);
 		}
 		h.succeed();
 	}
@@ -370,7 +368,7 @@ public class ContourGameTests {
 	public void creativeCtrlPickNoMergeSeed(GameTestHelper h) {
 		boolean wasConsume = ContourConfig.consumeMaterial();
 		try {
-			ContourConfig.CONSUME_MATERIAL.set(true);
+			ContourConfig.setConsumeMaterialForTests(true);
 			// source paid stone slab + creative clone (paid 0 template) carrying
 			// the source's full BE tag as vanilla Ctrl+pick would attach
 			ContourBlockEntity src = be(h, P.east(2),
@@ -380,8 +378,7 @@ public class ContourGameTests {
 				.getCloneItemStack(h.getBlockState(P.east(2)), null, h.getLevel(),
 					h.absolutePos(P.east(2)), null);
 			h.assertTrue(ContourBlockItem.storedPaid(picked) == 0, "clone paid");
-			picked.set(DataComponents.BLOCK_ENTITY_DATA,
-				CustomData.of(src.saveWithFullMetadata(h.getLevel().registryAccess())));
+			picked.addTagElement("BlockEntityTag", src.saveWithFullMetadata());
 			// unpaid stone target
 			ContourBlockEntity target = be(h,
 				ContourRegistries.CONTOUR_SLAB.get().defaultBlockState());
@@ -390,8 +387,7 @@ public class ContourGameTests {
 			// skip the playerLoggedIn event (Create's TrackGraphSync packet
 			// crashes the makeMockServerPlayerInLevel path)
 			ServerPlayer c = new ServerPlayer(h.getLevel().getServer(), h.getLevel(),
-				new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "qactrl"),
-				net.minecraft.server.level.ClientInformation.createDefault());
+				new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "qactrl"));
 			c.getAbilities().instabuild = true;
 			// vanilla only honors BLOCK_ENTITY_DATA with gm-block permission;
 			// preserve and restore any prior op entry for this profile
@@ -423,7 +419,7 @@ public class ContourGameTests {
 					ops.add(priorOp);
 			}
 		} finally {
-			ContourConfig.CONSUME_MATERIAL.set(wasConsume);
+			ContourConfig.setConsumeMaterialForTests(wasConsume);
 		}
 		h.succeed();
 	}
@@ -452,7 +448,7 @@ public class ContourGameTests {
 	// Create 6.0.10 (TrackGraphSync sends an unregistered payload to the mock
 	// connection). makeMockPlayer returns a plain mock without login events.
 	private Player player(GameTestHelper h) {
-		return h.makeMockPlayer(GameType.SURVIVAL);
+		return GameTestCompat.mockPlayer(h, GameType.SURVIVAL);
 	}
 
 	@GameTest(template = "test_empty")
@@ -468,7 +464,7 @@ public class ContourGameTests {
 			"visual material must not depend on physical collision");
 		boolean wasConsume = ContourConfig.consumeMaterial();
 		try {
-			ContourConfig.CONSUME_MATERIAL.set(true);
+			ContourConfig.setConsumeMaterialForTests(true);
 			Player p = player(h);
 			p.getInventory().add(new ItemStack(Items.TORCH, 3));
 			Block[] hosts = {ContourRegistries.CONTOUR_SLAB.get(),
@@ -483,7 +479,7 @@ public class ContourGameTests {
 					"noncolliding visual material was not consumed exactly once");
 			}
 		} finally {
-			ContourConfig.CONSUME_MATERIAL.set(wasConsume);
+			ContourConfig.setConsumeMaterialForTests(wasConsume);
 		}
 		h.succeed();
 	}
@@ -495,7 +491,7 @@ public class ContourGameTests {
 		ContourBlockEntity be = be(h, ContourRegistries.CONTOUR_SLAB.get().defaultBlockState());
 		BlockState oak = Blocks.OAK_PLANKS.defaultBlockState();
 
-		ContourConfig.CONSUME_MATERIAL.set(true);
+		ContourConfig.setConsumeMaterialForTests(true);
 		p.getInventory().add(new ItemStack(Items.OAK_PLANKS, 1));
 		h.assertTrue(MaterialPolicy.paint(level, be, p, oak), "paint failed with item present");
 		h.assertTrue(be.getPaidUnits() == 1 && be.getMaterial().getBlock() == Blocks.OAK_PLANKS,
@@ -519,11 +515,11 @@ public class ContourGameTests {
 		h.assertTrue(p.getInventory().countItem(Items.STONE) == 0, "new item not consumed");
 
 		// config OFF: zero cost, paid ledger zeroed for new paint
-		ContourConfig.CONSUME_MATERIAL.set(false);
+		ContourConfig.setConsumeMaterialForTests(false);
 		h.assertTrue(MaterialPolicy.paint(level, be, p, Blocks.DIORITE.defaultBlockState()),
 			"config-off paint failed");
 		h.assertTrue(be.getPaidUnits() == 0, "config-off paint minted credit");
-		ContourConfig.CONSUME_MATERIAL.set(true);
+		ContourConfig.setConsumeMaterialForTests(true);
 
 		// same-material re-axis: free, ledger preserved
 		be.applyPayload(oak, 1, Direction.NORTH, false);
@@ -573,7 +569,7 @@ public class ContourGameTests {
 
 	@GameTest(template = "test_empty")
 	public void wrenchCycleAndPickup(GameTestHelper h) {
-		Player p = h.makeMockPlayer(GameType.SURVIVAL);
+		Player p = GameTestCompat.mockPlayer(h, GameType.SURVIVAL);
 		ContourBlockEntity be = be(h, ContourRegistries.CONTOUR_SLAB.get().defaultBlockState());
 		be.applyPayload(Blocks.OAK_PLANKS.defaultBlockState(), 1, Direction.EAST, true);
 		BlockState state = h.getBlockState(P);
@@ -608,7 +604,7 @@ public class ContourGameTests {
 	public void sneakPlaceAdjacent(GameTestHelper h) {
 		boolean wasConsume = ContourConfig.consumeMaterial();
 		try {
-			ContourConfig.CONSUME_MATERIAL.set(true);
+			ContourConfig.setConsumeMaterialForTests(true);
 			Player p = player(h);
 			p.setShiftKeyDown(true);
 			ContourBlockEntity be = be(h, ContourRegistries.CONTOUR_STAIRS.get().defaultBlockState());
@@ -629,7 +625,7 @@ public class ContourGameTests {
 			h.assertTrue(p.getInventory().countItem(
 				ContourRegistries.CONTOUR_SLAB_ITEM.get()) == 0, "shape item not consumed");
 		} finally {
-			ContourConfig.CONSUME_MATERIAL.set(wasConsume);
+			ContourConfig.setConsumeMaterialForTests(wasConsume);
 		}
 		h.succeed();
 	}
@@ -661,7 +657,7 @@ public class ContourGameTests {
 	@GameTest(template = "test_empty", batch = "contour_config")
 	public void itemPlaceAccounting(GameTestHelper h) {
 		try {
-			ContourConfig.CONSUME_MATERIAL.set(true);
+			ContourConfig.setConsumeMaterialForTests(true);
 			Player p = player(h);
 			BlockPos floor = P;
 			h.setBlock(floor, Blocks.STONE);
@@ -742,7 +738,7 @@ public class ContourGameTests {
 				"prepaid ledger/canonical wrong");
 
 			// config OFF: template paint costs zero, paid 0
-			ContourConfig.CONSUME_MATERIAL.set(false);
+			ContourConfig.setConsumeMaterialForTests(false);
 			Player p6 = player(h);
 			h.setBlock(P.east(2).south(2), Blocks.STONE);
 			ItemStack frame6 = new ItemStack(ContourRegistries.CONTOUR_SLAB_ITEM.get());
@@ -756,7 +752,7 @@ public class ContourGameTests {
 			h.assertTrue(be6.getMaterial().getBlock() == Blocks.OAK_PLANKS
 				&& be6.getPaidUnits() == 0, "config-off painted credit");
 		} finally {
-			ContourConfig.CONSUME_MATERIAL.set(true);
+			ContourConfig.setConsumeMaterialForTests(true);
 		}
 		h.succeed();
 	}
@@ -764,7 +760,7 @@ public class ContourGameTests {
 	@GameTest(template = "test_empty", batch = "contour_config")
 	public void doubleMergeLedger(GameTestHelper h) {
 		try {
-			ContourConfig.CONSUME_MATERIAL.set(true);
+			ContourConfig.setConsumeMaterialForTests(true);
 			Player p = player(h);
 			// seed a painted single slab with paid 1
 			ContourBlockEntity be = be(h, ContourRegistries.CONTOUR_SLAB.get()
@@ -800,9 +796,9 @@ public class ContourGameTests {
 			h.assertTrue(drops.get(2).is(Items.OAK_PLANKS)
 				&& drops.get(2).getCount() == 2,
 				"material refund wrong: " + drops.get(2));
-			ContourConfig.CONSUME_MATERIAL.set(false);
+			ContourConfig.setConsumeMaterialForTests(false);
 		} finally {
-			ContourConfig.CONSUME_MATERIAL.set(true);
+			ContourConfig.setConsumeMaterialForTests(true);
 		}
 		h.succeed();
 	}
@@ -827,7 +823,7 @@ public class ContourGameTests {
 
 		// creative paint: free, zero ledger credit (makeMockPlayer does not
 		// set abilities.instabuild - set it explicitly)
-		Player c = h.makeMockPlayer(GameType.CREATIVE);
+		Player c = GameTestCompat.mockPlayer(h, GameType.CREATIVE);
 		c.getAbilities().instabuild = true;
 		// creative repaint of a PAID block must NOT refund the old ledger
 		be.applyPayload(Blocks.OAK_PLANKS.defaultBlockState(), 1, Direction.NORTH, false);
@@ -845,7 +841,7 @@ public class ContourGameTests {
 		ContourBlockEntity be = be(h, ContourRegistries.CONTOUR_SLAB.get().defaultBlockState());
 		BlockPos abs = h.absolutePos(P);
 		be.applyPayload(Blocks.GLOWSTONE.defaultBlockState(), 1, Direction.NORTH, false);
-		h.assertTrue(h.getLevel().getAuxLightManager(abs).getLightAt(abs) == 15,
+		h.assertTrue(h.getLevel().getBlockState(abs).getLightEmission(h.getLevel(), abs) == 15,
 			"glowstone aux != 15");
 		// slab -> vertical wrench keeps material + aux light
 		ContourSlabBlock slab = ContourRegistries.CONTOUR_SLAB.get();
@@ -859,10 +855,10 @@ public class ContourGameTests {
 			&& ((ContourBlockEntity) nbe).getMaterial().getBlock() == Blocks.GLOWSTONE
 			&& ((ContourBlockEntity) nbe).getPaidUnits() == 1,
 			"wrench lost material/ledger");
-		h.assertTrue(h.getLevel().getAuxLightManager(abs).getLightAt(abs) == 15,
+		h.assertTrue(h.getLevel().getBlockState(abs).getLightEmission(h.getLevel(), abs) == 15,
 			"wrench dropped aux light");
 		((ContourBlockEntity) nbe).setMaterial(Blocks.STONE.defaultBlockState());
-		h.assertTrue(h.getLevel().getAuxLightManager(abs).getLightAt(abs) == 0,
+		h.assertTrue(h.getLevel().getBlockState(abs).getLightEmission(h.getLevel(), abs) == 0,
 			"stone still emits aux light");
 		h.succeed();
 	}
@@ -874,7 +870,7 @@ public class ContourGameTests {
 		Player p = player(h);
 		// Material stack carrying a custom-name component.
 		ItemStack oak = new ItemStack(Items.OAK_PLANKS, 62);
-		oak.set(DataComponents.CUSTOM_NAME, Component.literal("paid-oak"));
+		oak.setHoverName(Component.literal("paid-oak"));
 		p.getInventory().add(oak);
 		var res = net.createcontour.material.MaterialPolicy.reserve(p,
 			Items.OAK_PLANKS, 2);
@@ -900,12 +896,12 @@ public class ContourGameTests {
 				Vec3.atCenterOf(p.blockPosition().offset(-4, -4, -4)),
 				Vec3.atCenterOf(p.blockPosition().offset(4, 4, 4))))
 			.stream().anyMatch(e -> e.getItem().is(Items.OAK_PLANKS)
-				&& e.getItem().has(DataComponents.CUSTOM_NAME));
+				&& e.getItem().hasCustomHoverName());
 		h.assertTrue(dropped, "remainder drop missing or components lost");
 		// Named oak inside inventory still carries the component.
 		boolean kept = false;
 		for (ItemStack s : p.getInventory().items)
-			if (s.has(DataComponents.CUSTOM_NAME))
+			if (s.hasCustomHoverName())
 				kept = true;
 		h.assertTrue(kept, "component lost on refund");
 		// Second refund is a no-op.
@@ -920,7 +916,7 @@ public class ContourGameTests {
 		Player p = player(h);
 		// (a) named component stone at LATE main slot 20, earlier holes empty
 		ItemStack named = new ItemStack(Items.STONE, 1);
-		named.set(DataComponents.CUSTOM_NAME, Component.literal("orig"));
+		named.setHoverName(Component.literal("orig"));
 		p.getInventory().setItem(20, named);
 		ItemStack expected = named.copy();
 		var res = net.createcontour.material.MaterialPolicy.reserve(p, Items.STONE, 1);
@@ -929,7 +925,7 @@ public class ContourGameTests {
 		net.createcontour.material.MaterialPolicy.refund(res);
 		ItemStack back = p.getInventory().getItem(20);
 		h.assertTrue(back.getCount() == 1
-			&& ItemStack.isSameItemSameComponents(back, expected),
+			&& ItemStack.isSameItemSameTags(back, expected),
 			"origin slot not restored exactly");
 		for (int i = 0; i < 20; i++)
 			h.assertTrue(p.getInventory().getItem(i).isEmpty(),
@@ -937,7 +933,7 @@ public class ContourGameTests {
 		// (b) offhand-only refund returns to OFFHAND, main stays empty
 		Player p2 = player(h);
 		ItemStack named2 = new ItemStack(Items.STONE, 1);
-		named2.set(DataComponents.CUSTOM_NAME, Component.literal("off"));
+		named2.setHoverName(Component.literal("off"));
 		p2.setItemInHand(InteractionHand.OFF_HAND, named2);
 		ItemStack expected2 = named2.copy();
 		var res2 = net.createcontour.material.MaterialPolicy.reserve(p2, Items.STONE, 1);
@@ -945,7 +941,7 @@ public class ContourGameTests {
 		h.assertTrue(p2.getOffhandItem().isEmpty(), "offhand not taken");
 		net.createcontour.material.MaterialPolicy.refund(res2);
 		h.assertTrue(p2.getOffhandItem().getCount() == 1
-			&& ItemStack.isSameItemSameComponents(p2.getOffhandItem(), expected2),
+			&& ItemStack.isSameItemSameTags(p2.getOffhandItem(), expected2),
 			"offhand refund not restored exactly");
 		for (int i = 0; i < 36; i++)
 			h.assertTrue(p2.getInventory().getItem(i).isEmpty(),
@@ -956,7 +952,7 @@ public class ContourGameTests {
 		// the named fragment returns via a compatible free slot
 		Player p3 = player(h);
 		ItemStack named3 = new ItemStack(Items.STONE, 1);
-		named3.set(DataComponents.CUSTOM_NAME, Component.literal("c3"));
+		named3.setHoverName(Component.literal("c3"));
 		p3.getInventory().setItem(20, named3);
 		ItemStack expected3 = named3.copy();
 		var res3 = net.createcontour.material.MaterialPolicy.reserve(p3, Items.STONE, 1);
@@ -969,7 +965,7 @@ public class ContourGameTests {
 			"refund overwrote mutated slot");
 		boolean namedBack = false;
 		for (int i = 0; i < 36; i++)
-			if (ItemStack.isSameItemSameComponents(p3.getInventory().getItem(i), expected3))
+			if (ItemStack.isSameItemSameTags(p3.getInventory().getItem(i), expected3))
 				namedBack = true;
 		h.assertTrue(namedBack && p3.getInventory().countItem(Items.STONE) == 1,
 			"named fragment lost");
@@ -981,16 +977,16 @@ public class ContourGameTests {
 		// refund must restore the ORIGINAL named stone, not the dirt
 		Player p4 = player(h);
 		ItemStack named4 = new ItemStack(Items.STONE, 1);
-		named4.set(DataComponents.CUSTOM_NAME, Component.literal("real"));
+		named4.setHoverName(Component.literal("real"));
 		p4.getInventory().setItem(20, named4);
 		ItemStack expected4 = named4.copy();
 		var res4 = net.createcontour.material.MaterialPolicy.reserve(p4, Items.STONE, 1);
 		h.assertTrue(res4 != null && res4.totalCount() == 1, "reserve4 failed");
 		ItemStack ghost = new ItemStack(Items.DIRT, 0);
-		ghost.set(DataComponents.CUSTOM_NAME, Component.literal("other"));
+		ghost.setHoverName(Component.literal("other"));
 		p4.getInventory().setItem(20, ghost);
 		net.createcontour.material.MaterialPolicy.refund(res4);
-		h.assertTrue(ItemStack.isSameItemSameComponents(
+		h.assertTrue(ItemStack.isSameItemSameTags(
 				p4.getInventory().getItem(20), expected4)
 				&& p4.getInventory().getItem(20).getCount() == 1,
 			"empty-mutated origin minted wrong item");
@@ -999,16 +995,16 @@ public class ContourGameTests {
 		// restores the ORIGINAL name/components, not 'wrong'
 		Player p5 = player(h);
 		ItemStack named5 = new ItemStack(Items.STONE, 1);
-		named5.set(DataComponents.CUSTOM_NAME, Component.literal("real5"));
+		named5.setHoverName(Component.literal("real5"));
 		p5.getInventory().setItem(20, named5);
 		ItemStack expected5 = named5.copy();
 		var res5 = net.createcontour.material.MaterialPolicy.reserve(p5, Items.STONE, 1);
 		h.assertTrue(res5 != null && res5.totalCount() == 1, "reserve5 failed");
 		ItemStack ghost5 = new ItemStack(Items.STONE, 0);
-		ghost5.set(DataComponents.CUSTOM_NAME, Component.literal("wrong"));
+		ghost5.setHoverName(Component.literal("wrong"));
 		p5.getInventory().setItem(20, ghost5);
 		net.createcontour.material.MaterialPolicy.refund(res5);
-		h.assertTrue(ItemStack.isSameItemSameComponents(
+		h.assertTrue(ItemStack.isSameItemSameTags(
 				p5.getInventory().getItem(20), expected5)
 				&& p5.getInventory().getItem(20).getCount() == 1,
 			"empty-mutated origin kept wrong name");
@@ -1018,7 +1014,7 @@ public class ContourGameTests {
 	@GameTest(template = "test_empty", batch = "contour_config")
 	public void blankPickupAndReplace(GameTestHelper h) {
 		try {
-			ContourConfig.CONSUME_MATERIAL.set(false); // merge costs zero
+			ContourConfig.setConsumeMaterialForTests(false); // merge costs zero
 			Player p = player(h);
 			ContourBlockEntity be = be(h, ContourRegistries.CONTOUR_SLAB.get()
 				.defaultBlockState().setValue(ContourSlabBlock.TYPE, SlabType.BOTTOM));
@@ -1069,7 +1065,7 @@ public class ContourGameTests {
 				&& nbe.getMaterial().getBlock() == Blocks.STONE,
 				"blank re-place lost look paint");
 		} finally {
-			ContourConfig.CONSUME_MATERIAL.set(true);
+			ContourConfig.setConsumeMaterialForTests(true);
 		}
 		h.succeed();
 	}
@@ -1103,7 +1099,7 @@ public class ContourGameTests {
 	public void repaintNativeRoute(GameTestHelper h) {
 		boolean wasConsume = ContourConfig.consumeMaterial();
 		try {
-			ContourConfig.CONSUME_MATERIAL.set(true);
+			ContourConfig.setConsumeMaterialForTests(true);
 			Player p = player(h);
 			BlockState[] hosts = {
 				ContourRegistries.CONTOUR_BYTE.get().defaultBlockState(),
@@ -1117,7 +1113,7 @@ public class ContourGameTests {
 				p.getInventory().setItem(0, new ItemStack(Items.DIRT, 0));
 				p.setItemInHand(InteractionHand.MAIN_HAND, stone);
 				BlockState state = h.getBlockState(P);
-				var res = state.useItemOn(stone, h.getLevel(), p,
+				var res = net.createcontour.compat.ItemUseTarget.useItemOn(state, stone, h.getLevel(), p,
 					InteractionHand.MAIN_HAND, new BlockHitResult(
 						Vec3.atCenterOf(h.absolutePos(P)), Direction.UP,
 						h.absolutePos(P), false));
@@ -1141,7 +1137,7 @@ public class ContourGameTests {
 				Direction.NORTH, false);
 			ItemStack spruce = new ItemStack(Items.SPRUCE_LOG, 1);
 			p.setItemInHand(InteractionHand.MAIN_HAND, spruce);
-			var r2 = h.getBlockState(P).useItemOn(spruce, h.getLevel(), p,
+			var r2 = net.createcontour.compat.ItemUseTarget.useItemOn(h.getBlockState(P), spruce, h.getLevel(), p,
 				InteractionHand.MAIN_HAND, new BlockHitResult(
 					Vec3.atCenterOf(h.absolutePos(P)), Direction.UP,
 					h.absolutePos(P), false));
@@ -1173,7 +1169,7 @@ public class ContourGameTests {
 					+ be4.getMaterial());
 			h.succeed();
 		} finally {
-			ContourConfig.CONSUME_MATERIAL.set(wasConsume);
+			ContourConfig.setConsumeMaterialForTests(wasConsume);
 		}
 	}
 
@@ -1183,7 +1179,7 @@ public class ContourGameTests {
 	public void byteComposition(GameTestHelper h) {
 		boolean wasConsume = ContourConfig.consumeMaterial();
 		try {
-			ContourConfig.CONSUME_MATERIAL.set(true);
+			ContourConfig.setConsumeMaterialForTests(true);
 			Player p = player(h);
 			BlockState host = ContourRegistries.CONTOUR_BYTE.get()
 				.defaultBlockState();
@@ -1250,12 +1246,11 @@ public class ContourGameTests {
 					+ " blank=" + reqBlank);
 
 			// save/load round-trip preserves occupants
-			CompoundTag tag = be.saveWithFullMetadata(
-				h.getLevel().registryAccess());
+			CompoundTag tag = be.saveWithFullMetadata();
 			h.setBlock(P, host);
 			ContourBlockEntity be2 = (ContourBlockEntity) h.getLevel()
 				.getBlockEntity(h.absolutePos(P));
-			be2.loadWithComponents(tag, h.getLevel().registryAccess());
+			be2.load(tag);
 			h.assertTrue(be2.getByteOccupants().size() == 1
 				&& be2.getByteOccupants().get(0).octant() == 7
 				&& be2.getByteOccupants().get(0).paid() == 1
@@ -1266,7 +1261,7 @@ public class ContourGameTests {
 			// writeSafe exports occupants with exactly the charged units
 			// (issue #22 unified "Occupants" list: Kind/Slot/Material/Paid)
 			CompoundTag safe = new CompoundTag();
-			be2.writeSafe(safe, h.getLevel().registryAccess());
+			be2.writeSafe(safe);
 			var extras = safe.getList("Occupants",
 				net.minecraft.nbt.Tag.TAG_COMPOUND);
 			h.assertTrue(extras.size() == 1
@@ -1325,7 +1320,7 @@ public class ContourGameTests {
 				"wrench landed slot0 on an occupied octant");
 			h.succeed();
 		} finally {
-			ContourConfig.CONSUME_MATERIAL.set(wasConsume);
+			ContourConfig.setConsumeMaterialForTests(wasConsume);
 		}
 	}
 
@@ -1360,7 +1355,7 @@ public class ContourGameTests {
 		boolean wasConsume = ContourConfig.consumeMaterial();
 		CompoundTag full;
 		try {
-			ContourConfig.CONSUME_MATERIAL.set(true);
+			ContourConfig.setConsumeMaterialForTests(true);
 			Player p = player(h);
 			p.getInventory().add(new ItemStack(Items.DIRT, 1));
 			h.assertTrue(MaterialPolicy.paint(level, be, p,
@@ -1368,21 +1363,21 @@ public class ContourGameTests {
 			h.assertTrue(be.getMaterial().getBlock() == Blocks.DIRT
 				&& be.getPaidUnits() == 1, "kinetic host ledger wrong");
 			CompoundTag safe = new CompoundTag();
-			be.writeSafe(safe, level.registryAccess());
+			be.writeSafe(safe);
 			h.assertTrue(safe.getInt("PaidUnits") == 1
 				&& !safe.contains("Item"), "writeSafe wrong on kinetic host");
-			full = be.saveWithFullMetadata(level.registryAccess());
+			full = be.saveWithFullMetadata();
 			h.assertTrue(full.getInt("ContourVersion")
 				== ContourCogwheelBlockEntity.SCHEMA_VERSION
 				&& full.contains("Speed"),
 				"kinetic+contour nbt not persisted together");
 		} finally {
-			ContourConfig.CONSUME_MATERIAL.set(wasConsume);
+			ContourConfig.setConsumeMaterialForTests(wasConsume);
 		}
 		// payload survives a fresh load (material + paid credit).
 		ContourCogwheelBlockEntity probe = new ContourCogwheelBlockEntity(
 			h.absolutePos(P), stateZ);
-		probe.loadWithComponents(full, level.registryAccess());
+		probe.load(full);
 		h.assertTrue(probe.getMaterial().getBlock() == Blocks.DIRT
 			&& probe.getPaidUnits() == 1, "payload round-trip failed");
 
@@ -1394,11 +1389,11 @@ public class ContourGameTests {
 		BlockPos shaftPos = P.offset(0, 0, 1);
 		BlockPos gearPos = P.west();
 		h.setBlock(motorPos, BuiltInRegistries.BLOCK.get(
-			ResourceLocation.fromNamespaceAndPath("create", "creative_motor"))
+			net.createcontour.compat.Compat.rl("create", "creative_motor"))
 			.defaultBlockState()
 			.setValue(CreativeMotorBlock.FACING, Direction.NORTH));
 		h.setBlock(shaftPos, BuiltInRegistries.BLOCK.get(
-			ResourceLocation.fromNamespaceAndPath("create", "shaft"))
+			net.createcontour.compat.Compat.rl("create", "shaft"))
 			.defaultBlockState()
 			.setValue(RotatedPillarKineticBlock.AXIS, Direction.Axis.Z));
 		h.setBlock(gearPos, cog.defaultBlockState().setValue(

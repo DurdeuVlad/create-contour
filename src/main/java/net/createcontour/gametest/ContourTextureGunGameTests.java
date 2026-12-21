@@ -25,8 +25,8 @@ import net.minecraft.world.phys.Vec3;
  * paint path (billing + refund), strip with refund, creative strip,
  * empty-gun RMB strip, and per-occupant (byte) targeting.
  */
-@net.neoforged.neoforge.gametest.GameTestHolder("create_contour")
-@net.neoforged.neoforge.gametest.PrefixGameTestTemplate(false)
+@net.minecraftforge.gametest.GameTestHolder("create_contour")
+@net.minecraftforge.gametest.PrefixGameTestTemplate(false)
 public class ContourTextureGunGameTests {
 
 	private static final BlockPos P = new BlockPos(2, 1, 2);
@@ -37,7 +37,7 @@ public class ContourTextureGunGameTests {
 
 	private static Player holder(GameTestHelper h, ItemStack gun,
 		GameType type) {
-		Player p = h.makeMockPlayer(type);
+		Player p = GameTestCompat.mockPlayer(h, type);
 		p.setPos(Vec3.atCenterOf(h.absolutePos(P.south(2))));
 		p.getInventory().clearContent();
 		p.setItemInHand(InteractionHand.MAIN_HAND, gun);
@@ -92,7 +92,7 @@ public class ContourTextureGunGameTests {
 	public void textureGunPaintsAndRefunds(GameTestHelper h) {
 		boolean was = ContourConfig.consumeMaterial();
 		try {
-			ContourConfig.CONSUME_MATERIAL.set(true);
+			ContourConfig.setConsumeMaterialForTests(true);
 			ItemStack g = gun();
 			Player p = holder(h, g, GameType.SURVIVAL);
 			ContourBlockEntity be = slab(h, P);
@@ -119,7 +119,7 @@ public class ContourTextureGunGameTests {
 			h.assertTrue(p.getMainHandItem().getItem()
 				instanceof ContourTextureGunItem, "gun left the hand");
 		} finally {
-			ContourConfig.CONSUME_MATERIAL.set(was);
+			ContourConfig.setConsumeMaterialForTests(was);
 		}
 		h.succeed();
 	}

@@ -29,11 +29,11 @@ import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.event.ScreenEvent;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.client.event.ScreenEvent;
 import org.slf4j.Logger;
 
 /**
@@ -88,8 +88,7 @@ public final class ContourToolShots {
 			new WorldOptions(36L, false, false),
 			ra -> ra.registryOrThrow(Registries.WORLD_PRESET)
 				.getHolderOrThrow(WorldPresets.FLAT).value()
-				.createWorldDimensions(),
-			event.getScreen());
+				.createWorldDimensions());
 	}
 
 	/** Wall-clock watchdog: a capture run must never hang CI. */
@@ -97,7 +96,9 @@ public final class ContourToolShots {
 	private static final long START_MS = System.currentTimeMillis();
 
 	@SubscribeEvent
-	public static void onClientTick(ClientTickEvent.Post event) {
+	public static void onClientTick(TickEvent.ClientTickEvent event) {
+		if (event.phase != TickEvent.Phase.END)
+			return;
 		if (!enabled())
 			return;
 		Minecraft mc = Minecraft.getInstance();

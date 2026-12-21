@@ -2,7 +2,8 @@
 
 ![Create: Contour banner](docs/media/contour-banner.png)
 
-A Create addon for NeoForge 1.21.1 that gives builders **114 Create-native
+A Create addon for Minecraft 1.20.1 (Forge) and 1.21.1 (NeoForge) that
+gives builders **114 Create-native
 shape blocks** which copy the material of any block you paint them with -
 slabs, stairs, panels, slopes, doors, catwalks and many more - so trains,
 contraptions and builds can take any shape in any material.
@@ -25,13 +26,21 @@ contraptions and builds can take any shape in any material.
 
 ## Requirements
 
-- Minecraft **1.21.1** - NeoForge **21.1.x** - Java **21**
-- [Create](https://github.com/Creators-of-Create/Create) **6.0.x** (bundles
-  Flywheel + Ponder)
+This is the **1.20.1 branch** (`ver/1.20.1`). The 1.21.1 NeoForge line
+lives on `main`. Both lines have the same blocks, tools and save format.
+
+| Minecraft | Loader | Java | Create | Branch | Release tags |
+|---|---|---|---|---|---|
+| **1.20.1** | Forge **47.1.7+** (also runs on NeoForge 47.1) | **17** | **6.0.8** | `ver/1.20.1` | `v<version>-mc1.20.1` |
+| 1.21.1 | NeoForge 21.1.x | 21 | 6.0.x | `main` | `v<version>` |
+
+[Create](https://github.com/Creators-of-Create/Create) bundles Flywheel and
+Ponder; nothing else is needed.
 
 ## Install
 
-1. Grab `create_contour-<version>.jar` from
+1. Grab `create_contour-1.20.1-<version>.jar` (1.20.1 Forge) or
+   `create_contour-<version>.jar` (1.21.1 NeoForge) from
    [Releases](https://github.com/DurdeuVlad/create-contour/releases) and
    verify the `.sha256` against the checksums attached there.
 2. Drop it into `mods/` alongside Create.

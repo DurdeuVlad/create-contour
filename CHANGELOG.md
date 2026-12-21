@@ -5,6 +5,27 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.5.0-alpha+mc1.20.1] - 2026-12-21
+
+First build for **Minecraft 1.20.1 Forge** (Forge 47.1.7 or newer, also
+runs on NeoForge 47.1 for 1.20.1), with **Create 6.0.8** and Java 17.
+
+Same content as 0.5.0-alpha for 1.21.1: all 114 shape blocks, the Contour
+Placer and the Contour Texture Gun, paint billing and refunds, wrench
+cycling, layer stacking, paired doors, Create schematics and contraption
+support.
+
+Notes for this line:
+
+- Shape payloads and tool settings are stored in the item's NBT tag
+  (`contour_material`, `contour_paid`, ...) instead of 1.21's
+  `minecraft:custom_data` component. Worlds do not move between the two
+  Minecraft versions, so this only matters to datapack and command users.
+- Recipes use the 1.20.1 tag `forge:glass/colorless` for glass shapes.
+- Tested on a real dedicated server with Create 6.0.8 on Forge 47.1.7,
+  the latest recommended Forge 47.4 and NeoForge 47.1.106, plus the full
+  GameTest suite (181 tests).
+
 ## [0.5.0-alpha] - 2026-12-21
 
 ### Added

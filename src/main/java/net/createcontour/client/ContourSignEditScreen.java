@@ -11,7 +11,6 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * Four-line sign editor. Sends a validated SignTextPayload on close;
@@ -63,13 +62,16 @@ public final class ContourSignEditScreen extends Screen {
 			List<String> lines = new java.util.ArrayList<>(fields.length);
 			for (EditBox f : fields)
 				lines.add(f.getValue());
-			PacketDistributor.sendToServer(new SignTextPayload(pos, lines));
+			net.createcontour.network.ContourNetwork.sendToServer(new SignTextPayload(pos, lines));
 		}
 		super.onClose();
 	}
 
 	@Override
 	public void render(GuiGraphics gg, int mouseX, int mouseY, float partial) {
+		// 1.20.1 Screen.render does not draw the background itself
+		// (1.20.2+ does), so dim the world first like main's build.
+		renderBackground(gg);
 		super.render(gg, mouseX, mouseY, partial);
 		gg.fill(left, top, left + PANEL_W, top + PANEL_H, 0xF0181820);
 		gg.renderOutline(left, top, PANEL_W, PANEL_H, 0xFF9090A8);

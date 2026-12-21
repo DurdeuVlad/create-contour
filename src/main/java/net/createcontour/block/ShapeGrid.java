@@ -24,8 +24,11 @@ public final class ShapeGrid {
 			if ((mask & (1 << i)) == 0)
 				continue;
 			int x = i & 1, y = (i >> 1) & 1, z = (i >> 2) & 1;
-			shape = Shapes.or(shape, Block.box(x * 8, y * 8, z * 8,
-				(x + 1) * 8, (y + 1) * 8, (z + 1) * 8));
+			// Shapes.box(px/16) == Block.box(px), without touching the
+			// Block class: on 1.20.1 its FeatureElement interface init
+			// needs a bootstrapped registry, which headless tests lack.
+			shape = Shapes.or(shape, Shapes.box(x * 0.5, y * 0.5, z * 0.5,
+				(x + 1) * 0.5, (y + 1) * 0.5, (z + 1) * 0.5));
 		}
 		return shape.optimize();
 	}

@@ -29,8 +29,8 @@ import net.minecraft.world.phys.Vec3;
  * (byte_panel / half_panel / panel sharing one cell) and the interior
  * flat-pane axis channel, mirroring the byteComposition precedent.
  */
-@net.neoforged.neoforge.gametest.GameTestHolder("create_contour")
-@net.neoforged.neoforge.gametest.PrefixGameTestTemplate(false)
+@net.minecraftforge.gametest.GameTestHolder("create_contour")
+@net.minecraftforge.gametest.PrefixGameTestTemplate(false)
 public class ContourCompositionGameTests {
 
 	// Anchor at (2,1,2) so neighbours stay inside the 5x5x5 area.
@@ -43,7 +43,7 @@ public class ContourCompositionGameTests {
 	}
 
 	private Player player(GameTestHelper h) {
-		return h.makeMockPlayer(GameType.SURVIVAL);
+		return GameTestCompat.mockPlayer(h, GameType.SURVIVAL);
 	}
 
 	private UseOnContext ctx(GameTestHelper h, Player p, ItemStack held,
@@ -60,7 +60,7 @@ public class ContourCompositionGameTests {
 	public void panelComposition(GameTestHelper h) {
 		boolean wasConsume = ContourConfig.consumeMaterial();
 		try {
-			ContourConfig.CONSUME_MATERIAL.set(true);
+			ContourConfig.setConsumeMaterialForTests(true);
 			// host: byte panel on the UP face, quadrant 0
 			BlockState host = ContourRegistries.CONTOUR_BYTE_PANEL.get()
 				.defaultBlockState()
@@ -169,12 +169,11 @@ public class ContourCompositionGameTests {
 					+ " half=" + reqHalf + " panel=" + reqPanel);
 
 			// save/load round-trip preserves occupants
-			CompoundTag tag = be.saveWithFullMetadata(
-				h.getLevel().registryAccess());
+			CompoundTag tag = be.saveWithFullMetadata();
 			h.setBlock(P, host);
 			ContourBlockEntity be2 = (ContourBlockEntity) h.getLevel()
 				.getBlockEntity(h.absolutePos(P));
-			be2.loadWithComponents(tag, h.getLevel().registryAccess());
+			be2.load(tag);
 			h.assertTrue(be2.getPanelOccupants().size() == 3
 				&& be2.getPanelOccupants().get(0).slot()
 					== PanelSlots.id(Direction.UP, 2)
@@ -191,7 +190,7 @@ public class ContourCompositionGameTests {
 			// consume-on), not the stored paid - issue #22 writes one
 			// unified "Occupants" list whose Slot encodes kind*24+faceSlot
 			CompoundTag safe = new CompoundTag();
-			be2.writeSafe(safe, h.getLevel().registryAccess());
+			be2.writeSafe(safe);
 			var extras = safe.getList("Occupants",
 				net.minecraft.nbt.Tag.TAG_COMPOUND);
 			h.assertTrue(extras.size() == 3
@@ -257,7 +256,7 @@ public class ContourCompositionGameTests {
 				"wrench landed slot0 on an occupied slot");
 			h.succeed();
 		} finally {
-			ContourConfig.CONSUME_MATERIAL.set(wasConsume);
+			ContourConfig.setConsumeMaterialForTests(wasConsume);
 		}
 	}
 
@@ -267,7 +266,7 @@ public class ContourCompositionGameTests {
 	public void panelFamilyHosts(GameTestHelper h) {
 		boolean wasConsume = ContourConfig.consumeMaterial();
 		try {
-			ContourConfig.CONSUME_MATERIAL.set(true);
+			ContourConfig.setConsumeMaterialForTests(true);
 			// half-panel host on UP face, NORTH half -> pair {q0,q2}
 			BlockState halfHost = ContourRegistries.CONTOUR_HALF_PANEL.get()
 				.defaultBlockState()
@@ -340,7 +339,7 @@ public class ContourCompositionGameTests {
 			h.assertTrue(frame.isEmpty(), "half frame not consumed");
 			h.succeed();
 		} finally {
-			ContourConfig.CONSUME_MATERIAL.set(wasConsume);
+			ContourConfig.setConsumeMaterialForTests(wasConsume);
 		}
 	}
 
@@ -350,7 +349,7 @@ public class ContourCompositionGameTests {
 	public void panelOccupantPainting(GameTestHelper h) {
 		boolean wasConsume = ContourConfig.consumeMaterial();
 		try {
-			ContourConfig.CONSUME_MATERIAL.set(true);
+			ContourConfig.setConsumeMaterialForTests(true);
 			Player p = player(h);
 			BlockState host = ContourRegistries.CONTOUR_BYTE_PANEL.get()
 				.defaultBlockState()
@@ -366,7 +365,7 @@ public class ContourCompositionGameTests {
 			// hit inside the extra's box -> paints the extra, not slot0
 			var absP = h.absolutePos(P);
 			p.getInventory().add(new ItemStack(Items.OAK_PLANKS, 1));
-			var r = h.getBlockState(P).useItemOn(
+			var r = net.createcontour.compat.ItemUseTarget.useItemOn(h.getBlockState(P), 
 				new ItemStack(Items.OAK_PLANKS, 1), h.getLevel(), p,
 				InteractionHand.MAIN_HAND, new BlockHitResult(
 					new Vec3(absP.getX() + 0.75, absP.getY() + 0.99,
@@ -384,7 +383,7 @@ public class ContourCompositionGameTests {
 				"old paid unit not refunded");
 			h.succeed();
 		} finally {
-			ContourConfig.CONSUME_MATERIAL.set(wasConsume);
+			ContourConfig.setConsumeMaterialForTests(wasConsume);
 		}
 	}
 
@@ -394,7 +393,7 @@ public class ContourCompositionGameTests {
 	public void flatPaneComposition(GameTestHelper h) {
 		boolean wasConsume = ContourConfig.consumeMaterial();
 		try {
-			ContourConfig.CONSUME_MATERIAL.set(true);
+			ContourConfig.setConsumeMaterialForTests(true);
 			BlockState host = ContourRegistries.CONTOUR_FLAT_PANE.get()
 				.defaultBlockState();
 			ContourBlockEntity be = be(h, P, host);
@@ -439,19 +438,18 @@ public class ContourCompositionGameTests {
 					+ " stone=" + stone);
 
 			// save/load + writeSafe
-			CompoundTag tag = be.saveWithFullMetadata(
-				h.getLevel().registryAccess());
+			CompoundTag tag = be.saveWithFullMetadata();
 			h.setBlock(P, host);
 			ContourBlockEntity be2 = (ContourBlockEntity) h.getLevel()
 				.getBlockEntity(h.absolutePos(P));
-			be2.loadWithComponents(tag, h.getLevel().registryAccess());
+			be2.load(tag);
 			h.assertTrue(be2.getPaneOccupants().size() == 2
 				&& be2.getPaneOccupants().get(0).axis()
 					== Direction.Axis.X.ordinal()
 				&& be2.getPaneOccupants().get(0).paid() == 1,
 				"pane occupants lost in save/load");
 			CompoundTag safe = new CompoundTag();
-			be2.writeSafe(safe, h.getLevel().registryAccess());
+			be2.writeSafe(safe);
 			var extras = safe.getList("Occupants",
 				net.minecraft.nbt.Tag.TAG_COMPOUND);
 			h.assertTrue(extras.size() == 2
@@ -493,7 +491,7 @@ public class ContourCompositionGameTests {
 			Player p3 = player(h);
 			p3.getInventory().add(new ItemStack(Items.OAK_PLANKS, 1));
 			var absP = h.absolutePos(P);
-			var r = h.getBlockState(P).useItemOn(
+			var r = net.createcontour.compat.ItemUseTarget.useItemOn(h.getBlockState(P), 
 				new ItemStack(Items.OAK_PLANKS, 1), h.getLevel(), p3,
 				InteractionHand.MAIN_HAND, new BlockHitResult(
 					new Vec3(absP.getX() + 0.5, absP.getY() + 0.9,
@@ -518,7 +516,7 @@ public class ContourCompositionGameTests {
 				"pane wrench mutated state");
 			h.succeed();
 		} finally {
-			ContourConfig.CONSUME_MATERIAL.set(wasConsume);
+			ContourConfig.setConsumeMaterialForTests(wasConsume);
 		}
 	}
 }

@@ -15,7 +15,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.ItemInteractionResult;
+import net.createcontour.compat.ItemInteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
@@ -42,7 +42,8 @@ import net.minecraft.world.phys.Vec3;
  * wrench strips material, onRemove pops loose material - would violate
  * the paid-ledger design, so the accounting surface is fully owned).
  */
-public abstract class ContourBlock extends WaterloggedCopycatBlock {
+public abstract class ContourBlock extends WaterloggedCopycatBlock
+	implements net.createcontour.compat.ItemUseTarget {
 
 	protected ContourBlock(Properties pProperties) {
 		super(pProperties);
@@ -127,9 +128,22 @@ public abstract class ContourBlock extends WaterloggedCopycatBlock {
 	 * ContourBlockItems fall through to normal adjacent placement.
 	 */
 	@Override
-	protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state,
+	public ItemInteractionResult useItemOn(ItemStack stack, BlockState state,
 		Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
 		return hostPaintItemOn(stack, state, level, pos, player, hand, hit);
+	}
+
+	/**
+	 * 1.20.1 entry point: replays the 1.21 useItemOn / useWithoutItem
+	 * dispatch (see ItemUseTarget.bridgeUse). Replaces CopycatBlock.use,
+	 * whose private-ledger paint path this class owns instead.
+	 */
+	@Override
+	@SuppressWarnings("deprecation")
+	public InteractionResult use(BlockState state, Level level, BlockPos pos,
+		Player player, InteractionHand hand, BlockHitResult hit) {
+		return net.createcontour.compat.ItemUseTarget.bridgeUse(this, state,
+			level, pos, player, hand, hit);
 	}
 
 	/**
@@ -413,13 +427,13 @@ public abstract class ContourBlock extends WaterloggedCopycatBlock {
 			return InteractionResult.FAIL;
 		// Atomic: snapshot the full serialized BE, setBlock, copy into the
 		// new BE; rollback restores block AND owned fields.
-		CompoundTag snap = be.saveWithFullMetadata(level.registryAccess());
+		CompoundTag snap = be.saveWithFullMetadata();
 		if (!level.setBlock(pos, newState, Block.UPDATE_ALL)) {
 			level.setBlock(pos, state, Block.UPDATE_ALL);
 			return InteractionResult.FAIL;
 		}
 		if (level.getBlockEntity(pos) instanceof ContourBlockEntity nbe) {
-			nbe.loadWithComponents(snap, level.registryAccess());
+			nbe.load(snap);
 			// owned refresh seam: NBT load does not fire afterOwnedMutation,
 			// so re-set material to refresh aux light/model data
 			nbe.setMaterial(nbe.getMaterial());
@@ -428,7 +442,7 @@ public abstract class ContourBlock extends WaterloggedCopycatBlock {
 		// Rollback: restore the original block AND its serialized fields.
 		level.setBlock(pos, state, Block.UPDATE_ALL);
 		if (level.getBlockEntity(pos) instanceof ContourBlockEntity old) {
-			old.loadWithComponents(snap, level.registryAccess());
+			old.load(snap);
 			old.setMaterial(old.getMaterial()); // same owned refresh
 		}
 		return InteractionResult.FAIL;
@@ -541,7 +555,7 @@ public abstract class ContourBlock extends WaterloggedCopycatBlock {
 	 */
 	@Override
 	public ItemStack getCloneItemStack(BlockState state, HitResult target,
-		LevelReader level, BlockPos pos, Player player) {
+		net.minecraft.world.level.BlockGetter level, BlockPos pos, Player player) {
 		return new ItemStack(asItem());
 	}
 

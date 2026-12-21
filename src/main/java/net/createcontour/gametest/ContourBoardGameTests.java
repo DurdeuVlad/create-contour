@@ -31,8 +31,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * union collision, schematic-safe persistence and the wrench's
  * face-targeted removal.
  */
-@net.neoforged.neoforge.gametest.GameTestHolder("create_contour")
-@net.neoforged.neoforge.gametest.PrefixGameTestTemplate(false)
+@net.minecraftforge.gametest.GameTestHolder("create_contour")
+@net.minecraftforge.gametest.PrefixGameTestTemplate(false)
 public class ContourBoardGameTests {
 
 	// Anchor at (2,1,2) so neighbours stay inside the 5x5x5 area.
@@ -46,7 +46,7 @@ public class ContourBoardGameTests {
 	}
 
 	private Player player(GameTestHelper h) {
-		return h.makeMockPlayer(GameType.SURVIVAL);
+		return GameTestCompat.mockPlayer(h, GameType.SURVIVAL);
 	}
 
 	private UseOnContext ctx(GameTestHelper h, Player p, ItemStack held,
@@ -72,14 +72,13 @@ public class ContourBoardGameTests {
 	public void boardMultiFacePlacement(GameTestHelper h) {
 		boolean wasConsume = ContourConfig.consumeMaterial();
 		try {
-			ContourConfig.CONSUME_MATERIAL.set(true);
+			ContourConfig.setConsumeMaterialForTests(true);
 			// registry + datapack surface
 			h.assertTrue(ContourRegistries.CONTOUR_BOARD.get() != null
 				&& ContourRegistries.CONTOUR_BOARD_ITEM.get() != null,
 				"board not registered");
 			var rm = h.getLevel().getServer().getRecipeManager();
-			h.assertTrue(rm.byKey(net.minecraft.resources.ResourceLocation
-				.fromNamespaceAndPath("create_contour", "contour_board"))
+			h.assertTrue(rm.byKey(net.createcontour.compat.Compat.rl("create_contour", "contour_board"))
 				.isPresent(), "board recipe missing");
 
 			Player p = player(h);
@@ -177,7 +176,7 @@ public class ContourBoardGameTests {
 				"adjacent fallback did not hug the clicked surface: " + adj);
 			h.succeed();
 		} finally {
-			ContourConfig.CONSUME_MATERIAL.set(wasConsume);
+			ContourConfig.setConsumeMaterialForTests(wasConsume);
 		}
 	}
 
@@ -187,7 +186,7 @@ public class ContourBoardGameTests {
 	public void boardPaintAndDropsIndependent(GameTestHelper h) {
 		boolean wasConsume = ContourConfig.consumeMaterial();
 		try {
-			ContourConfig.CONSUME_MATERIAL.set(true);
+			ContourConfig.setConsumeMaterialForTests(true);
 			BlockState host = faces(Direction.NORTH, Direction.SOUTH);
 			ContourBlockEntity be = be(h, P, host);
 			h.assertTrue(be.addBoardOccupant(Direction.NORTH.ordinal(),
@@ -201,7 +200,7 @@ public class ContourBoardGameTests {
 			var absP = h.absolutePos(P);
 			Player p = player(h);
 			p.getInventory().add(new ItemStack(Items.OAK_PLANKS, 1));
-			var r = h.getBlockState(P).useItemOn(
+			var r = net.createcontour.compat.ItemUseTarget.useItemOn(h.getBlockState(P), 
 				new ItemStack(Items.OAK_PLANKS, 1), h.getLevel(), p,
 				InteractionHand.MAIN_HAND, new BlockHitResult(
 					new Vec3(absP.getX() + 0.5, absP.getY() + 0.5,
@@ -234,7 +233,7 @@ public class ContourBoardGameTests {
 				faces(Direction.WEST));
 			var absQ = h.absolutePos(P.east(2));
 			p.getInventory().add(new ItemStack(Items.GLASS, 1));
-			var r2 = h.getBlockState(P.east(2)).useItemOn(
+			var r2 = net.createcontour.compat.ItemUseTarget.useItemOn(h.getBlockState(P.east(2)), 
 				new ItemStack(Items.GLASS, 1), h.getLevel(), p,
 				InteractionHand.MAIN_HAND, new BlockHitResult(
 					new Vec3(absQ.getX() + 0.03, absQ.getY() + 0.5,
@@ -267,7 +266,7 @@ public class ContourBoardGameTests {
 					+ " dirt=" + dirt);
 			h.succeed();
 		} finally {
-			ContourConfig.CONSUME_MATERIAL.set(wasConsume);
+			ContourConfig.setConsumeMaterialForTests(wasConsume);
 		}
 	}
 
@@ -327,7 +326,7 @@ public class ContourBoardGameTests {
 	public void boardWriteSafeRoundTrip(GameTestHelper h) {
 		boolean wasConsume = ContourConfig.consumeMaterial();
 		try {
-			ContourConfig.CONSUME_MATERIAL.set(true);
+			ContourConfig.setConsumeMaterialForTests(true);
 			BlockState host = faces(Direction.DOWN, Direction.NORTH,
 				Direction.UP);
 			ContourBlockEntity be = be(h, P, host);
@@ -339,12 +338,11 @@ public class ContourBoardGameTests {
 				MaterialSafety.neutral(), 0);
 
 			// save/load preserves faces, materials and paid records.
-			CompoundTag tag = be.saveWithFullMetadata(
-				h.getLevel().registryAccess());
+			CompoundTag tag = be.saveWithFullMetadata();
 			h.setBlock(P, host);
 			ContourBlockEntity be2 = (ContourBlockEntity) h.getLevel()
 				.getBlockEntity(h.absolutePos(P));
-			be2.loadWithComponents(tag, h.getLevel().registryAccess());
+			be2.load(tag);
 			h.assertTrue(be2.getBoardOccupants().size() == 3
 				&& be2.boardOccupantIndex(Direction.DOWN.ordinal()) >= 0
 				&& be2.boardOccupantIndex(Direction.UP.ordinal()) >= 0,
@@ -360,7 +358,7 @@ public class ContourBoardGameTests {
 			// requirement charges at print (custom materials under
 			// consume-on); neutral sheets export no credit.
 			CompoundTag safe = new CompoundTag();
-			be2.writeSafe(safe, h.getLevel().registryAccess());
+			be2.writeSafe(safe);
 			var extras = safe.getList("Occupants",
 				net.minecraft.nbt.Tag.TAG_COMPOUND);
 			h.assertTrue(extras.size() == 3, "writeSafe dropped faces: "
@@ -406,7 +404,7 @@ public class ContourBoardGameTests {
 			h.setBlock(P, host);
 			ContourBlockEntity be3 = (ContourBlockEntity) h.getLevel()
 				.getBlockEntity(h.absolutePos(P));
-			be3.loadWithComponents(dirty, h.getLevel().registryAccess());
+			be3.load(dirty);
 			h.assertTrue(be3.getBoardOccupants().size() == 3
 				&& be3.boardOccupantIndex(Direction.EAST.ordinal()) < 0
 				&& be3.getBoardOccupants().get(be3.boardOccupantIndex(
@@ -415,7 +413,7 @@ public class ContourBoardGameTests {
 				"malformed board records were trusted");
 			h.succeed();
 		} finally {
-			ContourConfig.CONSUME_MATERIAL.set(wasConsume);
+			ContourConfig.setConsumeMaterialForTests(wasConsume);
 		}
 	}
 
@@ -425,7 +423,7 @@ public class ContourBoardGameTests {
 	public void boardWrenchRemovesFaces(GameTestHelper h) {
 		boolean wasConsume = ContourConfig.consumeMaterial();
 		try {
-			ContourConfig.CONSUME_MATERIAL.set(true);
+			ContourConfig.setConsumeMaterialForTests(true);
 			BlockState host = faces(Direction.NORTH, Direction.SOUTH,
 				Direction.UP);
 			ContourBlockEntity be = be(h, P, host);
@@ -482,7 +480,7 @@ public class ContourBoardGameTests {
 				"last-face pickup refunds wrong");
 			h.succeed();
 		} finally {
-			ContourConfig.CONSUME_MATERIAL.set(wasConsume);
+			ContourConfig.setConsumeMaterialForTests(wasConsume);
 		}
 	}
 }

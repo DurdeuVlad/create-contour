@@ -36,8 +36,8 @@ import net.minecraft.world.phys.shapes.CollisionContext;
  * removal with ledger reconcile, and schematic requirement/writeSafe
  * proportionality.
  */
-@net.neoforged.neoforge.gametest.GameTestHolder("create_contour")
-@net.neoforged.neoforge.gametest.PrefixGameTestTemplate(false)
+@net.minecraftforge.gametest.GameTestHolder("create_contour")
+@net.minecraftforge.gametest.PrefixGameTestTemplate(false)
 public class ContourLayersGameTests {
 
 	private static final BlockPos P = new BlockPos(2, 1, 2);
@@ -86,8 +86,8 @@ public class ContourLayersGameTests {
 	public void growthToFull(GameTestHelper h) {
 		boolean wasConsume = ContourConfig.consumeMaterial();
 		try {
-			ContourConfig.CONSUME_MATERIAL.set(true);
-			Player p = h.makeMockPlayer(GameType.SURVIVAL);
+			ContourConfig.setConsumeMaterialForTests(true);
+			Player p = GameTestCompat.mockPlayer(h, GameType.SURVIVAL);
 			// A painted size-1 plate: placing seven more painted frames
 			// grows it snow-style to a full block. Only the 7->8 merge
 			// completes a whole-eighth and is charged (1 material item);
@@ -136,7 +136,7 @@ public class ContourLayersGameTests {
 			h.assertTrue(count(p, Items.STONE) == 0,
 				"full-block paint under-charged");
 		} finally {
-			ContourConfig.CONSUME_MATERIAL.set(wasConsume);
+			ContourConfig.setConsumeMaterialForTests(wasConsume);
 		}
 		h.succeed();
 	}
@@ -202,11 +202,11 @@ public class ContourLayersGameTests {
 	public void layerLedgerFractions(GameTestHelper h) {
 		boolean wasConsume = ContourConfig.consumeMaterial();
 		try {
-			ContourConfig.CONSUME_MATERIAL.set(true);
+			ContourConfig.setConsumeMaterialForTests(true);
 			// (a) paint gesture on size-5: floor(5/8)=0 -> free, paid 0,
 			// material item NOT consumed
 			ContourBlockEntity be5 = be(h, layers(5));
-			Player p1 = h.makeMockPlayer(GameType.SURVIVAL);
+			Player p1 = GameTestCompat.mockPlayer(h, GameType.SURVIVAL);
 			p1.getInventory().add(new ItemStack(Items.STONE, 1));
 			h.assertTrue(MaterialPolicy.paint(h.getLevel(), be5, p1,
 					Blocks.STONE.defaultBlockState()), "size-5 paint rejected");
@@ -218,7 +218,7 @@ public class ContourLayersGameTests {
 			// (b) paint gesture on size-8: one whole-eighth -> 1 item, paid 1
 			// (fresh position: P's BE is already same-base painted from (a))
 			ContourBlockEntity be8 = be(h, P.above(), layers(8));
-			Player p2 = h.makeMockPlayer(GameType.SURVIVAL);
+			Player p2 = GameTestCompat.mockPlayer(h, GameType.SURVIVAL);
 			p2.getInventory().add(new ItemStack(Items.STONE, 1));
 			h.assertTrue(MaterialPolicy.paint(h.getLevel(), be8, p2,
 					Blocks.STONE.defaultBlockState()), "size-8 paint rejected");
@@ -229,7 +229,7 @@ public class ContourLayersGameTests {
 
 			// (c) repaint size-8 with a different material: charge 1 new,
 			// refund the old paid item
-			Player p3 = h.makeMockPlayer(GameType.SURVIVAL);
+			Player p3 = GameTestCompat.mockPlayer(h, GameType.SURVIVAL);
 			p3.getInventory().add(new ItemStack(Items.DIRT, 1));
 			h.assertTrue(MaterialPolicy.paint(h.getLevel(), be8, p3,
 					Blocks.DIRT.defaultBlockState()), "size-8 repaint rejected");
@@ -242,7 +242,7 @@ public class ContourLayersGameTests {
 			// (d) wrench removes the top layer: 8->7 keeps the paid ledger
 			// (real charge, stays refundable on break) and drops one blank
 			// frame; paint persists across the shrink
-			Player p4 = h.makeMockPlayer(GameType.SURVIVAL);
+			Player p4 = GameTestCompat.mockPlayer(h, GameType.SURVIVAL);
 			((ContourBlock) h.getBlockState(P.above()).getBlock())
 				.onWrenched(h.getBlockState(P.above()),
 					wrenchCtx(h, p4, P.above(), Direction.UP));
@@ -275,7 +275,7 @@ public class ContourLayersGameTests {
 			// (e) merge billing at the boundary only: painted 3->4 costs 0,
 			// painted 7->8 costs 1, and regrowing an already-billed cell
 			// (paid survived the shrink) is free
-			Player p5 = h.makeMockPlayer(GameType.SURVIVAL);
+			Player p5 = GameTestCompat.mockPlayer(h, GameType.SURVIVAL);
 			be(h, layers(3)).applyPayload(Blocks.STONE.defaultBlockState(), 0,
 				Direction.NORTH, false);
 			ItemStack t = new ItemStack(ContourRegistries.CONTOUR_LAYERS_ITEM.get());
@@ -325,9 +325,9 @@ public class ContourLayersGameTests {
 				"regrow re-billed an already-paid whole-eighth");
 
 			// (f) config OFF: paint on size-8 is free and mints no credit
-			ContourConfig.CONSUME_MATERIAL.set(false);
+			ContourConfig.setConsumeMaterialForTests(false);
 			ContourBlockEntity beOff = be(h, layers(8));
-			Player p6 = h.makeMockPlayer(GameType.SURVIVAL);
+			Player p6 = GameTestCompat.mockPlayer(h, GameType.SURVIVAL);
 			p6.getInventory().add(new ItemStack(Items.OAK_PLANKS, 1));
 			h.assertTrue(MaterialPolicy.paint(h.getLevel(), beOff, p6,
 					Blocks.OAK_PLANKS.defaultBlockState()), "config-off paint failed");
@@ -336,7 +336,7 @@ public class ContourLayersGameTests {
 			h.assertTrue(count(p6, Items.OAK_PLANKS) == 1,
 				"config-off consumed material");
 		} finally {
-			ContourConfig.CONSUME_MATERIAL.set(wasConsume);
+			ContourConfig.setConsumeMaterialForTests(wasConsume);
 		}
 		h.succeed();
 	}
@@ -361,7 +361,7 @@ public class ContourLayersGameTests {
 		h.assertTrue(host8 == 7, "size-8 requirement extras != 7: " + host8);
 		// writeSafe: painted full block exports its one billed item
 		CompoundTag tag8 = new CompoundTag();
-		be8.writeSafe(tag8, h.getLevel().registryAccess());
+		be8.writeSafe(tag8);
 		h.assertTrue(tag8.getInt("PaidUnits") == 1,
 			"size-8 writeSafe paid wrong: " + tag8.getInt("PaidUnits"));
 		h.assertTrue(tag8.contains("Material"), "writeSafe material missing");
@@ -381,14 +381,14 @@ public class ContourLayersGameTests {
 		h.assertTrue(mat5 == 0, "size-5 requirement charged material: " + mat5);
 		h.assertTrue(host5 == 4, "size-5 requirement extras != 4: " + host5);
 		CompoundTag tag5 = new CompoundTag();
-		be5.writeSafe(tag5, h.getLevel().registryAccess());
+		be5.writeSafe(tag5);
 		h.assertTrue(tag5.getInt("PaidUnits") == 0,
 			"size-5 writeSafe exported credit");
 
 		// writeSafe -> read round-trip (print path): the saved projection
 		// restores material + billed ledger on the fresh BE
 		ContourBlockEntity fresh = new ContourBlockEntity(P, layers(8));
-		fresh.loadWithComponents(tag8, h.getLevel().registryAccess());
+		fresh.load(tag8);
 		h.assertTrue(fresh.getMaterial().getBlock() == Blocks.STONE
 				&& fresh.getPaidUnits() == 1,
 			"writeSafe round-trip lost material/ledger");
@@ -396,9 +396,9 @@ public class ContourLayersGameTests {
 		// full save/load round-trip at a sub-full size
 		ContourBlockEntity be3 = be(h, layers(3));
 		be3.applyPayload(Blocks.DIRT.defaultBlockState(), 0, Direction.EAST, false);
-		CompoundTag saved = be3.saveWithFullMetadata(h.getLevel().registryAccess());
+		CompoundTag saved = be3.saveWithFullMetadata();
 		ContourBlockEntity back = new ContourBlockEntity(P, layers(3));
-		back.loadWithComponents(saved, h.getLevel().registryAccess());
+		back.load(saved);
 		h.assertTrue(back.getMaterial().getBlock() == Blocks.DIRT
 				&& back.getPaidUnits() == 0 && back.getFacing() == Direction.EAST,
 			"save/load round-trip lost fields");

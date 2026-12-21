@@ -22,14 +22,14 @@ import net.minecraft.world.phys.Vec3;
  * contour_blank in survival, no-ammo fails cleanly, swoop reclaims
  * a Contour shape as a blank, and non-shape targets are ignored.
  */
-@net.neoforged.neoforge.gametest.GameTestHolder("create_contour")
-@net.neoforged.neoforge.gametest.PrefixGameTestTemplate(false)
+@net.minecraftforge.gametest.GameTestHolder("create_contour")
+@net.minecraftforge.gametest.PrefixGameTestTemplate(false)
 public class ContourPlacerGameTests {
 
 	private static final BlockPos P = new BlockPos(2, 1, 2);
 
 	private static Player holder(GameTestHelper h, ItemStack gun) {
-		Player p = h.makeMockPlayer(GameType.SURVIVAL);
+		Player p = GameTestCompat.mockPlayer(h, GameType.SURVIVAL);
 		p.setPos(Vec3.atCenterOf(h.absolutePos(P)));
 		p.getInventory().clearContent();
 		p.setItemInHand(InteractionHand.MAIN_HAND, gun);
@@ -57,7 +57,7 @@ public class ContourPlacerGameTests {
 		h.setBlock(P, Blocks.STONE.defaultBlockState());
 		ItemStack g = gun();
 		h.assertTrue(ContourPlacerItem.setShape(g,
-			ResourceLocation.fromNamespaceAndPath("create_contour", "contour_post")),
+			net.createcontour.compat.Compat.rl("create_contour", "contour_post")),
 			"setShape rejected post");
 		Player p = holder(h, g);
 		p.getInventory().add(blank(2));
@@ -129,14 +129,12 @@ public class ContourPlacerGameTests {
 		h.assertTrue(ContourPlacerItem.selectedBlock(g)
 			== ContourRegistries.CONTOUR_SLAB.get(), "default not slab");
 		// valid shape id round-trips
-		h.assertTrue(ContourPlacerItem.setShape(g, ResourceLocation
-			.fromNamespaceAndPath("create_contour", "contour_dome")),
+		h.assertTrue(ContourPlacerItem.setShape(g, net.createcontour.compat.Compat.rl("create_contour", "contour_dome")),
 			"setShape rejected dome");
 		h.assertTrue(ContourPlacerItem.selectedBlock(g)
 			== ContourRegistries.CONTOUR_DOME.get(), "dome not selected");
 		// non-shape ids are rejected without mutating the selection
-		h.assertTrue(!ContourPlacerItem.setShape(g, ResourceLocation
-			.fromNamespaceAndPath("minecraft", "stone")), "accepted stone");
+		h.assertTrue(!ContourPlacerItem.setShape(g, net.createcontour.compat.Compat.rl("minecraft", "stone")), "accepted stone");
 		h.assertTrue(ContourPlacerItem.selectedBlock(g)
 			== ContourRegistries.CONTOUR_DOME.get(), "selection clobbered");
 		h.succeed();

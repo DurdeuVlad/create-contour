@@ -99,7 +99,7 @@ public class ContourBytePanelBlock extends ContourBlock {
 	}
 
 	@Override
-	protected net.minecraft.world.ItemInteractionResult useItemOn(
+	public net.createcontour.compat.ItemInteractionResult useItemOn(
 		net.minecraft.world.item.ItemStack stack, BlockState state,
 		net.minecraft.world.level.Level level, BlockPos pos,
 		net.minecraft.world.entity.player.Player player,

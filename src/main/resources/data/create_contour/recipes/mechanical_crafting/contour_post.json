@@ -1,0 +1,23 @@
+{
+  "type": "create:mechanical_crafting",
+  "category": "building",
+  "key": {
+    "N": {
+      "item": "minecraft:iron_nugget"
+    },
+    "A": {
+      "item": "create:andesite_alloy"
+    }
+  },
+  "pattern": [
+    " N ",
+    " A ",
+    " N ",
+    " A "
+  ],
+  "result": {
+    "item": "create_contour:contour_post",
+    "count": 8
+  },
+  "acceptMirrored": true
+}

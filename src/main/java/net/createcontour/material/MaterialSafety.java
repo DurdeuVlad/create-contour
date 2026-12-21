@@ -27,7 +27,7 @@ public final class MaterialSafety {
 	}
 
 	private static final ResourceLocation NEUTRAL_ID =
-		ResourceLocation.fromNamespaceAndPath("create", "copycat_base");
+		net.createcontour.compat.Compat.rl("create", "copycat_base");
 
 	public static BlockState neutral() {
 		return BuiltInRegistries.BLOCK.get(NEUTRAL_ID).defaultBlockState();

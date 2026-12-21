@@ -1,32 +1,56 @@
 package net.createcontour.network;
 
+import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
+import net.minecraftforge.network.NetworkDirection;
+import net.minecraftforge.network.NetworkEvent;
+import net.minecraftforge.network.NetworkRegistry;
+import net.minecraftforge.network.simple.SimpleChannel;
 
-/** Server-authoritative packet registration. */
-@EventBusSubscriber(modid = "create_contour", bus = EventBusSubscriber.Bus.MOD)
+/**
+ * Server-authoritative packet registration. 1.20.1 Forge SimpleChannel
+ * (main uses NeoForge payload registrars); same two client-to-server
+ * messages, same handlers, protocol version "1" on both sides.
+ */
 public final class ContourNetwork {
+
+	private static final String PROTOCOL = "1";
+
+	public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
+		net.createcontour.compat.Compat.rl("create_contour", "main"),
+		() -> PROTOCOL, PROTOCOL::equals, PROTOCOL::equals);
 
 	private ContourNetwork() {
 	}
 
-	@SubscribeEvent
-	public static void register(RegisterPayloadHandlersEvent event) {
-		event.registrar("1").playToServer(SignTextPayload.TYPE,
-			SignTextPayload.STREAM_CODEC, ContourNetwork::handleSignText);
-		event.registrar("1").playToServer(PlacerSelectPayload.TYPE,
-			PlacerSelectPayload.STREAM_CODEC, ContourNetwork::handlePlacerSelect);
+	public static void register() {
+		CHANNEL.messageBuilder(SignTextPayload.class, 0, NetworkDirection.PLAY_TO_SERVER)
+			.encoder(SignTextPayload::encode)
+			.decoder(SignTextPayload::decode)
+			.consumerMainThread(ContourNetwork::handleSignText)
+			.add();
+		CHANNEL.messageBuilder(PlacerSelectPayload.class, 1, NetworkDirection.PLAY_TO_SERVER)
+			.encoder(PlacerSelectPayload::encode)
+			.decoder(PlacerSelectPayload::decode)
+			.consumerMainThread(ContourNetwork::handlePlacerSelect)
+			.add();
+	}
+
+	/** Client helper: 1.21's PacketDistributor.sendToServer. */
+	public static void sendToServer(Object message) {
+		CHANNEL.sendToServer(message);
 	}
 
 	private static void handlePlacerSelect(PlacerSelectPayload payload,
-		IPayloadContext context) {
-		context.enqueueWork(() -> {
-			Player player = context.player();
+		Supplier<NetworkEvent.Context> ctx) {
+		NetworkEvent.Context context = ctx.get();
+		context.setPacketHandled(true);
+		{
+			Player player = context.getSender();
+			if (player == null)
+				return;
 			for (var hand : new net.minecraft.world.InteractionHand[]{
 				net.minecraft.world.InteractionHand.MAIN_HAND,
 				net.minecraft.world.InteractionHand.OFF_HAND}) {
@@ -37,13 +61,17 @@ public final class ContourNetwork {
 					return; // invalid ids are rejected inside setShape
 				}
 			}
-		});
+		}
 	}
 
 	private static void handleSignText(SignTextPayload payload,
-		IPayloadContext context) {
-		context.enqueueWork(() -> {
-			Player player = context.player();
+		Supplier<NetworkEvent.Context> ctx) {
+		NetworkEvent.Context context = ctx.get();
+		context.setPacketHandled(true);
+		{
+			Player player = context.getSender();
+			if (player == null)
+				return;
 			BlockPos pos = payload.pos();
 			// reach + distance gate: the edit UI can only target a sign
 			// the player actually clicked
@@ -55,6 +83,6 @@ public final class ContourNetwork {
 			if (be.isFrozen())
 				return;
 			be.setLines(payload.lines().toArray(new String[0]));
-		});
+		}
 	}
 }

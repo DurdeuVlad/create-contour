@@ -20,8 +20,8 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.fml.loading.FMLEnvironment;
-import net.neoforged.api.distmarker.Dist;
+import net.minecraftforge.fml.loading.FMLEnvironment;
+import net.minecraftforge.api.distmarker.Dist;
 
 /**
  * Material sign: a 14x10 plate on any face - wall mount with a
@@ -125,7 +125,7 @@ public class ContourSignBlock extends ContourBlock {
 	 * write is server-validated by SignTextPayload.
 	 */
 	@Override
-	protected InteractionResult useWithoutItem(BlockState state, Level level,
+	public InteractionResult useWithoutItem(BlockState state, Level level,
 		BlockPos pos, Player player, BlockHitResult hit) {
 		if (player.isShiftKeyDown())
 			return InteractionResult.PASS;
