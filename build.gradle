@@ -139,6 +139,10 @@ sourceSets.test.runtimeClasspath += sourceSets.main.runtimeClasspath
 
 test {
     useJUnitPlatform()
+    testLogging {
+        exceptionFormat = 'full'
+        events 'failed'
+    }
 }
 
 tasks.named('processResources') {
