@@ -332,7 +332,12 @@ public class ContourLayersGameTests {
 			h.assertTrue(MaterialPolicy.paint(h.getLevel(), beOff, p6,
 					Blocks.OAK_PLANKS.defaultBlockState()), "config-off paint failed");
 			h.assertTrue(beOff.getPaidUnits() == 0,
-				"config-off minted credit");
+				"config-off minted credit: paid=" + beOff.getPaidUnits()
+					+ " material=" + beOff.getMaterial()
+					+ " consume=" + ContourConfig.consumeMaterial()
+					+ " layers=" + h.getBlockState(P).getValue(ContourLayersBlock.LAYERS)
+					+ " same=" + (beOff == h.getLevel().getBlockEntity(h.absolutePos(P)))
+					+ " frozen=" + beOff.isFrozen());
 			h.assertTrue(count(p6, Items.OAK_PLANKS) == 1,
 				"config-off consumed material");
 		} finally {
