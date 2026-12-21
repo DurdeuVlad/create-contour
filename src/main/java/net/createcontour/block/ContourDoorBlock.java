@@ -326,6 +326,9 @@ public class ContourDoorBlock extends ContourBlock {
 
 	@Override
 	public BlockState mirror(BlockState state, Mirror mirror) {
+		// Create asks for NONE on every plain contraption ride.
+		if (mirror == Mirror.NONE)
+			return state;
 		return rotate(state, mirror.getRotation(state.getValue(FACING)))
 			.setValue(HINGE, state.getValue(HINGE) == DoorHingeSide.LEFT
 				? DoorHingeSide.RIGHT : DoorHingeSide.LEFT);

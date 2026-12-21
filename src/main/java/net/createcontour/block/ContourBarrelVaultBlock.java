@@ -91,16 +91,6 @@ public class ContourBarrelVaultBlock extends ContourBlock {
 	}
 
 	@Override
-	public BlockState rotate(BlockState state, net.minecraft.world.level.block.Rotation rotation) {
-		return state.cycle(AXIS);
-	}
-
-	@Override
-	public BlockState mirror(BlockState state, net.minecraft.world.level.block.Mirror mirror) {
-		return state;
-	}
-
-	@Override
 	protected BlockState wrenchTarget(BlockState state, ContourBlockEntity be) {
 		if (state.getValue(AXIS) == Direction.Axis.Z)
 			return state.setValue(AXIS, Direction.Axis.X).setValue(HALF,

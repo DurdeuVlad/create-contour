@@ -7,8 +7,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Mirror;
-import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -72,20 +70,6 @@ public class ContourBeamBlock extends ContourBlock {
 	public BlockState getStateForPlacement(BlockPlaceContext ctx) {
 		return withWater(defaultBlockState().setValue(AXIS,
 			ctx.getClickedFace().getAxis()), ctx);
-	}
-
-	@Override
-	public BlockState rotate(BlockState state, Rotation rotation) {
-		Direction.Axis a = state.getValue(AXIS);
-		if (a == Direction.Axis.Y || rotation == Rotation.CLOCKWISE_180)
-			return state;
-		return state.setValue(AXIS,
-			a == Direction.Axis.X ? Direction.Axis.Z : Direction.Axis.X);
-	}
-
-	@Override
-	public BlockState mirror(BlockState state, Mirror mirror) {
-		return state;
 	}
 
 	@Override
