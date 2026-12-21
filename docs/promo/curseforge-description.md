@@ -1,30 +1,50 @@
-# CurseForge description (paste into the page body)
+![Create: Contour](https://media.forgecdn.net/attachments/2447/604/contour-banner-png.png)
 
-Images load from this repo's main branch, so they work only after this PR merges.
-Gallery: upload `out/gallery-1-title.png` to `out/gallery-5-placer.png` in that order
-(the first one is what the page slider shows first).
+**One block per shape. Every material in your pack.** Contour adds 114 shape blocks to Create, from stairs and vertical slabs to arches, domes, cornices and gothic windows. Place a shape, paint it with any full block, and it looks and collides like that block.
 
----
+## Why it belongs in your pack
 
-![Create: Contour](https://raw.githubusercontent.com/DurdeuVlad/create-contour/main/docs/promo/out/banner.png)
+*   **114 shapes, no registry bloat.** Each shape is one block that takes its look from the block you paint it with. Your players get stairs, slopes and arches in every stone, wood and metal from every mod in the pack, without thousands of extra block IDs.
+*   **Built on Create's own copycat system.** Shapes ride on contraptions and trains, the Create wrench rotates them, and Create schematics list the materials a build needs.
+*   **Works with other mods' blocks.** Any full cube block can be the paint, vanilla or modded. Blocks that cannot be used, such as ones with block entities, are refused without eating the item.
+*   **Nothing lost, nothing duplicated.** Breaking a painted shape gives back the blank shape and the material. Material credit survives saving, loading and schematics.
+*   **Tested in a big pack.** The release jar boots a dedicated server and joins a world in a 286-mod Rustic Craft 2 class pack.
+*   **MIT licensed.** Put it in any modpack, public or private.
 
-Create: Contour adds **114 Create-native shape blocks** that copy the material of any block you paint them with: stairs, slopes, arches, spheres, domes, cones, doors, catwalks and many more.
+## Features
 
-![Features](https://raw.githubusercontent.com/DurdeuVlad/create-contour/main/docs/promo/out/strip-features.png)
+*   **Place blank, paint after.** Shapes start blank. Use any full block on one to paint it.
+*   **The Contour Placer.** A place gun for shapes. Sneak and right-click to pick a shape on its back panel, left-click to place, right-click to swoop a placed shape back into blank ammo and refund its material.
+*   **Layers stack like snow.** Layers, half-layers and slices grow one step per click when the material matches.
+*   **Everything waterlogs.** Build piers, fountains and flooded ruins without air pockets.
+*   **Any orientation.** The wrench cycles a placed shape through every facing and half.
+*   **Painted cogwheels that turn.** The Contour Cogwheel is a real Create small cogwheel. Paint it any material and it still meshes, drives shafts and spins.
 
-- **Any block, any shape.** Paint a blank Contour shape with a full block and it renders and collides as that material.
-- **Contour Placer.** Pick the shape on its rear display, left-click to place, right-click to swoop a shape back into blank ammo and refund its material.
-- **Builder QoL.** Wrench cycles orientation, layers and slices stack like snow when the material matches, every shape waterlogs, doors pair and obey redstone.
-- **Create-integrated.** Contraption and schematic friendly, with mechanical-crafting recipes for every shape.
+## Create integration
 
-![How it works](https://raw.githubusercontent.com/DurdeuVlad/create-contour/main/docs/promo/out/strip-how-it-works.png)
+*   Works on contraptions and trains.
+*   Create schematics list the materials each shape needs, and paid material credit is kept when a schematic is saved and loaded.
+*   Every shape has a mechanical crafting recipe.
 
-1. Craft blank Contour shapes.
-2. Place one, then apply any full-cube block to paint it.
-3. Break it to get the blank shape back plus the material.
+## Every shape (114)
 
-![Requirements](https://raw.githubusercontent.com/DurdeuVlad/create-contour/main/docs/promo/out/strip-requirements.png)
+Arc Wall, Arch, Arrow Slit, Awning, Baluster, Balustrade, Barrel Vault, Beam, Board, Bollard, Bracket, Buffer, Bullnose, Button, Buttress, Byte, Byte Panel, Capital, Catwalk, Chain, Chimney, Coffer, Cone, Coping, Corner Slice, Corner Slope, Cornice, Crenellation, Cross, Cylinder, Dentil, Dome, Door, Elbow, Fence, Fence Gate, Finial, Flange, Flat Pane, Flying Buttress, Folding Door, Frame, Gothic Arch, Gutter, Half Layer, Half Panel, Half Slope, Half Timber, Handrail, I-Beam, Inner Slope, Iron Door, Iron Trapdoor, Keystone, Ladder, Lamp, Lancet, Lattice, Layers, Lever, Louver, Mullion, Newel, Notch, Oculus, Ogee, One-Way Glass, Palisade, Pane, Panel, Pedestal, Pediment, Pilaster, Pillar, Pilot, Pipe Cap, Portcullis, Post, Pressure Plate, Pyramid, Quarter Round, Quoin, Ridge, Rod, Rosette, Round Corner, Scaffold, Scotia, Semaphore, Sign, Sill, Slab, Slice, Sliding Door, Slope, Slope Layer, Smokestack, Spandrel, Sphere, Stair Corner, Stairs, Tee, Torch, Torus, Trapdoor, Trim, Truss, Tube, Valley, Vertical Slab, Vertical Stairs, Vertical Step, Wall and Wheel. Plus the decorative Cog and the working Contour Cogwheel.
 
-Minecraft 1.21.1, NeoForge 21.1.x, Create 6.0.x.
+## Requirements
 
-*Alpha: all 114 shapes are implemented and tested (144/144 GameTests, 318k+ render checks).*
+*   Minecraft 1.21.1
+*   NeoForge 21.1.x
+*   Create 6.0.x
+*   Install on both the client and the server.
+
+## Status
+
+Alpha. All 114 shapes are implemented and tested: 144 of 144 GameTests pass and over 318,000 render checks pass. Not yet tested end to end: two players on one server, long train journeys and a real schematicannon print. Planned: true multipart plates and kinetic or fluid disguises.
+
+Source: [GitHub](https://github.com/DurdeuVlad/create-contour) · Issues: [GitHub issues](https://github.com/DurdeuVlad/create-contour/issues)
+
+***
+
+Found a bug, or have an idea for this mod? Tell us in the [Dwurdy Workshop Discord](https://discord.gg/JEEffxDDMW), where we maintain it. Developers, testers, 3D modellers and 2D artists are welcome, and any help is appreciated.
+
+We also maintain: [Dawnmine](https://www.curseforge.com/minecraft/mc-mods/dawnmine), [Dungeon World](https://www.curseforge.com/minecraft/mc-mods/dungeon-world), [Dwurdy Sharks](https://www.curseforge.com/minecraft/mc-mods/dwurdy-sharks), [Gatehouse](https://www.curseforge.com/minecraft/mc-mods/gatehouse), [HeapHammer](https://www.curseforge.com/minecraft/mc-mods/heaphammer), [ItemGraph](https://www.curseforge.com/minecraft/mc-mods/itemgraph), [Lifepath](https://www.curseforge.com/minecraft/mc-mods/lifepath), [Straja](https://www.curseforge.com/minecraft/mc-mods/straja), [StoryNPCs](https://www.curseforge.com/minecraft/mc-mods/storynpcs).
