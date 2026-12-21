@@ -4,6 +4,11 @@ import com.mojang.math.Axis;
 import net.createcontour.block.ContourSignBlock;
 import net.createcontour.blockentity.ContourSignBlockEntity;
 import net.minecraft.client.gui.Font;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.network.chat.Style;
+import net.minecraft.util.FastColor;
+import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
@@ -28,6 +33,31 @@ public class ContourSignRenderer
 		font = ctx.getFont();
 	}
 
+	/** The dye's colour, or whichever of dark and light reads better. */
+	private static int textColor(ContourSignBlockEntity be) {
+		if (be.getColor() != null)
+			return be.getColor() == DyeColor.BLACK ? 0xFF202020
+				: 0xFF000000 | be.getColor().getTextColor();
+		int paint = be.getMaterial().getMapColor(be.getLevel(),
+			be.getBlockPos()).col;
+		return brightness(paint) < 95 ? 0xFFE8E8E8 : 0xFF202020;
+	}
+
+	private static int outlineFor(int color) {
+		if (brightness(color) < 60)
+			return 0xFFF0EBCC; // vanilla's halo for black glowing text
+		return 0xFF000000 | FastColor.ARGB32.color(0,
+			FastColor.ARGB32.red(color) * 2 / 5,
+			FastColor.ARGB32.green(color) * 2 / 5,
+			FastColor.ARGB32.blue(color) * 2 / 5);
+	}
+
+	private static int brightness(int rgb) {
+		return (FastColor.ARGB32.red(rgb) * 299
+			+ FastColor.ARGB32.green(rgb) * 587
+			+ FastColor.ARGB32.blue(rgb) * 114) / 1000;
+	}
+
 	@Override
 	public void render(ContourSignBlockEntity be, float partial, PoseStack pose,
 		MultiBufferSource buffer, int light, int overlay) {
@@ -43,6 +73,7 @@ public class ContourSignRenderer
 			return;
 		float scale = Math.min(BASE_SCALE, 14f / 16f / maxW);
 
+		int color = textColor(be);
 		pose.pushPose();
 		switch (f) {
 			case NORTH -> {
@@ -75,10 +106,15 @@ public class ContourSignRenderer
 			String line = be.getLine(i);
 			if (line.isEmpty())
 				continue;
-			font.drawInBatch(line, -font.width(line) / 2f,
-				-18f + i * 9f, 0xFF202020, false,
-				pose.last().pose(), buffer, Font.DisplayMode.POLYGON_OFFSET,
-				0, light);
+			float x = -font.width(line) / 2f, y = -18f + i * 9f;
+			if (be.isGlowing())
+				font.drawInBatch8xOutline(FormattedCharSequence.forward(line,
+					Style.EMPTY), x, y, color, outlineFor(color),
+					pose.last().pose(), buffer, LightTexture.FULL_BRIGHT);
+			else
+				font.drawInBatch(line, x, y, color, false,
+					pose.last().pose(), buffer,
+					Font.DisplayMode.POLYGON_OFFSET, 0, light);
 		}
 		pose.popPose();
 	}

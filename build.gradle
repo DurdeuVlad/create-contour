@@ -66,6 +66,8 @@ neoForge {
             client()
             gameDirectory = project.file('run-toolshots')
             systemProperty 'create_contour.toolShots', 'true'
+            systemProperty 'create_contour.toolShots.from',
+                providers.gradleProperty('shotsFrom').getOrElse('0')
             programArguments.addAll '--width', '1280', '--height', '720'
         }
         // QA variant with issue-#19 edge blending disabled (fixed-camera

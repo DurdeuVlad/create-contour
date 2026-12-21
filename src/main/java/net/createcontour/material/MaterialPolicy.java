@@ -163,7 +163,7 @@ public final class MaterialPolicy {
 		if (level == null || level.isClientSide || be == null || be.isFrozen())
 			return false;
 		if (requested == null
-			|| !MaterialSafety.isAccepted(MaterialSafety.normalize(requested)))
+			|| !MaterialSafety.isPaintable(MaterialSafety.normalize(requested)))
 			return false;
 		BlockState sanitized = MaterialSafety.sanitize(requested);
 		BlockState old = be.getMaterial();

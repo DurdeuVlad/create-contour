@@ -161,7 +161,7 @@ public class ContourBlockItem extends BlockItem {
 					return look;
 			}
 			BlockState norm = MaterialSafety.normalize(target);
-			return MaterialSafety.isAccepted(norm) ? norm : null;
+			return MaterialSafety.isPaintable(norm) ? norm : null;
 		}
 	}
 
@@ -237,7 +237,7 @@ public class ContourBlockItem extends BlockItem {
 				return look;
 		}
 		BlockState norm = MaterialSafety.normalize(clicked);
-		return MaterialSafety.isAccepted(norm) ? norm : null;
+		return MaterialSafety.isPaintable(norm) ? norm : null;
 	}
 
 	/**

@@ -69,7 +69,7 @@ public class ContourTextureGunItem extends Item {
 		if (!(state.getBlock().asItem() instanceof BlockItem bi))
 			return null;
 		Block b = bi.getBlock();
-		return MaterialSafety.isAccepted(
+		return MaterialSafety.isPaintable(
 			MaterialSafety.normalize(b.defaultBlockState())) ? b : null;
 	}
 

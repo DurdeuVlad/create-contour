@@ -81,7 +81,7 @@ public abstract class ContourBlock extends WaterloggedCopycatBlock
 		if (!(pItem.getItem() instanceof BlockItem blockItem))
 			return null;
 		BlockState candidate = blockItem.getBlock().defaultBlockState();
-		return MaterialSafety.isAccepted(candidate) ? candidate : null;
+		return MaterialSafety.isPaintable(candidate) ? candidate : null;
 	}
 
 	/**
@@ -343,7 +343,9 @@ public abstract class ContourBlock extends WaterloggedCopycatBlock
 	protected ItemInteractionResult hostPaintItemOn(ItemStack stack,
 		BlockState state, Level level, BlockPos pos, Player player,
 		InteractionHand hand, BlockHitResult hit) {
-		if (stack.getItem() instanceof ContourBlockItem)
+		// Vanilla only checks this for placing, not for clicking a block.
+		if (stack.getItem() instanceof ContourBlockItem
+			|| !player.mayUseItemAt(pos, hit.getDirection(), stack))
 			return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
 		if (!level.isClientSide) {
 			BlockState accepted = getAcceptedBlockState(level, pos, stack, hit.getDirection());
@@ -421,7 +423,8 @@ public abstract class ContourBlock extends WaterloggedCopycatBlock
 	protected ItemInteractionResult useBoardOccupantItemOn(ItemStack stack,
 		BlockState state, Level level, BlockPos pos, Player player,
 		InteractionHand hand, BlockHitResult hit) {
-		if (!(level.getBlockEntity(pos) instanceof ContourBlockEntity be))
+		if (!(level.getBlockEntity(pos) instanceof ContourBlockEntity be)
+			|| !player.mayUseItemAt(pos, hit.getDirection(), stack))
 			return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
 		Vec3 local = hit.getLocation()
 			.subtract(Vec3.atLowerCornerOf(pos));
@@ -463,6 +466,8 @@ public abstract class ContourBlock extends WaterloggedCopycatBlock
 	private ItemInteractionResult paintOccupantAt(ContourBlockEntity be,
 		int idx, ItemStack stack, Level level, BlockPos pos, Player player,
 		Direction face) {
+		if (!player.mayUseItemAt(pos, face, stack))
+			return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
 		if (level.isClientSide)
 			return getAcceptedBlockState(level, pos, stack, face) != null
 				? ItemInteractionResult.sidedSuccess(true)
