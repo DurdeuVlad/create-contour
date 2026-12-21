@@ -40,7 +40,7 @@ public class ContourFoldingDoorBlock extends ContourDoorBlock {
 		Direction side = openSide(f, state.getValue(HINGE));
 		boolean westOrNorth = side == Direction.WEST || side == Direction.NORTH;
 		return List.of(switch (f.getAxis()) {
-			case Direction.Axis.Z -> westOrNorth
+			case Z -> westOrNorth
 				? new float[]{0, 0, f == Direction.NORTH ? 0 : 10, 8, 16,
 					f == Direction.NORTH ? 6 : 16}
 				: new float[]{8, 0, f == Direction.NORTH ? 0 : 10, 16, 16,

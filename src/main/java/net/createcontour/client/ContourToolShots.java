@@ -88,8 +88,7 @@ public final class ContourToolShots {
 			new WorldOptions(36L, false, false),
 			ra -> ra.registryOrThrow(Registries.WORLD_PRESET)
 				.getHolderOrThrow(WorldPresets.FLAT).value()
-				.createWorldDimensions(),
-			event.getScreen());
+				.createWorldDimensions());
 	}
 
 	/** Wall-clock watchdog: a capture run must never hang CI. */

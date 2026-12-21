@@ -66,21 +66,35 @@ public final class PlacementPreviewRenderer {
 	 * outline drawn afterwards are never occluded by the translucent
 	 * volume itself.
 	 */
-	private static final RenderType GHOST_FILL = RenderType.create(
-		"create_contour_ghost_fill",
-		DefaultVertexFormat.POSITION_COLOR,
-		VertexFormat.Mode.QUADS,
-		1536,
-		false,
-		true,
-		RenderType.CompositeState.builder()
-			.setShaderState(RenderStateShard.POSITION_COLOR_SHADER)
-			.setLayeringState(RenderStateShard.VIEW_OFFSET_Z_LAYERING)
-			.setTransparencyState(
-				RenderStateShard.TRANSLUCENT_TRANSPARENCY)
-			.setWriteMaskState(RenderStateShard.COLOR_WRITE)
-			.setCullState(RenderStateShard.NO_CULL)
-			.createCompositeState(false));
+	private static final RenderType GHOST_FILL = GhostTypes.GHOST_FILL;
+
+	/**
+	 * 1.20.1 keeps the RenderStateShard constants protected (1.21 made
+	 * them public); a RenderType subclass is the usual way to reach them.
+	 * Never instantiated.
+	 */
+	private static final class GhostTypes extends RenderType {
+		private GhostTypes() {
+			super("", DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS,
+				0, false, false, () -> {}, () -> {});
+		}
+
+		static final RenderType GHOST_FILL = RenderType.create(
+			"create_contour_ghost_fill",
+			DefaultVertexFormat.POSITION_COLOR,
+			VertexFormat.Mode.QUADS,
+			1536,
+			false,
+			true,
+			RenderType.CompositeState.builder()
+				.setShaderState(RenderStateShard.POSITION_COLOR_SHADER)
+				.setLayeringState(RenderStateShard.VIEW_OFFSET_Z_LAYERING)
+				.setTransparencyState(
+					RenderStateShard.TRANSLUCENT_TRANSPARENCY)
+				.setWriteMaskState(RenderStateShard.COLOR_WRITE)
+				.setCullState(RenderStateShard.NO_CULL)
+				.createCompositeState(false));
+	}
 
 	private PlacementPreviewRenderer() {
 	}

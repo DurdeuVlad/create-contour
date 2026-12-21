@@ -1059,9 +1059,8 @@ public final class ContourClient {
 
 	private static ContourBlockEntity cbeAt(
 		net.minecraft.world.level.Level level, BlockPos pos) {
-		var be = level.getChunkAt(pos) instanceof
-			net.minecraft.world.level.chunk.LevelChunk lc
-			? lc.getBlockEntity(pos,
+		var be = level.getChunkAt(pos) != null
+			? level.getChunkAt(pos).getBlockEntity(pos,
 				net.minecraft.world.level.chunk.LevelChunk.EntityCreationType.IMMEDIATE)
 			: level.getBlockEntity(pos);
 		return be instanceof ContourBlockEntity cbe ? cbe : null;
@@ -1296,8 +1295,8 @@ public final class ContourClient {
 				|| shapes[i] == ContourRegistries.CONTOUR_PANE.get()
 				|| shapes[i] == ContourRegistries.CONTOUR_FENCE.get())
 				level.setBlock(pos.east(), s, 3);
-			var be = level.getChunkAt(pos) instanceof net.minecraft.world.level.chunk.LevelChunk lc
-				? lc.getBlockEntity(pos, net.minecraft.world.level.chunk.LevelChunk.EntityCreationType.IMMEDIATE)
+			var be = level.getChunkAt(pos) != null
+			? level.getChunkAt(pos).getBlockEntity(pos, net.minecraft.world.level.chunk.LevelChunk.EntityCreationType.IMMEDIATE)
 				: level.getBlockEntity(pos);
 			if (be instanceof ContourBlockEntity cbe)
 				cbe.applyPayload(mats[i % mats.length], 1, Direction.NORTH, false);
@@ -1511,9 +1510,8 @@ public final class ContourClient {
 		// just-placed BE on the integrated server (returned null in QA,
 		// so the paint payload silently never applied - the cog stayed
 		// on the copycat default material).
-		var cogBe = level.getChunkAt(g) instanceof
-			net.minecraft.world.level.chunk.LevelChunk lc
-			? lc.getBlockEntity(g,
+		var cogBe = level.getChunkAt(g) != null
+			? level.getChunkAt(g).getBlockEntity(g,
 				net.minecraft.world.level.chunk.LevelChunk.EntityCreationType
 					.IMMEDIATE)
 			: level.getBlockEntity(g);
@@ -1904,28 +1902,28 @@ public final class ContourClient {
 				var level = mc.level;
 				var be = (ContourBlockEntity) level.getBlockEntity(QA_SYNC_POS);
 				var provider = level.registryAccess();
-				var snapshot = be.saveWithFullMetadata(provider);
+				var snapshot = be.saveWithFullMetadata();
 				try {
-					var glow = be.saveWithFullMetadata(provider);
+					var glow = be.saveWithFullMetadata();
 					var glowMat = new net.minecraft.nbt.CompoundTag();
 					glowMat.putString("Name", "minecraft:glowstone");
 					glow.put("Material", glowMat);
 					glow.putInt("PaidUnits", 1);
-					be.handleUpdateTag(glow, provider);
+					be.handleUpdateTag(glow);
 					if (be.getMaterial().getBlock()
 						!= net.minecraft.world.level.block.Blocks.GLOWSTONE)
 						return false;
 					if (level.getBlockState(QA_SYNC_POS).getLightEmission(level, QA_SYNC_POS) != 15)
 						return false;
-					var stone = be.saveWithFullMetadata(provider);
+					var stone = be.saveWithFullMetadata();
 					var stoneMat = new net.minecraft.nbt.CompoundTag();
 					stoneMat.putString("Name", "minecraft:stone");
 					stone.put("Material", stoneMat);
 					stone.putInt("PaidUnits", 0);
-					be.handleUpdateTag(stone, provider);
+					be.handleUpdateTag(stone);
 					return level.getBlockState(QA_SYNC_POS).getLightEmission(level, QA_SYNC_POS) == 0;
 				} finally {
-					be.handleUpdateTag(snapshot, provider);
+					be.handleUpdateTag(snapshot);
 				}
 			});
 			// items: painted payload resolves a bound painted model

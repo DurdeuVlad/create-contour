@@ -89,7 +89,7 @@ public class ContourPressurePlateBlock extends ContourBlock {
 	}
 
 	@Override
-	protected void entityInside(BlockState state, Level level, BlockPos pos,
+	public void entityInside(BlockState state, Level level, BlockPos pos,
 		Entity entity) {
 		if (!level.isClientSide && !state.getValue(POWERED))
 			setPowered(level, pos, state, true);

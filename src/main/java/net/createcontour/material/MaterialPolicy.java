@@ -121,10 +121,10 @@ public final class MaterialPolicy {
 			// incompatible/modified slot is never overwritten.
 			var inv = r.player.getInventory();
 			ItemStack current = inv.getItem(f.slot());
-			int limit = inv.getMaxStackSize(remaining);
+			int limit = Math.min(inv.getMaxStackSize(), remaining.getMaxStackSize());
 			if (current.isEmpty()) {
 				inv.setItem(f.slot(), remaining.split(limit));
-			} else if (ItemStack.isSameItemSameComponents(current, remaining)) {
+			} else if (ItemStack.isSameItemSameTags(current, remaining)) {
 				int space = limit - current.getCount();
 				if (space > 0)
 					current.grow(remaining.split(space).getCount());

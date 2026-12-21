@@ -53,6 +53,6 @@ public final class ContourToolAnimation {
 		if (mc.level == null)
 			return 0f;
 		return mc.level.getGameTime()
-			+ mc.getTimer().getGameTimeDeltaPartialTick(true);
+			+ mc.getFrameTime();
 	}
 }

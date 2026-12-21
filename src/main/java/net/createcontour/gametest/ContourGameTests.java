@@ -175,11 +175,11 @@ public class ContourGameTests {
 			.setValue(BlockStateProperties.AXIS, Direction.Axis.X);
 		be.applyPayload(log, 1, Direction.EAST, true);
 		var provider = h.getLevel().registryAccess();
-		CompoundTag tag = be.saveWithFullMetadata(provider);
+		CompoundTag tag = be.saveWithFullMetadata();
 		h.assertTrue(tag.getInt("ContourVersion") == ContourBlockEntity.SCHEMA_VERSION, "version");
 		ContourBlockEntity be2 = new ContourBlockEntity(P,
 			ContourRegistries.CONTOUR_SLAB.get().defaultBlockState());
-		be2.loadWithComponents(tag, provider);
+		be2.load(tag);
 		h.assertTrue(be2.getMaterial().getValue(BlockStateProperties.AXIS) == Direction.Axis.X,
 			"material axis lost");
 		h.assertTrue(be2.getPaidUnits() == 1 && be2.getFacing() == Direction.EAST && be2.isTop(),
@@ -193,7 +193,7 @@ public class ContourGameTests {
 		bad.putInt("PaidUnits", 7);
 		ContourBlockEntity be3 = new ContourBlockEntity(P,
 			ContourRegistries.CONTOUR_SLAB.get().defaultBlockState());
-		be3.loadWithComponents(bad, provider);
+		be3.load(bad);
 		h.assertTrue(MaterialSafety.isNeutral(be3.getMaterial()) && be3.getPaidUnits() == 0,
 			"invalid material not neutralized");
 
@@ -202,7 +202,7 @@ public class ContourGameTests {
 		v0.put("Material", net.minecraft.nbt.NbtUtils.writeBlockState(log));
 		ContourBlockEntity be4 = new ContourBlockEntity(P,
 			ContourRegistries.CONTOUR_SLAB.get().defaultBlockState());
-		be4.loadWithComponents(v0, provider);
+		be4.load(v0);
 		h.assertTrue(be4.getMaterial().getBlock() == Blocks.OAK_LOG && be4.getPaidUnits() == 0,
 			"v0 migration failed");
 
@@ -213,15 +213,15 @@ public class ContourGameTests {
 		future.putString("FutureField", "keepme");
 		ContourBlockEntity be5 = new ContourBlockEntity(P,
 			ContourRegistries.CONTOUR_SLAB.get().defaultBlockState());
-		be5.loadWithComponents(future, provider);
+		be5.load(future);
 		h.assertTrue(be5.isFrozen(), "v99 not frozen");
 		// future tag over a PAINTED BE: raw preserved, operational view reset
 		be.applyPayload(Blocks.GLOWSTONE.defaultBlockState(), 1, Direction.NORTH, false);
-		be.loadWithComponents(future, provider);
+		be.load(future);
 		h.assertTrue(be.isFrozen() && MaterialSafety.isNeutral(be.getMaterial())
 			&& be.getPaidUnits() == 0 && be.getFacing() == Direction.NORTH
 			&& !be.isTop(), "frozen keeps stale paint");
-		h.assertTrue(be.saveWithFullMetadata(provider).equals(future),
+		h.assertTrue(be.saveWithFullMetadata().equals(future),
 			"raw future compound not fully retained");
 		// paid clamp uses a FRESH unfrozen BE at a DIFFERENT pos (the frozen
 		// one at P refuses applyPayload by design)
@@ -231,11 +231,11 @@ public class ContourGameTests {
 			.getBlockEntity(h.absolutePos(other));
 		clamp.applyPayload(Blocks.STONE.defaultBlockState(), 7, Direction.NORTH, false);
 		h.assertTrue(clamp.getPaidUnits() == 1, "paid clamp != hostUnits 1");
-		CompoundTag saved = be5.saveWithFullMetadata(provider);
+		CompoundTag saved = be5.saveWithFullMetadata();
 		h.assertTrue(saved.getInt("ContourVersion") == 99
 			&& "keepme".equals(saved.getString("FutureField")), "raw future payload lost");
 		CompoundTag safe = new CompoundTag();
-		be5.writeSafe(safe, provider);
+		be5.writeSafe(safe);
 		h.assertTrue(safe.getInt("PaidUnits") == 0 && !safe.contains("Item"),
 			"writeSafe leaked credit/item");
 
@@ -245,7 +245,7 @@ public class ContourGameTests {
 		be.applyPayload(log, Integer.MAX_VALUE, Direction.NORTH, false);
 		h.assertTrue(MaterialSafety.isNeutral(be.getMaterial())
 			&& be.getPaidUnits() == 0
-			&& be.saveWithFullMetadata(provider).equals(future),
+			&& be.saveWithFullMetadata().equals(future),
 			"frozen accepted mutation");
 		h.succeed();
 	}
@@ -925,7 +925,7 @@ public class ContourGameTests {
 		net.createcontour.material.MaterialPolicy.refund(res);
 		ItemStack back = p.getInventory().getItem(20);
 		h.assertTrue(back.getCount() == 1
-			&& ItemStack.isSameItemSameComponents(back, expected),
+			&& ItemStack.isSameItemSameTags(back, expected),
 			"origin slot not restored exactly");
 		for (int i = 0; i < 20; i++)
 			h.assertTrue(p.getInventory().getItem(i).isEmpty(),
@@ -941,7 +941,7 @@ public class ContourGameTests {
 		h.assertTrue(p2.getOffhandItem().isEmpty(), "offhand not taken");
 		net.createcontour.material.MaterialPolicy.refund(res2);
 		h.assertTrue(p2.getOffhandItem().getCount() == 1
-			&& ItemStack.isSameItemSameComponents(p2.getOffhandItem(), expected2),
+			&& ItemStack.isSameItemSameTags(p2.getOffhandItem(), expected2),
 			"offhand refund not restored exactly");
 		for (int i = 0; i < 36; i++)
 			h.assertTrue(p2.getInventory().getItem(i).isEmpty(),
@@ -965,7 +965,7 @@ public class ContourGameTests {
 			"refund overwrote mutated slot");
 		boolean namedBack = false;
 		for (int i = 0; i < 36; i++)
-			if (ItemStack.isSameItemSameComponents(p3.getInventory().getItem(i), expected3))
+			if (ItemStack.isSameItemSameTags(p3.getInventory().getItem(i), expected3))
 				namedBack = true;
 		h.assertTrue(namedBack && p3.getInventory().countItem(Items.STONE) == 1,
 			"named fragment lost");
@@ -986,7 +986,7 @@ public class ContourGameTests {
 		ghost.setHoverName(Component.literal("other"));
 		p4.getInventory().setItem(20, ghost);
 		net.createcontour.material.MaterialPolicy.refund(res4);
-		h.assertTrue(ItemStack.isSameItemSameComponents(
+		h.assertTrue(ItemStack.isSameItemSameTags(
 				p4.getInventory().getItem(20), expected4)
 				&& p4.getInventory().getItem(20).getCount() == 1,
 			"empty-mutated origin minted wrong item");
@@ -1004,7 +1004,7 @@ public class ContourGameTests {
 		ghost5.setHoverName(Component.literal("wrong"));
 		p5.getInventory().setItem(20, ghost5);
 		net.createcontour.material.MaterialPolicy.refund(res5);
-		h.assertTrue(ItemStack.isSameItemSameComponents(
+		h.assertTrue(ItemStack.isSameItemSameTags(
 				p5.getInventory().getItem(20), expected5)
 				&& p5.getInventory().getItem(20).getCount() == 1,
 			"empty-mutated origin kept wrong name");

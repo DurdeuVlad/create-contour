@@ -66,6 +66,9 @@ public final class ContourPlacerScreen extends Screen {
 
 	@Override
 	public void render(GuiGraphics gg, int mouseX, int mouseY, float partial) {
+		// 1.20.1 Screen.render does not draw the background itself
+		// (1.20.2+ does), so dim the world first like main's build.
+		renderBackground(gg);
 		super.render(gg, mouseX, mouseY, partial);
 		gg.fill(left, top, left + PANEL_W, top + PANEL_H, 0xF0181820);
 		gg.renderOutline(left, top, PANEL_W, PANEL_H, 0xFF9090A8);
@@ -124,12 +127,12 @@ public final class ContourPlacerScreen extends Screen {
 	}
 
 	@Override
-	public boolean mouseScrolled(double mx, double my, double sx, double sy) {
+	public boolean mouseScrolled(double mx, double my, double sy) {
 		if (maxScroll() > 0) {
 			scroll = Math.max(0, Math.min(maxScroll(), scroll - (int) Math.signum(sy)));
 			return true;
 		}
-		return super.mouseScrolled(mx, my, sx, sy);
+		return super.mouseScrolled(mx, my, sy);
 	}
 
 	@Override

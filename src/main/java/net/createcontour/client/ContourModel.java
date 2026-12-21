@@ -232,8 +232,8 @@ public abstract class ContourModel extends CopycatModel {
 			if (state == null)
 				return neutralQuads(side);
 			ModelData safe = data == null ? ModelData.EMPTY : data;
-			ModelData wrapped = safe.get(WRAPPED_PROPERTY) instanceof ModelData w
-				? w : ModelData.EMPTY;
+			ModelData wrapped = safe.get(WRAPPED_PROPERTY) != null
+				? safe.get(WRAPPED_PROPERTY) : ModelData.EMPTY;
 			if (wrapped.getProperties().isEmpty()) {
 				BlockState material = materialFromData(safe);
 				// Issue #19: blended faces depend on the neighbor cells,
@@ -383,7 +383,8 @@ public abstract class ContourModel extends CopycatModel {
 			// shape's footprint (byte octants, panel slots, pane sheets,
 			// board shells - issue #22's unified list decodes each kind's
 			// own boxes).
-			ModelData nd = level.getModelData(np);
+			ModelData nd = level.getModelDataManager() == null ? null
+				: level.getModelDataManager().getAt(np);
 			if (nd == null)
 				return false;
 			List<ContourBlockEntity.Occupant> extras =
@@ -416,7 +417,7 @@ public abstract class ContourModel extends CopycatModel {
 		BlockState state, RandomSource rand, ModelData data) {
 		BlockState material = materialFromData(data);
 		ModelData wrapped = data != null
-			&& data.get(WRAPPED_PROPERTY) instanceof ModelData w ? w : ModelData.EMPTY;
+			&& data.get(WRAPPED_PROPERTY) != null ? data.get(WRAPPED_PROPERTY) : ModelData.EMPTY;
 		if (material != null) {
 			try {
 				return Minecraft.getInstance().getBlockRenderer()
