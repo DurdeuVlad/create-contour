@@ -92,7 +92,7 @@ public class ContourTextureGunGameTests {
 	public void textureGunPaintsAndRefunds(GameTestHelper h) {
 		boolean was = ContourConfig.consumeMaterial();
 		try {
-			ContourConfig.CONSUME_MATERIAL.set(true);
+			ContourConfig.setConsumeMaterialForTests(true);
 			ItemStack g = gun();
 			Player p = holder(h, g, GameType.SURVIVAL);
 			ContourBlockEntity be = slab(h, P);
@@ -119,7 +119,7 @@ public class ContourTextureGunGameTests {
 			h.assertTrue(p.getMainHandItem().getItem()
 				instanceof ContourTextureGunItem, "gun left the hand");
 		} finally {
-			ContourConfig.CONSUME_MATERIAL.set(was);
+			ContourConfig.setConsumeMaterialForTests(was);
 		}
 		h.succeed();
 	}

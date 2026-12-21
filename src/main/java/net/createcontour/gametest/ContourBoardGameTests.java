@@ -72,7 +72,7 @@ public class ContourBoardGameTests {
 	public void boardMultiFacePlacement(GameTestHelper h) {
 		boolean wasConsume = ContourConfig.consumeMaterial();
 		try {
-			ContourConfig.CONSUME_MATERIAL.set(true);
+			ContourConfig.setConsumeMaterialForTests(true);
 			// registry + datapack surface
 			h.assertTrue(ContourRegistries.CONTOUR_BOARD.get() != null
 				&& ContourRegistries.CONTOUR_BOARD_ITEM.get() != null,
@@ -176,7 +176,7 @@ public class ContourBoardGameTests {
 				"adjacent fallback did not hug the clicked surface: " + adj);
 			h.succeed();
 		} finally {
-			ContourConfig.CONSUME_MATERIAL.set(wasConsume);
+			ContourConfig.setConsumeMaterialForTests(wasConsume);
 		}
 	}
 
@@ -186,7 +186,7 @@ public class ContourBoardGameTests {
 	public void boardPaintAndDropsIndependent(GameTestHelper h) {
 		boolean wasConsume = ContourConfig.consumeMaterial();
 		try {
-			ContourConfig.CONSUME_MATERIAL.set(true);
+			ContourConfig.setConsumeMaterialForTests(true);
 			BlockState host = faces(Direction.NORTH, Direction.SOUTH);
 			ContourBlockEntity be = be(h, P, host);
 			h.assertTrue(be.addBoardOccupant(Direction.NORTH.ordinal(),
@@ -266,7 +266,7 @@ public class ContourBoardGameTests {
 					+ " dirt=" + dirt);
 			h.succeed();
 		} finally {
-			ContourConfig.CONSUME_MATERIAL.set(wasConsume);
+			ContourConfig.setConsumeMaterialForTests(wasConsume);
 		}
 	}
 
@@ -326,7 +326,7 @@ public class ContourBoardGameTests {
 	public void boardWriteSafeRoundTrip(GameTestHelper h) {
 		boolean wasConsume = ContourConfig.consumeMaterial();
 		try {
-			ContourConfig.CONSUME_MATERIAL.set(true);
+			ContourConfig.setConsumeMaterialForTests(true);
 			BlockState host = faces(Direction.DOWN, Direction.NORTH,
 				Direction.UP);
 			ContourBlockEntity be = be(h, P, host);
@@ -413,7 +413,7 @@ public class ContourBoardGameTests {
 				"malformed board records were trusted");
 			h.succeed();
 		} finally {
-			ContourConfig.CONSUME_MATERIAL.set(wasConsume);
+			ContourConfig.setConsumeMaterialForTests(wasConsume);
 		}
 	}
 
@@ -423,7 +423,7 @@ public class ContourBoardGameTests {
 	public void boardWrenchRemovesFaces(GameTestHelper h) {
 		boolean wasConsume = ContourConfig.consumeMaterial();
 		try {
-			ContourConfig.CONSUME_MATERIAL.set(true);
+			ContourConfig.setConsumeMaterialForTests(true);
 			BlockState host = faces(Direction.NORTH, Direction.SOUTH,
 				Direction.UP);
 			ContourBlockEntity be = be(h, P, host);
@@ -480,7 +480,7 @@ public class ContourBoardGameTests {
 				"last-face pickup refunds wrong");
 			h.succeed();
 		} finally {
-			ContourConfig.CONSUME_MATERIAL.set(wasConsume);
+			ContourConfig.setConsumeMaterialForTests(wasConsume);
 		}
 	}
 }

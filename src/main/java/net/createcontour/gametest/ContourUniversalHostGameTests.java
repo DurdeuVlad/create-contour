@@ -68,7 +68,7 @@ public class ContourUniversalHostGameTests {
 	public void bytePlusPanelCoResidence(GameTestHelper h) {
 		boolean wasConsume = ContourConfig.consumeMaterial();
 		try {
-			ContourConfig.CONSUME_MATERIAL.set(true);
+			ContourConfig.setConsumeMaterialForTests(true);
 			ContourBlockEntity be = be(h, P,
 				byteHost(ContourByteBlock.Octant.X0Y0Z0));
 			be.applyPayload(Blocks.DIRT.defaultBlockState(), 1,
@@ -103,7 +103,7 @@ public class ContourUniversalHostGameTests {
 				"rejected merge mutated the occupant list");
 			h.succeed();
 		} finally {
-			ContourConfig.CONSUME_MATERIAL.set(wasConsume);
+			ContourConfig.setConsumeMaterialForTests(wasConsume);
 		}
 	}
 
@@ -113,7 +113,7 @@ public class ContourUniversalHostGameTests {
 	public void bytePlusBoardCoResidence(GameTestHelper h) {
 		boolean wasConsume = ContourConfig.consumeMaterial();
 		try {
-			ContourConfig.CONSUME_MATERIAL.set(true);
+			ContourConfig.setConsumeMaterialForTests(true);
 			ContourBlockEntity be = be(h, P,
 				byteHost(ContourByteBlock.Octant.X0Y0Z0));
 			be.applyPayload(Blocks.DIRT.defaultBlockState(), 1,
@@ -152,7 +152,7 @@ public class ContourUniversalHostGameTests {
 				"board shells not counted as occupants");
 			h.succeed();
 		} finally {
-			ContourConfig.CONSUME_MATERIAL.set(wasConsume);
+			ContourConfig.setConsumeMaterialForTests(wasConsume);
 		}
 	}
 
@@ -162,7 +162,7 @@ public class ContourUniversalHostGameTests {
 	public void panelPlusBoardCoResidence(GameTestHelper h) {
 		boolean wasConsume = ContourConfig.consumeMaterial();
 		try {
-			ContourConfig.CONSUME_MATERIAL.set(true);
+			ContourConfig.setConsumeMaterialForTests(true);
 			// host: byte_panel plate on UP quadrant 0 (y15..16 x0..8 z0..8)
 			BlockState host = ContourRegistries.CONTOUR_BYTE_PANEL.get()
 				.defaultBlockState()
@@ -191,7 +191,7 @@ public class ContourUniversalHostGameTests {
 				"co-resident occupants miscounted");
 			h.succeed();
 		} finally {
-			ContourConfig.CONSUME_MATERIAL.set(wasConsume);
+			ContourConfig.setConsumeMaterialForTests(wasConsume);
 		}
 	}
 
@@ -201,7 +201,7 @@ public class ContourUniversalHostGameTests {
 	public void geometricOverlapRejected(GameTestHelper h) {
 		boolean wasConsume = ContourConfig.consumeMaterial();
 		try {
-			ContourConfig.CONSUME_MATERIAL.set(true);
+			ContourConfig.setConsumeMaterialForTests(true);
 			ContourBlockEntity be = be(h, P,
 				byteHost(ContourByteBlock.Octant.X0Y0Z0));
 			// Board shells are full-face 1px sheets; octant X0Y0Z0
@@ -231,7 +231,7 @@ public class ContourUniversalHostGameTests {
 				"pane plane accepted inside byte host");
 			h.succeed();
 		} finally {
-			ContourConfig.CONSUME_MATERIAL.set(wasConsume);
+			ContourConfig.setConsumeMaterialForTests(wasConsume);
 		}
 	}
 
@@ -241,7 +241,7 @@ public class ContourUniversalHostGameTests {
 	public void legacyNbtMigration(GameTestHelper h) {
 		boolean wasConsume = ContourConfig.consumeMaterial();
 		try {
-			ContourConfig.CONSUME_MATERIAL.set(true);
+			ContourConfig.setConsumeMaterialForTests(true);
 			BlockState host = byteHost(ContourByteBlock.Octant.X0Y0Z0);
 			ContourBlockEntity be = be(h, P, host);
 			// A pre-issue-#22 save: per-channel keys, no "Occupants" list.
@@ -289,7 +289,7 @@ public class ContourUniversalHostGameTests {
 				"resave re-emitted legacy keys");
 			h.succeed();
 		} finally {
-			ContourConfig.CONSUME_MATERIAL.set(wasConsume);
+			ContourConfig.setConsumeMaterialForTests(wasConsume);
 		}
 	}
 
@@ -299,7 +299,7 @@ public class ContourUniversalHostGameTests {
 	public void unifiedDropsMultiKind(GameTestHelper h) {
 		boolean wasConsume = ContourConfig.consumeMaterial();
 		try {
-			ContourConfig.CONSUME_MATERIAL.set(true);
+			ContourConfig.setConsumeMaterialForTests(true);
 			ContourBlockEntity be = be(h, P,
 				byteHost(ContourByteBlock.Octant.X0Y0Z0));
 			be.applyPayload(Blocks.DIRT.defaultBlockState(), 1,
@@ -368,7 +368,7 @@ public class ContourUniversalHostGameTests {
 					+ " board=" + rBoard + " mat=" + rMat);
 			h.succeed();
 		} finally {
-			ContourConfig.CONSUME_MATERIAL.set(wasConsume);
+			ContourConfig.setConsumeMaterialForTests(wasConsume);
 		}
 	}
 }

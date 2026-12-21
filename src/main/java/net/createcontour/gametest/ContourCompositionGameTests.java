@@ -60,7 +60,7 @@ public class ContourCompositionGameTests {
 	public void panelComposition(GameTestHelper h) {
 		boolean wasConsume = ContourConfig.consumeMaterial();
 		try {
-			ContourConfig.CONSUME_MATERIAL.set(true);
+			ContourConfig.setConsumeMaterialForTests(true);
 			// host: byte panel on the UP face, quadrant 0
 			BlockState host = ContourRegistries.CONTOUR_BYTE_PANEL.get()
 				.defaultBlockState()
@@ -256,7 +256,7 @@ public class ContourCompositionGameTests {
 				"wrench landed slot0 on an occupied slot");
 			h.succeed();
 		} finally {
-			ContourConfig.CONSUME_MATERIAL.set(wasConsume);
+			ContourConfig.setConsumeMaterialForTests(wasConsume);
 		}
 	}
 
@@ -266,7 +266,7 @@ public class ContourCompositionGameTests {
 	public void panelFamilyHosts(GameTestHelper h) {
 		boolean wasConsume = ContourConfig.consumeMaterial();
 		try {
-			ContourConfig.CONSUME_MATERIAL.set(true);
+			ContourConfig.setConsumeMaterialForTests(true);
 			// half-panel host on UP face, NORTH half -> pair {q0,q2}
 			BlockState halfHost = ContourRegistries.CONTOUR_HALF_PANEL.get()
 				.defaultBlockState()
@@ -339,7 +339,7 @@ public class ContourCompositionGameTests {
 			h.assertTrue(frame.isEmpty(), "half frame not consumed");
 			h.succeed();
 		} finally {
-			ContourConfig.CONSUME_MATERIAL.set(wasConsume);
+			ContourConfig.setConsumeMaterialForTests(wasConsume);
 		}
 	}
 
@@ -349,7 +349,7 @@ public class ContourCompositionGameTests {
 	public void panelOccupantPainting(GameTestHelper h) {
 		boolean wasConsume = ContourConfig.consumeMaterial();
 		try {
-			ContourConfig.CONSUME_MATERIAL.set(true);
+			ContourConfig.setConsumeMaterialForTests(true);
 			Player p = player(h);
 			BlockState host = ContourRegistries.CONTOUR_BYTE_PANEL.get()
 				.defaultBlockState()
@@ -383,7 +383,7 @@ public class ContourCompositionGameTests {
 				"old paid unit not refunded");
 			h.succeed();
 		} finally {
-			ContourConfig.CONSUME_MATERIAL.set(wasConsume);
+			ContourConfig.setConsumeMaterialForTests(wasConsume);
 		}
 	}
 
@@ -393,7 +393,7 @@ public class ContourCompositionGameTests {
 	public void flatPaneComposition(GameTestHelper h) {
 		boolean wasConsume = ContourConfig.consumeMaterial();
 		try {
-			ContourConfig.CONSUME_MATERIAL.set(true);
+			ContourConfig.setConsumeMaterialForTests(true);
 			BlockState host = ContourRegistries.CONTOUR_FLAT_PANE.get()
 				.defaultBlockState();
 			ContourBlockEntity be = be(h, P, host);
@@ -516,7 +516,7 @@ public class ContourCompositionGameTests {
 				"pane wrench mutated state");
 			h.succeed();
 		} finally {
-			ContourConfig.CONSUME_MATERIAL.set(wasConsume);
+			ContourConfig.setConsumeMaterialForTests(wasConsume);
 		}
 	}
 }

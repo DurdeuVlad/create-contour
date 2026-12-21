@@ -23,8 +23,24 @@ public final class ContourConfig {
 
 	public static final ForgeConfigSpec SERVER_SPEC = BUILDER.build();
 
+	/**
+	 * GameTest-only, in-memory value of consumeMaterial. Null in normal
+	 * play. On Forge 1.20.1 ConfigValue#set autosaves the TOML file, and
+	 * Forge's file watcher then reloads that file on its own thread
+	 * (ConfigFileTypeHandler.ConfigWatcher: load + afterReload clears the
+	 * cache). A test that flips the value can therefore see it snap back
+	 * mid-test. Tests flip this field instead, which never touches disk.
+	 */
+	private static volatile Boolean consumeMaterialTestOverride;
+
 	public static boolean consumeMaterial() {
-		return CONSUME_MATERIAL.get();
+		Boolean o = consumeMaterialTestOverride;
+		return o != null ? o : CONSUME_MATERIAL.get();
+	}
+
+	/** GameTests only: set consumeMaterial in memory, never on disk. */
+	public static void setConsumeMaterialForTests(boolean value) {
+		consumeMaterialTestOverride = value;
 	}
 
 	public static boolean rotateTextures() {

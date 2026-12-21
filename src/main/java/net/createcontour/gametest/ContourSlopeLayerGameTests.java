@@ -254,7 +254,7 @@ public class ContourSlopeLayerGameTests {
 	public void slopeLayerLedger(GameTestHelper h) {
 		boolean wasConsume = ContourConfig.consumeMaterial();
 		try {
-			ContourConfig.CONSUME_MATERIAL.set(true);
+			ContourConfig.setConsumeMaterialForTests(true);
 			Block b = ContourRegistries.CONTOUR_SLOPE_LAYER.get();
 			h.assertTrue(((ContourBlock) b).hostUnits(slopeLayer(Direction.NORTH, 3)) == 3,
 				"hostUnits != SIZE");
@@ -307,7 +307,7 @@ public class ContourSlopeLayerGameTests {
 					+ h.getBlockState(P.east(2)).getValue(ContourSlopeLayerBlock.SIZE)
 					+ " paid=" + mbe.getPaidUnits());
 		} finally {
-			ContourConfig.CONSUME_MATERIAL.set(wasConsume);
+			ContourConfig.setConsumeMaterialForTests(wasConsume);
 		}
 		h.succeed();
 	}
@@ -320,7 +320,7 @@ public class ContourSlopeLayerGameTests {
 		try {
 			// consume-on: painted SIZE=5 exports PaidUnits=5 (the ledger the
 			// schematic will charge at print), not the stored paid.
-			ContourConfig.CONSUME_MATERIAL.set(true);
+			ContourConfig.setConsumeMaterialForTests(true);
 			ContourBlockEntity be = be(h, P, slopeLayer(Direction.NORTH, 5));
 			be.applyPayload(Blocks.STONE.defaultBlockState(), 2,
 				Direction.NORTH, false);
@@ -331,7 +331,7 @@ public class ContourSlopeLayerGameTests {
 			h.assertTrue(tag.contains("Material"), "safeNBT material missing");
 
 			// consume-off: no credit is exported.
-			ContourConfig.CONSUME_MATERIAL.set(false);
+			ContourConfig.setConsumeMaterialForTests(false);
 			ContourBlockEntity be2 = be(h, P.east(2),
 				slopeLayer(Direction.NORTH, 5));
 			be2.applyPayload(Blocks.STONE.defaultBlockState(), 2,
@@ -343,7 +343,7 @@ public class ContourSlopeLayerGameTests {
 			h.assertTrue(!MaterialSafety.isNeutral(be2.getMaterial()),
 				"material not stored for writeSafe");
 		} finally {
-			ContourConfig.CONSUME_MATERIAL.set(wasConsume);
+			ContourConfig.setConsumeMaterialForTests(wasConsume);
 		}
 		h.succeed();
 	}

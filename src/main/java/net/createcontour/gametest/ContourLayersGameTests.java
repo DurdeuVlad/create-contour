@@ -86,7 +86,7 @@ public class ContourLayersGameTests {
 	public void growthToFull(GameTestHelper h) {
 		boolean wasConsume = ContourConfig.consumeMaterial();
 		try {
-			ContourConfig.CONSUME_MATERIAL.set(true);
+			ContourConfig.setConsumeMaterialForTests(true);
 			Player p = GameTestCompat.mockPlayer(h, GameType.SURVIVAL);
 			// A painted size-1 plate: placing seven more painted frames
 			// grows it snow-style to a full block. Only the 7->8 merge
@@ -136,7 +136,7 @@ public class ContourLayersGameTests {
 			h.assertTrue(count(p, Items.STONE) == 0,
 				"full-block paint under-charged");
 		} finally {
-			ContourConfig.CONSUME_MATERIAL.set(wasConsume);
+			ContourConfig.setConsumeMaterialForTests(wasConsume);
 		}
 		h.succeed();
 	}
@@ -202,7 +202,7 @@ public class ContourLayersGameTests {
 	public void layerLedgerFractions(GameTestHelper h) {
 		boolean wasConsume = ContourConfig.consumeMaterial();
 		try {
-			ContourConfig.CONSUME_MATERIAL.set(true);
+			ContourConfig.setConsumeMaterialForTests(true);
 			// (a) paint gesture on size-5: floor(5/8)=0 -> free, paid 0,
 			// material item NOT consumed
 			ContourBlockEntity be5 = be(h, layers(5));
@@ -325,23 +325,18 @@ public class ContourLayersGameTests {
 				"regrow re-billed an already-paid whole-eighth");
 
 			// (f) config OFF: paint on size-8 is free and mints no credit
-			ContourConfig.CONSUME_MATERIAL.set(false);
+			ContourConfig.setConsumeMaterialForTests(false);
 			ContourBlockEntity beOff = be(h, layers(8));
 			Player p6 = GameTestCompat.mockPlayer(h, GameType.SURVIVAL);
 			p6.getInventory().add(new ItemStack(Items.OAK_PLANKS, 1));
 			h.assertTrue(MaterialPolicy.paint(h.getLevel(), beOff, p6,
 					Blocks.OAK_PLANKS.defaultBlockState()), "config-off paint failed");
 			h.assertTrue(beOff.getPaidUnits() == 0,
-				"config-off minted credit: paid=" + beOff.getPaidUnits()
-					+ " material=" + beOff.getMaterial()
-					+ " consume=" + ContourConfig.consumeMaterial()
-					+ " layers=" + h.getBlockState(P).getValue(ContourLayersBlock.LAYERS)
-					+ " same=" + (beOff == h.getLevel().getBlockEntity(h.absolutePos(P)))
-					+ " frozen=" + beOff.isFrozen());
+				"config-off minted credit");
 			h.assertTrue(count(p6, Items.OAK_PLANKS) == 1,
 				"config-off consumed material");
 		} finally {
-			ContourConfig.CONSUME_MATERIAL.set(wasConsume);
+			ContourConfig.setConsumeMaterialForTests(wasConsume);
 		}
 		h.succeed();
 	}
