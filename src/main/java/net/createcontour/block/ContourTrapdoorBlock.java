@@ -34,17 +34,18 @@ public class ContourTrapdoorBlock extends ContourBlock {
 		BlockStateProperties.HORIZONTAL_FACING;
 	public static final EnumProperty<Half> HALF = BlockStateProperties.HALF;
 	public static final BooleanProperty OPEN = BlockStateProperties.OPEN;
+	public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
 
 	public ContourTrapdoorBlock(Properties pProperties) {
 		super(pProperties);
 		registerDefaultState(defaultBlockState().setValue(WATERLOGGED, false)
 			.setValue(FACING, Direction.NORTH).setValue(HALF, Half.BOTTOM)
-			.setValue(OPEN, false));
+			.setValue(OPEN, false).setValue(POWERED, false));
 	}
 
 	@Override
 	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-		super.createBlockStateDefinition(builder.add(FACING).add(HALF).add(OPEN));
+		super.createBlockStateDefinition(builder.add(FACING).add(HALF).add(OPEN).add(POWERED));
 	}
 
 	/** Pixel-space boxes for collision AND render (single source). */
@@ -84,8 +85,10 @@ public class ContourTrapdoorBlock extends ContourBlock {
 			|| (ctx.getClickedFace().getAxis().isHorizontal()
 				&& ctx.getClickLocation().y - ctx.getClickedPos().getY() > 0.5)
 			? Half.TOP : Half.BOTTOM;
+		boolean powered = ctx.getLevel().hasNeighborSignal(ctx.getClickedPos());
 		return withWater(defaultBlockState().setValue(FACING, f)
-			.setValue(HALF, half).setValue(OPEN, false), ctx);
+			.setValue(HALF, half).setValue(OPEN, powered)
+			.setValue(POWERED, powered), ctx);
 	}
 
 	/**
@@ -98,9 +101,11 @@ public class ContourTrapdoorBlock extends ContourBlock {
 		net.minecraft.world.item.ItemStack stack, BlockState state, Level level,
 		BlockPos pos, Player player, net.minecraft.world.InteractionHand hand,
 		BlockHitResult hit) {
-		var r = super.useItemOn(stack, state, level, pos, player, hand, hit);
-		if (r != net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION)
-			return r;
+		if (!isSameMaterialClick(level, pos, stack, hit.getDirection())) {
+			var r = super.useItemOn(stack, state, level, pos, player, hand, hit);
+			if (r != net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION)
+				return r;
+		}
 		if (!canManualOpen())
 			return net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
 		if (level.isClientSide)
@@ -116,13 +121,18 @@ public class ContourTrapdoorBlock extends ContourBlock {
 		return true;
 	}
 
+	/** Vanilla trapdoor semantics: only a change in power moves the plate. */
 	@Override
 	public void neighborChanged(BlockState state, Level level, BlockPos pos,
 		Block block, BlockPos fromPos, boolean isMoving) {
 		boolean powered = level.hasNeighborSignal(pos);
-		if (powered != state.getValue(OPEN))
-			level.setBlock(pos, state.setValue(OPEN, powered),
+		if (powered != state.getValue(POWERED)) {
+			boolean moved = powered != state.getValue(OPEN);
+			level.setBlock(pos, state.setValue(OPEN, powered).setValue(POWERED, powered),
 				Block.UPDATE_CLIENTS | Block.UPDATE_IMMEDIATE);
+			if (moved)
+				level.levelEvent(null, powered ? 1007 : 1013, pos, 0);
+		}
 		super.neighborChanged(state, level, pos, block, fromPos, isMoving);
 	}
 

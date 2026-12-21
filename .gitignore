@@ -43,3 +43,6 @@ docs/evidence/logs/
 run-gametest/
 run-toolshots/
 .worktrees/
+
+# Promo images are committed on purpose
+!docs/promo/out/

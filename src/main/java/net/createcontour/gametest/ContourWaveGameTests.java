@@ -617,6 +617,118 @@ public class ContourWaveGameTests {
 		h.succeed();
 	}
 
+	private static BlockHitResult hitAt(GameTestHelper h, BlockPos rel) {
+		return new BlockHitResult(Vec3.atCenterOf(h.absolutePos(rel)),
+			Direction.UP, h.absolutePos(rel), false);
+	}
+
+	private static void click(GameTestHelper h, Player p, BlockPos rel, ItemStack stack) {
+		h.getBlockState(rel).useItemOn(stack, h.getLevel(), p,
+			InteractionHand.MAIN_HAND, hitAt(h, rel));
+	}
+
+	private static void placeSpruceDoor(GameTestHelper h) {
+		Block door = ContourRegistries.CONTOUR_DOOR.get();
+		h.setBlock(P.below(), Blocks.STONE);
+		BlockState lower = door.defaultBlockState();
+		h.setBlock(P, lower);
+		h.setBlock(P.above(), lower.setValue(ContourDoorBlock.HALF,
+			DoubleBlockHalf.UPPER));
+		((ContourBlockEntity) h.getLevel().getBlockEntity(h.absolutePos(P)))
+			.applyPayload(Blocks.SPRUCE_PLANKS.defaultBlockState(), 1,
+				Direction.NORTH, false);
+	}
+
+	private static boolean doorOpen(GameTestHelper h) {
+		return h.getBlockState(P).getValue(ContourDoorBlock.OPEN)
+			&& h.getBlockState(P.above()).getValue(ContourDoorBlock.OPEN);
+	}
+
+	private static boolean doorClosed(GameTestHelper h) {
+		return !h.getBlockState(P).getValue(ContourDoorBlock.OPEN)
+			&& !h.getBlockState(P.above()).getValue(ContourDoorBlock.OPEN);
+	}
+
+	/**
+	 * A hand-opened door must close again by hand, survive unrelated
+	 * neighbor updates, and toggle when clicked with the block it is
+	 * already painted with (a no-op repaint used to swallow the click).
+	 */
+	@GameTest(template = "test_empty")
+	public void doorHandToggleSurvivesNeighborUpdates(GameTestHelper h) {
+		placeSpruceDoor(h);
+		Player p = h.makeMockPlayer(GameType.SURVIVAL);
+		click(h, p, P, ItemStack.EMPTY);
+		h.assertTrue(doorOpen(h), "empty-hand click did not open the door");
+		h.setBlock(P.east(), Blocks.STONE);
+		h.setBlock(P.above().east(), Blocks.STONE);
+		h.assertTrue(doorOpen(h),
+			"unrelated neighbor update closed a hand-opened door");
+		click(h, p, P.above(), ItemStack.EMPTY);
+		h.assertTrue(doorClosed(h), "empty-hand click did not close the door");
+		ItemStack spruce = new ItemStack(net.minecraft.world.item.Items.SPRUCE_PLANKS, 4);
+		click(h, p, P, spruce);
+		h.assertTrue(doorOpen(h),
+			"click holding the door's own material did not open it");
+		click(h, p, P.above(), spruce);
+		h.assertTrue(doorClosed(h),
+			"click holding the door's own material did not close it");
+		h.assertTrue(spruce.getCount() == 4, "toggle click consumed material");
+		h.assertTrue(((ContourBlockEntity) h.getLevel()
+				.getBlockEntity(h.absolutePos(P))).getMaterial()
+				.is(Blocks.SPRUCE_PLANKS), "toggle click changed the paint");
+		h.succeed();
+	}
+
+	/** Only a change in redstone power moves the door, like vanilla. */
+	@GameTest(template = "test_empty")
+	public void doorRedstoneEdgesOnly(GameTestHelper h) {
+		placeSpruceDoor(h);
+		Player p = h.makeMockPlayer(GameType.SURVIVAL);
+		h.setBlock(P.west(), Blocks.REDSTONE_BLOCK);
+		h.assertTrue(doorOpen(h)
+			&& h.getBlockState(P).getValue(ContourDoorBlock.POWERED),
+			"power did not open the door");
+		click(h, p, P, ItemStack.EMPTY);
+		h.assertTrue(doorClosed(h), "a powered wooden door could not be closed by hand");
+		h.setBlock(P.east(), Blocks.STONE);
+		h.assertTrue(doorClosed(h),
+			"unchanged power re-opened a hand-closed door");
+		h.setBlock(P.west(), Blocks.AIR);
+		h.assertTrue(doorClosed(h)
+			&& !h.getBlockState(P).getValue(ContourDoorBlock.POWERED),
+			"losing power did not reset the door");
+		h.succeed();
+	}
+
+	/** Trapdoors get the same hand, material and redstone rules. */
+	@GameTest(template = "test_empty")
+	public void trapdoorHandAndRedstoneRules(GameTestHelper h) {
+		Block td = ContourRegistries.CONTOUR_TRAPDOOR.get();
+		ContourBlockEntity tbe = be(h, td.defaultBlockState());
+		tbe.applyPayload(Blocks.OAK_PLANKS.defaultBlockState(), 1,
+			Direction.NORTH, false);
+		Player p = h.makeMockPlayer(GameType.SURVIVAL);
+		click(h, p, P, ItemStack.EMPTY);
+		h.assertTrue(h.getBlockState(P).getValue(ContourTrapdoorBlock.OPEN),
+			"click did not open trapdoor");
+		h.setBlock(P.east(), Blocks.STONE);
+		h.assertTrue(h.getBlockState(P).getValue(ContourTrapdoorBlock.OPEN),
+			"unrelated neighbor update closed a hand-opened trapdoor");
+		click(h, p, P, new ItemStack(net.minecraft.world.item.Items.OAK_PLANKS));
+		h.assertTrue(!h.getBlockState(P).getValue(ContourTrapdoorBlock.OPEN),
+			"click holding the trapdoor's own material did not close it");
+		h.setBlock(P.west(), Blocks.REDSTONE_BLOCK);
+		h.assertTrue(h.getBlockState(P).getValue(ContourTrapdoorBlock.OPEN)
+			&& h.getBlockState(P).getValue(ContourTrapdoorBlock.POWERED),
+			"power did not open the trapdoor");
+		h.setBlock(P.west(), Blocks.AIR);
+		h.assertTrue(!h.getBlockState(P).getValue(ContourTrapdoorBlock.OPEN)
+			&& !h.getBlockState(P).getValue(ContourTrapdoorBlock.POWERED),
+			"losing power did not close the trapdoor");
+		h.succeed();
+	}
+
 	@GameTest(template = "test_empty")
 	public void sliceHugAndLayers(GameTestHelper h) {
 		Block slice = ContourRegistries.CONTOUR_SLICE.get();

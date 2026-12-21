@@ -1,0 +1,200 @@
+﻿[21Dec2026 01:37:43.890] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev: Running function promo:orient]
+[21Dec2026 01:37:43.891] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Running function promo:orient
+[21Dec2026 01:37:51.256] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Saved screenshot as 2026-12-21_01.37.51.png
+[21Dec2026 01:37:56.276] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev: Running function promo:cogs]
+[21Dec2026 01:37:56.289] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Running function promo:cogs
+[21Dec2026 01:37:56.326] [Flywheel Task Executor #2/INFO] [net.createcontour.client.ContourCogwheelVisual/]: [contour-cog] visual created pos=BlockPos{x=2, y=-58, z=-19} mat=Block{minecraft:deepslate_tiles} meshes=1
+[21Dec2026 01:37:56.327] [Flywheel Task Executor #2/INFO] [net.createcontour.client.ContourCogwheelVisual/]: [contour-cog] visual created pos=BlockPos{x=2, y=-58, z=-19} mat=Block{minecraft:deepslate_tiles} meshes=1
+[21Dec2026 01:37:56.327] [Flywheel Task Executor #2/INFO] [net.createcontour.client.ContourCogwheelVisual/]: [contour-cog] visual created pos=BlockPos{x=1, y=-57, z=-19} mat=Block{minecraft:cut_copper} meshes=1
+[21Dec2026 01:37:56.328] [Flywheel Task Executor #2/INFO] [net.createcontour.client.ContourCogwheelVisual/]: [contour-cog] visual created pos=BlockPos{x=1, y=-57, z=-19} mat=Block{minecraft:cut_copper} meshes=1
+[21Dec2026 01:37:56.328] [Flywheel Task Executor #2/INFO] [net.createcontour.client.ContourCogwheelVisual/]: [contour-cog] visual created pos=BlockPos{x=0, y=-58, z=-19} mat=Block{minecraft:oak_planks} meshes=1
+[21Dec2026 01:37:56.328] [Flywheel Task Executor #2/INFO] [net.createcontour.client.ContourCogwheelVisual/]: [contour-cog] visual created pos=BlockPos{x=0, y=-58, z=-19} mat=Block{minecraft:oak_planks} meshes=1
+[21Dec2026 01:37:56.329] [Flywheel Task Executor #2/INFO] [net.createcontour.client.ContourCogwheelVisual/]: [contour-cog] visual created pos=BlockPos{x=4, y=-58, z=-19} mat=Block{create:brass_casing} meshes=1
+[21Dec2026 01:37:56.329] [Flywheel Task Executor #2/INFO] [net.createcontour.client.ContourCogwheelVisual/]: [contour-cog] visual created pos=BlockPos{x=4, y=-58, z=-19} mat=Block{create:brass_casing} meshes=1
+[21Dec2026 01:37:56.330] [Flywheel Task Executor #2/INFO] [net.createcontour.client.ContourCogwheelVisual/]: [contour-cog] visual created pos=BlockPos{x=5, y=-57, z=-19} mat=Block{minecraft:quartz_block} meshes=1
+[21Dec2026 01:37:56.330] [Flywheel Task Executor #2/INFO] [net.createcontour.client.ContourCogwheelVisual/]: [contour-cog] visual created pos=BlockPos{x=5, y=-57, z=-19} mat=Block{minecraft:quartz_block} meshes=1
+[21Dec2026 01:37:56.331] [Flywheel Task Executor #2/INFO] [net.createcontour.client.ContourCogwheelVisual/]: [contour-cog] visual created pos=BlockPos{x=3, y=-57, z=-19} mat=Block{minecraft:cherry_planks} meshes=1
+[21Dec2026 01:37:56.331] [Flywheel Task Executor #2/INFO] [net.createcontour.client.ContourCogwheelVisual/]: [contour-cog] visual created pos=BlockPos{x=3, y=-57, z=-19} mat=Block{minecraft:cherry_planks} meshes=1
+[21Dec2026 01:38:00.208] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev: Running function promo:cogs]
+[21Dec2026 01:38:00.209] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Running function promo:cogs
+[21Dec2026 01:38:07.872] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Saved screenshot as 2026-12-21_01.38.07.png
+[21Dec2026 01:38:13.407] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev: Running function promo:medieval]
+[21Dec2026 01:38:13.407] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Running function promo:medieval
+[21Dec2026 01:38:17.454] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev: Running function promo:medieval]
+[21Dec2026 01:38:17.455] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Running function promo:medieval
+[21Dec2026 01:38:25.151] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Saved screenshot as 2026-12-21_01.38.25.png
+[21Dec2026 01:38:30.721] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev: Running function promo:industrial]
+[21Dec2026 01:38:30.722] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Running function promo:industrial
+[21Dec2026 01:38:34.853] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev: Running function promo:industrial]
+[21Dec2026 01:38:34.854] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Running function promo:industrial
+[21Dec2026 01:38:42.522] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Saved screenshot as 2026-12-21_01.38.42.png
+[21Dec2026 01:39:00.522] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Saved screenshot as 2026-12-21_01.39.00.png
+[21Dec2026 01:39:01.923] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Saved screenshot as 2026-12-21_01.39.01.png
+[21Dec2026 01:39:18.825] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev: Changed the block at 0, -58, -20]
+[21Dec2026 01:39:18.841] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Changed the block at 0, -58, -20
+[21Dec2026 01:39:24.491] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Saved screenshot as 2026-12-21_01.39.24.png
+[21Dec2026 01:39:25.890] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Saved screenshot as 2026-12-21_01.39.25.png
+[21Dec2026 01:39:39.805] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev: Running function promo:cogs]
+[21Dec2026 01:39:39.805] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Running function promo:cogs
+[21Dec2026 01:39:39.858] [Flywheel Task Executor #6/INFO] [net.createcontour.client.ContourCogwheelVisual/]: [contour-cog] visual created pos=BlockPos{x=2, y=-58, z=-19} mat=Block{minecraft:deepslate_tiles} meshes=1
+[21Dec2026 01:39:39.858] [Flywheel Task Executor #6/INFO] [net.createcontour.client.ContourCogwheelVisual/]: [contour-cog] visual created pos=BlockPos{x=2, y=-58, z=-19} mat=Block{minecraft:deepslate_tiles} meshes=1
+[21Dec2026 01:39:39.858] [Flywheel Task Executor #6/INFO] [net.createcontour.client.ContourCogwheelVisual/]: [contour-cog] visual created pos=BlockPos{x=1, y=-57, z=-19} mat=Block{minecraft:cut_copper} meshes=1
+[21Dec2026 01:39:39.858] [Flywheel Task Executor #6/INFO] [net.createcontour.client.ContourCogwheelVisual/]: [contour-cog] visual created pos=BlockPos{x=1, y=-57, z=-19} mat=Block{minecraft:cut_copper} meshes=1
+[21Dec2026 01:39:39.858] [Flywheel Task Executor #6/INFO] [net.createcontour.client.ContourCogwheelVisual/]: [contour-cog] visual created pos=BlockPos{x=0, y=-58, z=-19} mat=Block{minecraft:oak_planks} meshes=1
+[21Dec2026 01:39:39.858] [Flywheel Task Executor #6/INFO] [net.createcontour.client.ContourCogwheelVisual/]: [contour-cog] visual created pos=BlockPos{x=0, y=-58, z=-19} mat=Block{minecraft:oak_planks} meshes=1
+[21Dec2026 01:39:39.860] [Flywheel Task Executor #6/INFO] [net.createcontour.client.ContourCogwheelVisual/]: [contour-cog] visual created pos=BlockPos{x=4, y=-58, z=-19} mat=Block{create:brass_casing} meshes=1
+[21Dec2026 01:39:39.860] [Flywheel Task Executor #6/INFO] [net.createcontour.client.ContourCogwheelVisual/]: [contour-cog] visual created pos=BlockPos{x=4, y=-58, z=-19} mat=Block{create:brass_casing} meshes=1
+[21Dec2026 01:39:39.860] [Flywheel Task Executor #6/INFO] [net.createcontour.client.ContourCogwheelVisual/]: [contour-cog] visual created pos=BlockPos{x=5, y=-57, z=-19} mat=Block{minecraft:quartz_block} meshes=1
+[21Dec2026 01:39:39.860] [Flywheel Task Executor #6/INFO] [net.createcontour.client.ContourCogwheelVisual/]: [contour-cog] visual created pos=BlockPos{x=5, y=-57, z=-19} mat=Block{minecraft:quartz_block} meshes=1
+[21Dec2026 01:39:39.860] [Flywheel Task Executor #6/INFO] [net.createcontour.client.ContourCogwheelVisual/]: [contour-cog] visual created pos=BlockPos{x=3, y=-57, z=-19} mat=Block{minecraft:cherry_planks} meshes=1
+[21Dec2026 01:39:39.860] [Flywheel Task Executor #6/INFO] [net.createcontour.client.ContourCogwheelVisual/]: [contour-cog] visual created pos=BlockPos{x=3, y=-57, z=-19} mat=Block{minecraft:cherry_planks} meshes=1
+[21Dec2026 01:39:43.726] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev: Running function promo:cogs]
+[21Dec2026 01:39:43.740] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Running function promo:cogs
+[21Dec2026 01:39:51.403] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Saved screenshot as 2026-12-21_01.39.51.png
+[21Dec2026 01:39:55.754] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Saved screenshot as 2026-12-21_01.39.55.png
+[21Dec2026 01:39:57.140] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Saved screenshot as 2026-12-21_01.39.57.png
+[21Dec2026 01:40:14.524] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev: Running function promo:shot2_placer]
+[21Dec2026 01:40:14.525] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Running function promo:shot2_placer
+[21Dec2026 01:40:18.707] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev: Running function promo:shot2_placer]
+[21Dec2026 01:40:18.707] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Running function promo:shot2_placer
+[21Dec2026 01:40:28.906] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Saved screenshot as 2026-12-21_01.40.28.png
+[21Dec2026 01:40:39.922] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Saved screenshot as 2026-12-21_01.40.39.png
+[21Dec2026 01:42:20.980] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev: Reloading!]
+[21Dec2026 01:42:20.987] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Reloading!
+[21Dec2026 01:42:21.478] [Server thread/INFO] [net.minecraft.world.item.crafting.RecipeManager/]: Loaded 3054 recipes
+[21Dec2026 01:42:21.580] [Server thread/INFO] [net.minecraft.advancements.AdvancementTree/]: Loaded 2506 advancements
+[21Dec2026 01:42:22.523] [Render thread/INFO] [net.minecraft.advancements.AdvancementTree/]: Loaded 29 advancements
+[21Dec2026 01:42:28.258] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev: Running function promo:cat1]
+[21Dec2026 01:42:28.259] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Running function promo:cat1
+[21Dec2026 01:42:28.312] [Flywheel Task Executor #3/INFO] [net.createcontour.client.ContourCogwheelVisual/]: [contour-cog] visual created pos=BlockPos{x=10, y=-60, z=-22} mat=Block{minecraft:oak_planks} meshes=1
+[21Dec2026 01:42:28.313] [Flywheel Task Executor #3/INFO] [net.createcontour.client.ContourCogwheelVisual/]: [contour-cog] visual created pos=BlockPos{x=10, y=-60, z=-22} mat=Block{minecraft:oak_planks} meshes=1
+[21Dec2026 01:42:32.188] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev: Running function promo:cat1]
+[21Dec2026 01:42:32.189] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Running function promo:cat1
+[21Dec2026 01:42:39.857] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Saved screenshot as 2026-12-21_01.42.39.png
+[21Dec2026 01:42:45.308] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev: Running function promo:cat2]
+[21Dec2026 01:42:45.309] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Running function promo:cat2
+[21Dec2026 01:42:49.225] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev: Running function promo:cat2]
+[21Dec2026 01:42:49.225] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Running function promo:cat2
+[21Dec2026 01:42:56.922] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Saved screenshot as 2026-12-21_01.42.56.png
+[21Dec2026 01:43:02.323] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev: Running function promo:cat3]
+[21Dec2026 01:43:02.324] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Running function promo:cat3
+[21Dec2026 01:43:06.236] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev: Running function promo:cat3]
+[21Dec2026 01:43:06.237] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Running function promo:cat3
+[21Dec2026 01:43:13.922] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Saved screenshot as 2026-12-21_01.43.13.png
+[21Dec2026 01:43:19.304] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev: Running function promo:cat4]
+[21Dec2026 01:43:19.305] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Running function promo:cat4
+[21Dec2026 01:43:23.233] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev: Running function promo:cat4]
+[21Dec2026 01:43:23.239] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Running function promo:cat4
+[21Dec2026 01:43:30.905] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Saved screenshot as 2026-12-21_01.43.30.png
+[21Dec2026 01:43:36.508] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev: Running function promo:orient]
+[21Dec2026 01:43:36.508] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Running function promo:orient
+[21Dec2026 01:43:40.490] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev: Running function promo:orient]
+[21Dec2026 01:43:40.491] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Running function promo:orient
+[21Dec2026 01:43:48.172] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Saved screenshot as 2026-12-21_01.43.48.png
+[21Dec2026 01:43:53.573] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev: Running function promo:water]
+[21Dec2026 01:43:53.574] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Running function promo:water
+[21Dec2026 01:43:57.537] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev: Running function promo:water]
+[21Dec2026 01:43:57.538] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Running function promo:water
+[21Dec2026 01:44:05.254] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Saved screenshot as 2026-12-21_01.44.05.png
+[21Dec2026 01:44:10.624] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev: Running function promo:cogs]
+[21Dec2026 01:44:10.625] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Running function promo:cogs
+[21Dec2026 01:44:10.677] [Flywheel Task Executor #4/INFO] [net.createcontour.client.ContourCogwheelVisual/]: [contour-cog] visual created pos=BlockPos{x=2, y=-58, z=-19} mat=Block{minecraft:deepslate_tiles} meshes=1
+[21Dec2026 01:44:10.677] [Flywheel Task Executor #4/INFO] [net.createcontour.client.ContourCogwheelVisual/]: [contour-cog] visual created pos=BlockPos{x=2, y=-58, z=-19} mat=Block{minecraft:deepslate_tiles} meshes=1
+[21Dec2026 01:44:10.677] [Flywheel Task Executor #4/INFO] [net.createcontour.client.ContourCogwheelVisual/]: [contour-cog] visual created pos=BlockPos{x=3, y=-58, z=-19} mat=Block{minecraft:cherry_planks} meshes=1
+[21Dec2026 01:44:10.677] [Flywheel Task Executor #4/INFO] [net.createcontour.client.ContourCogwheelVisual/]: [contour-cog] visual created pos=BlockPos{x=3, y=-58, z=-19} mat=Block{minecraft:cherry_planks} meshes=1
+[21Dec2026 01:44:10.677] [Flywheel Task Executor #4/INFO] [net.createcontour.client.ContourCogwheelVisual/]: [contour-cog] visual created pos=BlockPos{x=0, y=-58, z=-19} mat=Block{minecraft:oak_planks} meshes=1
+[21Dec2026 01:44:10.677] [Flywheel Task Executor #4/INFO] [net.createcontour.client.ContourCogwheelVisual/]: [contour-cog] visual created pos=BlockPos{x=0, y=-58, z=-19} mat=Block{minecraft:oak_planks} meshes=1
+[21Dec2026 01:44:10.677] [Flywheel Task Executor #4/INFO] [net.createcontour.client.ContourCogwheelVisual/]: [contour-cog] visual created pos=BlockPos{x=4, y=-58, z=-19} mat=Block{create:brass_casing} meshes=1
+[21Dec2026 01:44:10.679] [Flywheel Task Executor #4/INFO] [net.createcontour.client.ContourCogwheelVisual/]: [contour-cog] visual created pos=BlockPos{x=4, y=-58, z=-19} mat=Block{create:brass_casing} meshes=1
+[21Dec2026 01:44:10.679] [Flywheel Task Executor #4/INFO] [net.createcontour.client.ContourCogwheelVisual/]: [contour-cog] visual created pos=BlockPos{x=1, y=-58, z=-19} mat=Block{minecraft:cut_copper} meshes=1
+[21Dec2026 01:44:10.679] [Flywheel Task Executor #4/INFO] [net.createcontour.client.ContourCogwheelVisual/]: [contour-cog] visual created pos=BlockPos{x=1, y=-58, z=-19} mat=Block{minecraft:cut_copper} meshes=1
+[21Dec2026 01:44:10.679] [Flywheel Task Executor #4/INFO] [net.createcontour.client.ContourCogwheelVisual/]: [contour-cog] visual created pos=BlockPos{x=5, y=-58, z=-19} mat=Block{minecraft:quartz_block} meshes=1
+[21Dec2026 01:44:10.679] [Flywheel Task Executor #4/INFO] [net.createcontour.client.ContourCogwheelVisual/]: [contour-cog] visual created pos=BlockPos{x=5, y=-58, z=-19} mat=Block{minecraft:quartz_block} meshes=1
+[21Dec2026 01:44:14.539] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev: Running function promo:cogs]
+[21Dec2026 01:44:14.540] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Running function promo:cogs
+[21Dec2026 01:44:22.237] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Saved screenshot as 2026-12-21_01.44.22.png
+[21Dec2026 01:44:26.587] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Saved screenshot as 2026-12-21_01.44.26.png
+[21Dec2026 01:44:27.986] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Saved screenshot as 2026-12-21_01.44.27.png
+[21Dec2026 01:44:33.675] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev: Running function promo:doors]
+[21Dec2026 01:44:33.687] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Running function promo:doors
+[21Dec2026 01:44:37.635] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev: Running function promo:doors]
+[21Dec2026 01:44:37.641] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Running function promo:doors
+[21Dec2026 01:44:45.307] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Saved screenshot as 2026-12-21_01.44.45.png
+[21Dec2026 01:45:00.912] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev: Removed 193 item(s) from player Dev]
+[21Dec2026 01:45:00.920] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Removed 193 item(s) from player Dev
+[21Dec2026 01:45:04.993] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev: Teleported Dev to 0.500000, -60.000000, -17.500000]
+[21Dec2026 01:45:05.006] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Teleported Dev to 0.500000, -60.000000, -17.500000
+[21Dec2026 01:45:09.856] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Saved screenshot as 2026-12-21_01.45.09.png
+[21Dec2026 01:45:15.421] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Saved screenshot as 2026-12-21_01.45.15.png
+[21Dec2026 01:45:20.987] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Saved screenshot as 2026-12-21_01.45.20.png
+[21Dec2026 01:45:37.258] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev: Teleported Dev to 0.500000, -60.000000, -17.500000]
+[21Dec2026 01:45:37.259] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Teleported Dev to 0.500000, -60.000000, -17.500000
+[21Dec2026 01:45:44.587] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Saved screenshot as 2026-12-21_01.45.44.png
+[21Dec2026 01:45:49.221] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev: Teleported Dev to 0.500000, -60.000000, -17.500000]
+[21Dec2026 01:45:49.222] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Teleported Dev to 0.500000, -60.000000, -17.500000
+[21Dec2026 01:45:56.536] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Saved screenshot as 2026-12-21_01.45.56.png
+[21Dec2026 01:46:11.421] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev: Teleported Dev to 0.500000, -60.000000, -17.500000]
+[21Dec2026 01:46:11.422] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Teleported Dev to 0.500000, -60.000000, -17.500000
+[21Dec2026 01:46:18.738] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Saved screenshot as 2026-12-21_01.46.18.png
+[21Dec2026 01:46:36.105] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev: Teleported Dev to 0.500000, -60.000000, -17.500000]
+[21Dec2026 01:46:36.105] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Teleported Dev to 0.500000, -60.000000, -17.500000
+[21Dec2026 01:46:39.773] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Saved screenshot as 2026-12-21_01.46.39.png
+[21Dec2026 01:46:43.741] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Saved screenshot as 2026-12-21_01.46.43.png
+[21Dec2026 01:46:47.686] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Saved screenshot as 2026-12-21_01.46.47.png
+[21Dec2026 01:47:04.704] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Saved screenshot as 2026-12-21_01.47.04.png
+[21Dec2026 01:48:49.496] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev: Reloading!]
+[21Dec2026 01:48:49.506] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Reloading!
+[21Dec2026 01:48:49.823] [Server thread/INFO] [net.minecraft.world.item.crafting.RecipeManager/]: Loaded 3054 recipes
+[21Dec2026 01:48:49.923] [Server thread/INFO] [net.minecraft.advancements.AdvancementTree/]: Loaded 2506 advancements
+[21Dec2026 01:48:50.864] [Render thread/INFO] [net.minecraft.advancements.AdvancementTree/]: Loaded 29 advancements
+[21Dec2026 01:48:56.671] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev: Running function promo:cat1]
+[21Dec2026 01:48:56.672] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Running function promo:cat1
+[21Dec2026 01:48:56.725] [Flywheel Task Executor #3/INFO] [net.createcontour.client.ContourCogwheelVisual/]: [contour-cog] visual created pos=BlockPos{x=10, y=-60, z=-22} mat=Block{minecraft:oak_planks} meshes=1
+[21Dec2026 01:48:56.725] [Flywheel Task Executor #3/INFO] [net.createcontour.client.ContourCogwheelVisual/]: [contour-cog] visual created pos=BlockPos{x=10, y=-60, z=-22} mat=Block{minecraft:oak_planks} meshes=1
+[21Dec2026 01:49:00.598] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev: Running function promo:cat1]
+[21Dec2026 01:49:00.607] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Running function promo:cat1
+[21Dec2026 01:49:08.290] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Saved screenshot as 2026-12-21_01.49.08.png
+[21Dec2026 01:49:13.672] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev: Running function promo:cat2]
+[21Dec2026 01:49:13.673] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Running function promo:cat2
+[21Dec2026 01:49:17.609] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev: Running function promo:cat2]
+[21Dec2026 01:49:17.612] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Running function promo:cat2
+[21Dec2026 01:49:25.288] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Saved screenshot as 2026-12-21_01.49.25.png
+[21Dec2026 01:49:30.680] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev: Running function promo:cat3]
+[21Dec2026 01:49:30.688] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Running function promo:cat3
+[21Dec2026 01:49:34.608] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev: Running function promo:cat3]
+[21Dec2026 01:49:34.609] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Running function promo:cat3
+[21Dec2026 01:49:42.289] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Saved screenshot as 2026-12-21_01.49.42.png
+[21Dec2026 01:49:47.673] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev: Running function promo:cat4]
+[21Dec2026 01:49:47.674] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Running function promo:cat4
+[21Dec2026 01:49:51.609] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev: Running function promo:cat4]
+[21Dec2026 01:49:51.609] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Running function promo:cat4
+[21Dec2026 01:49:59.306] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Saved screenshot as 2026-12-21_01.49.59.png
+[21Dec2026 01:50:04.739] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev: Running function promo:orient]
+[21Dec2026 01:50:04.740] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Running function promo:orient
+[21Dec2026 01:50:08.741] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev: Running function promo:orient]
+[21Dec2026 01:50:08.742] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Running function promo:orient
+[21Dec2026 01:50:16.405] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Saved screenshot as 2026-12-21_01.50.16.png
+[21Dec2026 01:50:21.872] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev: Running function promo:water]
+[21Dec2026 01:50:21.873] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Running function promo:water
+[21Dec2026 01:50:25.826] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev: Running function promo:water]
+[21Dec2026 01:50:25.839] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Running function promo:water
+[21Dec2026 01:50:33.520] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Saved screenshot as 2026-12-21_01.50.33.png
+[21Dec2026 01:50:38.894] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev: Running function promo:cogs]
+[21Dec2026 01:50:38.895] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Running function promo:cogs
+[21Dec2026 01:50:38.929] [Flywheel Task Executor #4/INFO] [net.createcontour.client.ContourCogwheelVisual/]: [contour-cog] visual created pos=BlockPos{x=2, y=-58, z=-19} mat=Block{minecraft:deepslate_tiles} meshes=1
+[21Dec2026 01:50:38.929] [Flywheel Task Executor #4/INFO] [net.createcontour.client.ContourCogwheelVisual/]: [contour-cog] visual created pos=BlockPos{x=2, y=-58, z=-19} mat=Block{minecraft:deepslate_tiles} meshes=1
+[21Dec2026 01:50:38.929] [Flywheel Task Executor #4/INFO] [net.createcontour.client.ContourCogwheelVisual/]: [contour-cog] visual created pos=BlockPos{x=3, y=-58, z=-19} mat=Block{minecraft:cherry_planks} meshes=1
+[21Dec2026 01:50:38.930] [Flywheel Task Executor #4/INFO] [net.createcontour.client.ContourCogwheelVisual/]: [contour-cog] visual created pos=BlockPos{x=3, y=-58, z=-19} mat=Block{minecraft:cherry_planks} meshes=1
+[21Dec2026 01:50:38.930] [Flywheel Task Executor #4/INFO] [net.createcontour.client.ContourCogwheelVisual/]: [contour-cog] visual created pos=BlockPos{x=0, y=-58, z=-19} mat=Block{minecraft:oak_planks} meshes=1
+[21Dec2026 01:50:38.930] [Flywheel Task Executor #4/INFO] [net.createcontour.client.ContourCogwheelVisual/]: [contour-cog] visual created pos=BlockPos{x=0, y=-58, z=-19} mat=Block{minecraft:oak_planks} meshes=1
+[21Dec2026 01:50:38.930] [Flywheel Task Executor #4/INFO] [net.createcontour.client.ContourCogwheelVisual/]: [contour-cog] visual created pos=BlockPos{x=4, y=-58, z=-19} mat=Block{create:brass_casing} meshes=1
+[21Dec2026 01:50:38.930] [Flywheel Task Executor #4/INFO] [net.createcontour.client.ContourCogwheelVisual/]: [contour-cog] visual created pos=BlockPos{x=4, y=-58, z=-19} mat=Block{create:brass_casing} meshes=1
+[21Dec2026 01:50:38.930] [Flywheel Task Executor #4/INFO] [net.createcontour.client.ContourCogwheelVisual/]: [contour-cog] visual created pos=BlockPos{x=1, y=-58, z=-19} mat=Block{minecraft:cut_copper} meshes=1
+[21Dec2026 01:50:38.930] [Flywheel Task Executor #4/INFO] [net.createcontour.client.ContourCogwheelVisual/]: [contour-cog] visual created pos=BlockPos{x=1, y=-58, z=-19} mat=Block{minecraft:cut_copper} meshes=1
+[21Dec2026 01:50:38.930] [Flywheel Task Executor #4/INFO] [net.createcontour.client.ContourCogwheelVisual/]: [contour-cog] visual created pos=BlockPos{x=5, y=-58, z=-19} mat=Block{minecraft:quartz_block} meshes=1
+[21Dec2026 01:50:38.931] [Flywheel Task Executor #4/INFO] [net.createcontour.client.ContourCogwheelVisual/]: [contour-cog] visual created pos=BlockPos{x=5, y=-58, z=-19} mat=Block{minecraft:quartz_block} meshes=1
+[21Dec2026 01:50:42.837] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev: Running function promo:cogs]
+[21Dec2026 01:50:42.839] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Running function promo:cogs
+[21Dec2026 01:50:50.508] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Saved screenshot as 2026-12-21_01.50.50.png
+[21Dec2026 01:50:54.874] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Saved screenshot as 2026-12-21_01.50.54.png
+[21Dec2026 01:50:56.274] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Saved screenshot as 2026-12-21_01.50.56.png
