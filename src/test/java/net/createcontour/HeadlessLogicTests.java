@@ -6,7 +6,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import net.createcontour.block.ShapeGrid;
 import net.minecraft.core.Direction;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.block.state.properties.StairsShape;
 import net.minecraft.world.phys.shapes.BooleanOp;
@@ -76,7 +75,9 @@ public class HeadlessLogicTests {
 	@Test
 	void shapeGridBuildsExpectedMask() {
 		var shape = ShapeGrid.build(0b00110011); // all 4 cells of y=0 layer
-		assertTrue(Shapes.joinIsNotEmpty(shape, Block.box(0, 0, 0, 16, 8, 16), BooleanOp.AND));
-		assertFalse(Shapes.joinIsNotEmpty(shape, Block.box(0, 8, 0, 16, 16, 16), BooleanOp.AND));
+		// Shapes.box in block units (Block.box(0,0,0,16,8,16) etc.): the
+		// Block class needs a bootstrapped registry on 1.20.1.
+		assertTrue(Shapes.joinIsNotEmpty(shape, Shapes.box(0, 0, 0, 1, 0.5, 1), BooleanOp.AND));
+		assertFalse(Shapes.joinIsNotEmpty(shape, Shapes.box(0, 0.5, 0, 1, 1, 1), BooleanOp.AND));
 	}
 }
