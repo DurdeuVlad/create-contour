@@ -70,6 +70,18 @@ neoForge {
                 providers.gradleProperty('shotsFrom').getOrElse('0')
             programArguments.addAll '--width', '1280', '--height', '720'
         }
+        // One of two scripted clients on a dedicated server; started by
+        // tools/two_players.sh with -Prole=a or b.
+        twoPlayers {
+            client()
+            def role = providers.gradleProperty('role').getOrElse('a')
+            gameDirectory = project.file("run-two-players-$role")
+            systemProperty 'create_contour.twoPlayers', role
+            programArguments.addAll '--username', "Player_$role",
+                '--quickPlayMultiplayer',
+                providers.gradleProperty('server').getOrElse('127.0.0.1:25565'),
+                '--width', '640', '--height', '360'
+        }
         // QA variant with issue-#19 edge blending disabled (fixed-camera
         // seam pixel-diff: same world, same camera, blend off).
         clientQAnoBlend {
