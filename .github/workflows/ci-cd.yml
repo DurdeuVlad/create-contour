@@ -138,8 +138,9 @@ jobs:
       - name: Compute release type
         id: rt
         run: |
-          if [[ "${GITHUB_REF_NAME}" == *alpha* ]]; then echo "type=alpha" >> "$GITHUB_OUTPUT";
-          elif [[ "${GITHUB_REF_NAME}" == *beta* ]]; then echo "type=beta" >> "$GITHUB_OUTPUT";
+          # CurseForge search hides projects whose files are all Alpha, so
+          # alpha tags still upload as Beta there (GitHub keeps prerelease).
+          if [[ "${GITHUB_REF_NAME}" == *alpha* || "${GITHUB_REF_NAME}" == *beta* ]]; then echo "type=beta" >> "$GITHUB_OUTPUT";
           else echo "type=release" >> "$GITHUB_OUTPUT"; fi
           V="${GITHUB_REF_NAME#v}"; echo "modver=${V%-mc1.20.1}" >> "$GITHUB_OUTPUT"
       - name: Release notes from CHANGELOG.md
