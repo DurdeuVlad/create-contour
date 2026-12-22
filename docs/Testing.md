@@ -275,7 +275,11 @@ conditions, and the queue dropped from 10,404 Contour objects to 0 on the
 first tick after `/forceload add`. Run memory tests with one chunk force
 loaded, or with a player online.
 
-@@MEM@@
+| Run, world kept awake with one forced chunk | Cycles | Heap after GC |
+| --- | --- | --- |
+| Place and remove 100 Contour block entities per cycle, Create only | 150 | 260.11 to 260.14 MB, 0.0002 MB per cycle |
+| Load and unload the chunks holding 468 painted shapes, beside 50 mods | 60 | no upward trend; steps of a few MB up and one of 68 MB down |
+| Same as the first, vanilla block entities, as a control | 40 | 0.0002 MB per cycle |
 
 ### NOT RUN for 1.0.0
 
