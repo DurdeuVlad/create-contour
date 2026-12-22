@@ -52,12 +52,24 @@ public class ContourLadderBlock extends ContourBlock {
 	@Override
 	public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos,
 		CollisionContext ctx) {
-		float[] b = boxesFor(state).get(0);
-		return Block.box(b[0], b[1], b[2], b[3], b[4], b[5]);
+		return cachedShape(state, ContourLadderBlock::boxesFor);
 	}
 
 	@Override
 	public boolean useShapeForLightOcclusion(BlockState state) {
+		return true;
+	}
+
+	@Override
+	protected Direction mountSide(BlockState state) {
+		return state.getValue(FACING);
+	}
+
+	/** A ladder is a way through, not an obstacle. */
+	@Override
+	public boolean isPathfindable(BlockState state,
+		net.minecraft.world.level.BlockGetter level, BlockPos pos,
+		net.minecraft.world.level.pathfinder.PathComputationType type) {
 		return true;
 	}
 
@@ -70,11 +82,20 @@ public class ContourLadderBlock extends ContourBlock {
 
 	@Override
 	public BlockState getStateForPlacement(BlockPlaceContext ctx) {
-		Direction f = ctx.getClickedFace();
-		if (f.getAxis().isVertical())
-			f = ctx.getHorizontalDirection().getOpposite();
-		BlockState state = withWater(defaultBlockState().setValue(FACING, f), ctx);
-		return canSurvive(state, ctx.getLevel(), ctx.getClickedPos()) ? state : null;
+		// Vanilla ladder rule: the wall under the click first, then any
+		// other wall the player is looking toward.
+		BlockState state = withWater(defaultBlockState(), ctx);
+		Direction clicked = ctx.getClickedFace().getOpposite();
+		if (clicked.getAxis().isHorizontal()
+			&& canSurvive(state.setValue(FACING, clicked), ctx.getLevel(),
+				ctx.getClickedPos()))
+			return state.setValue(FACING, clicked);
+		for (Direction d : ctx.getNearestLookingDirections())
+			if (d.getAxis().isHorizontal()
+				&& canSurvive(state.setValue(FACING, d), ctx.getLevel(),
+					ctx.getClickedPos()))
+				return state.setValue(FACING, d);
+		return null;
 	}
 
 	@Override

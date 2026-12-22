@@ -15,10 +15,7 @@ frame or an actual material reservation adds incoming paid units.
 Fresh neutral placements explicitly commit neutral material and zero paid
 units. These rules do not change the frozen future-payload contract.
 
-Status: the common and client core below is implemented as a private
-three-shape prototype and compiles under both target profiles. Development
-tests are indexed in [evidence/manifest.md](evidence/manifest.md). Full-pack,
-train, contraption, schematicannon and multiplayer integration is NOT RUN.
+Status: 1.0.0. What was tested and how is in [Testing.md](Testing.md).
 Package root is decided: `net.createcontour` - a provisional namespace with
 no domain-ownership claim (formerly OD-3; agent-selected implementation
 default 2026-11-02, reversible, not separately owner-approved).
@@ -216,6 +213,26 @@ origins (in-world paint, placement reserve, schematic apply).
   vertices while `quad.getSprite()` keeps the original - so sprite
   bounds are NOT the UV region. `ShapeQuads` detects UV-shifted sources
   and clamps to the observed quad bounds, not the declared sprite.
+
+## Turning, mounting and contraptions
+
+- `ContourBlock.turned(state, turn)` turns every directional property a
+  shape can carry; `rotate`, `mirror` and Create's `transform` all go
+  through it. Only shapes with other orientation properties (corners,
+  edges, octants) override it. `mirror(NONE)` must return the state
+  unchanged: Create passes it on every contraption ride.
+- `mountSide(state)` names the side a lever, ladder, torch or plate hangs
+  on. The base class uses it to drop the piece when its support goes and
+  to tell Create (`compat/CreateContraptions`) to carry it along.
+- Block tags under `data/create/tags/block` decide what Create moves:
+  `movable_empty_collider` for walk-through shapes, `brittle` for mounted
+  ones.
+
+## Model data outside the world
+
+Ponder scenes and schematic previews never collect block entity model
+data. `ContourModel.withBlockEntityData` then reads the paint from the
+block entity.
 
 ## Explicit non-commitments
 

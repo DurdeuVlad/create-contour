@@ -1,17 +1,10 @@
 # Testing - Create: Contour
 
-Phase status: **experimental prototype.** The three first shapes (slab,
-vertical slab, stairs) plus shared material/accounting/persistence/wrench
-and client paths are implemented and exercised by development gates:
-18/18 GameTests, 4 headless logic tests per profile, 4292/4292 client
-model assertions, and native live-paint screenshots on all 3 shapes.
-This is development-profile proof only - addon full-pack, multiplayer,
-contraption and CTM-neighbor gates remain **NOT RUN**. Statuses below
-are per-row: PASS (executed), PARTIAL (some layer executed),
-NOT RUN, BLOCKED, or NOT IMPLEMENTED. The pre-addon strict pack-client
-baseline is BLOCKED on a CustomSkinLoader transformation failure; a
-modified diagnostic join does not waive that gate. See
-[Pack-Baseline-Assessment.md](evidence/Pack-Baseline-Assessment.md).
+Phase status: **1.0.0**. The section
+[1.0.0 evidence](#100-evidence-2026-12-22) at the end lists what was run
+for this release and what was not. The traceability matrix below is the
+record of the earlier prototype phase; where it says NOT RUN for a row
+that the 1.0.0 section covers, the 1.0.0 section is current.
 
 ## Evidence layers
 
@@ -250,3 +243,27 @@ Notes:            <assumptions, flakes, follow-up issue>
 - NOT RUN: multiplayer (dedicated server + remote client) gesture
   check, RC2 pack profile, left-hand/offhand visuals, JEI recipe view.
 
+## 1.0.1 evidence for Minecraft 1.20.1 (2026-12-22)
+
+Forge 47.1.33 (dev) and 47.4.0 (server), Create 6.0.8, Java 17, in a
+Linux container without a GPU (Mesa llvmpipe). The evidence for the
+1.21.1 release is in this file on `main`.
+
+| What | How | Result |
+| --- | --- | --- |
+| GameTest suite | `./gradlew runGameTestServer` | 208 of 208 passed |
+| Train | `everyShapeTakesTheTrain`: a real train takes 121 blocks, every shape painted, to a station 40 blocks away; block state and block entity data compared, no drops | PASS |
+| Schematicannon | `aSchematicannonPrintsEveryShape`: a real cannon prints a schematic of every painted shape from barrels holding exactly what its checklist asks for, then the print is broken | PASS: 123 blocks from 380 items, barrels empty, the same 380 items back. Without `SchematicPrinterMixin` the paint and extra pieces stayed in the barrels and breaking the print gave them out for free |
+| Client visuals | `./gradlew runToolShots` | COMPLETE, pictures match the 1.21.1 client |
+| Embeddium 0.3.31 with Oculus 1.8.0 | Same, both added as `modRuntimeOnly` for the run | COMPLETE, pictures match those without them |
+| Dedicated server | Release jar on an installed Forge server with Create's release jar | boots, `SchematicPrinterMixin` applied when a schematicannon is placed |
+| Beside other mods | Same, with 45 popular mods | boots |
+| Upgrade | World filled on 0.5.0-alpha, opened with 1.0.1 | 468 of 468 shapes intact; 4 differ only in Create's temporary `NeedsSpeedUpdate` flag |
+| Two players | `tools/two_players.sh` | PASS |
+| Memory | HeapHammer 1.2.4, one forced chunk: place and remove 100 block entities, 150 cycles | 366.03 to 366.08 MB |
+| Memory beside 45 mods | Load and unload the chunks holding 468 painted shapes, 60 cycles | no upward trend, 606 to 616 MB with one spike to 841 MB that was gone in the next cycle |
+
+### NOT RUN on 1.20.1
+
+- Shader packs (Oculus was installed, no pack selected).
+- Clients on NeoForge 47.1 for 1.20.1 (CI boots the server there).

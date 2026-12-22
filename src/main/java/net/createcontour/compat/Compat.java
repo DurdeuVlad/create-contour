@@ -11,12 +11,12 @@ public final class Compat {
 	private Compat() {
 	}
 
-	/** 1.21 ResourceLocation.fromNamespaceAndPath. */
+	/** 1.21 net.createcontour.compat.Compat.rl. */
 	public static ResourceLocation rl(String namespace, String path) {
 		return new ResourceLocation(namespace, path);
 	}
 
-	/** 1.21 ResourceLocation.parse. */
+	/** 1.21 net.createcontour.compat.Compat.parse. */
 	public static ResourceLocation parse(String id) {
 		return new ResourceLocation(id);
 	}

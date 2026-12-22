@@ -4,6 +4,7 @@ build/
 out/
 bin/
 run/
+run-two-players-*/
 runs/
 
 # IDE

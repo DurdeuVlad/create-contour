@@ -648,6 +648,11 @@ public final class ContourClient {
 
 	/** issue #36: the tools' moving part models (cog, glow, glass). */
 	@SubscribeEvent
+	public static void onModelsBaked(ModelEvent.BakingCompleted event) {
+		ContourKineticGeometry.clear();
+	}
+
+	@SubscribeEvent
 	public static void onRegisterAdditionalModels(
 		ModelEvent.RegisterAdditional event) {
 		for (ResourceLocation part : ContourToolItemRenderer.allParts())

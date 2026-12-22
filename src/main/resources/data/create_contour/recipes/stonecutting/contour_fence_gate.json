@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "tag": "create_contour:contour_pieces"
+  },
+  "result": "create_contour:contour_fence_gate",
+  "count": 1
+}

@@ -12,7 +12,6 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.shapes.CollisionContext;
-import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
@@ -37,18 +36,21 @@ public class ContourCylinderBlock extends ContourBlock {
 
 	/**
 	 * Octagonal collision for the r6 circle: corner chamfers at +-4.24.
-	 * Three bands: a wide center band reaching the rim, plus two
-	 * chamfered edge bands - the union covers the circle and never
+	 * Five bands stepping in toward the rim - the union covers the
+	 * circle and never
 	 * under-fills it.
 	 */
 	public static List<float[]> boxesFor(BlockState state) {
 		int run = state.getValue(AXIS).ordinal();
 		int u = (run + 1) % 3, v = (run + 2) % 3;
-		List<float[]> out = new java.util.ArrayList<>(3);
-		// {vLo, vHi, uLo, uHi} - center band covers |dv|<=3.76 fully
+		List<float[]> out = new java.util.ArrayList<>(5);
+		// {vLo, vHi, uLo, uHi} - symmetric in u and v, so every axis
+		// looks the same after a structure is turned
 		float[][] bands = {{4.24f, 11.76f, 2f, 14f},
-			{2f, 4.24f, 3.32f, 12.68f},
-			{11.76f, 14f, 3.32f, 12.68f}};
+			{3.32f, 4.24f, 3.32f, 12.68f},
+			{11.76f, 12.68f, 3.32f, 12.68f},
+			{2f, 3.32f, 4.24f, 11.76f},
+			{12.68f, 14f, 4.24f, 11.76f}};
 		for (float[] bd : bands) {
 			float[] b = {0, 0, 0, 16, 16, 16};
 			b[v] = bd[0];
@@ -63,10 +65,7 @@ public class ContourCylinderBlock extends ContourBlock {
 	@Override
 	public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos,
 		CollisionContext ctx) {
-		VoxelShape s = Shapes.empty();
-		for (float[] b : boxesFor(state))
-			s = Shapes.or(s, Block.box(b[0], b[1], b[2], b[3], b[4], b[5]));
-		return s;
+		return cachedShape(state, ContourCylinderBlock::boxesFor);
 	}
 
 	@Override

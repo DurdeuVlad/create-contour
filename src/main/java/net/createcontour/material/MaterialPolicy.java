@@ -104,6 +104,17 @@ public final class MaterialPolicy {
 		return r;
 	}
 
+	/** Action-bar note naming the paint a survival player is short of. */
+	public static void tellMissing(@Nullable Player player,
+		BlockState material, int count) {
+		if (player != null)
+			player.displayClientMessage(
+				net.minecraft.network.chat.Component.translatable(
+					"create_contour.paint.missing", count,
+					material.getBlock().getName())
+					.withStyle(net.minecraft.ChatFormatting.RED), true);
+	}
+
 	/**
 	 * Returns every reserved fragment once: fills partial compatible
 	 * stacks first, drops ONLY the true remainder - no duplication on a
@@ -152,7 +163,7 @@ public final class MaterialPolicy {
 		if (level == null || level.isClientSide || be == null || be.isFrozen())
 			return false;
 		if (requested == null
-			|| !MaterialSafety.isAccepted(MaterialSafety.normalize(requested)))
+			|| !MaterialSafety.isPaintable(MaterialSafety.normalize(requested)))
 			return false;
 		BlockState sanitized = MaterialSafety.sanitize(requested);
 		BlockState old = be.getMaterial();
@@ -171,8 +182,10 @@ public final class MaterialPolicy {
 			if (matItem.getDefaultInstance().isEmpty())
 				return false;
 			res = reserve(player, matItem, required);
-			if (res == null)
+			if (res == null) {
+				tellMissing(player, sanitized, required);
 				return false;
+			}
 		}
 		int oldPaid = be.getPaidUnits();
 		BlockState oldMaterial = old;

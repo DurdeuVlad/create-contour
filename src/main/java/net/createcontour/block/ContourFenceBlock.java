@@ -4,9 +4,9 @@ import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.BlockGetter;
-import net.minecraft.world.level.block.FenceBlock;
-import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * Connective fence: 4px post plus two 2px rails per connected side.
@@ -39,11 +39,17 @@ public class ContourFenceBlock extends ContourConnectiveBlock {
 	}
 
 	@Override
+	public VoxelShape getCollisionShape(BlockState state, BlockGetter level,
+		BlockPos pos, CollisionContext ctx) {
+		return tallCollision(state, level, pos);
+	}
+
+	@Override
 	protected boolean connectsTo(BlockState neighbor, Direction dir,
 		BlockGetter level, BlockPos pos, BlockPos neighborPos) {
 		return neighbor.getBlock() instanceof ContourFenceBlock
-			|| neighbor.getBlock() instanceof FenceBlock
-			|| neighbor.getBlock() instanceof FenceGateBlock
+			|| neighbor.is(net.minecraft.tags.BlockTags.FENCES)
+			|| gateInLine(neighbor, dir)
 			|| sturdy(neighbor, dir, level, pos, neighborPos);
 	}
 }

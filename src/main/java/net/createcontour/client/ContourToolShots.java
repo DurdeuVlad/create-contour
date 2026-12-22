@@ -116,7 +116,8 @@ public final class ContourToolShots {
 				onServer(mc, ContourToolShots::buildScene);
 			if (ticks < SETTLE_TICKS)
 				return;
-			stage = 0;
+			// Start later to look at one part: -Dcreate_contour.toolShots.from=26
+			stage = Integer.getInteger(PROP + ".from", 0);
 			ticks = 0;
 		}
 		if (ticks % STAGE_TICKS != 0)
@@ -178,7 +179,43 @@ public final class ContourToolShots {
 				ContourToolAnimation.kick(InteractionHand.MAIN_HAND);
 			}
 			case 18 -> grab(mc, "tool-paint-after");
-			case 19 -> {
+			case 19 -> mc.setScreen(new ContourPlacerScreen());
+			case 20 -> grab(mc, "tool-placer-screen");
+			case 21 -> {
+				if (mc.screen instanceof ContourPlacerScreen)
+					for (char c : "slope".toCharArray())
+						mc.screen.charTyped(c, 0);
+			}
+			case 22 -> grab(mc, "tool-placer-search");
+			case 23 -> {
+				mc.setScreen(null);
+				mc.options.hideGui = true;
+				onServer(mc, ContourToolShots::buildParts);
+				aim(mc, 0.5, -60, 3.0, 0.5, -59.3, -2.0);
+			}
+			case 25 -> {
+				grab(mc, "shapes-parts");
+				aim(mc, 1.6, -59.2, 2.6, 0.5, -59.7, 0.5);
+			}
+			case 27 -> {
+				grab(mc, "shapes-shared");
+				checkSharedPieces(mc);
+				onServer(mc, ContourToolShots::buildRide);
+				aim(mc, -1.2, -58.4, 5.2, -4.0, -58.8, 3.0);
+			}
+			case 29 -> grab(mc, "shapes-riding");
+			case 30 -> {
+				mc.options.hideGui = false;
+				checkPonderText();
+				ponder(mc, ContourRegistries.CONTOUR_TEXTURE_GUN.get());
+			}
+			case 35 -> grab(mc, "ponder-painting-1");
+			case 42 -> grab(mc, "ponder-painting-2");
+			case 49 -> grab(mc, "ponder-painting-3");
+			case 50 -> ponder(mc, ContourRegistries.CONTOUR_BYTE_ITEM.get());
+			case 58 -> grab(mc, "ponder-combining-1");
+			case 64 -> grab(mc, "ponder-combining-2");
+			case 65 -> {
 				LOG.info("[contour-toolshots] COMPLETE");
 				mc.stop();
 			}
@@ -198,7 +235,202 @@ public final class ContourToolShots {
 		});
 	}
 
+	private static void ponder(Minecraft mc,
+		net.minecraft.world.item.Item about) {
+		mc.setScreen(net.createmod.ponder.foundation.ui.PonderUI
+			.of(new ItemStack(about)));
+	}
+
+	/** Every tutorial line must be in the lang file, or keys show. */
+	private static void checkPonderText() {
+		net.createmod.ponder.foundation.PonderIndex.getLangAccess()
+			.provideLang("create_contour", (key, text) -> {
+				if (!text.equals(net.minecraft.client.resources.language.I18n
+					.get(key)))
+					LOG.error("[contour-toolshots] MISSING TEXT {}: {}", key,
+						text);
+			});
+	}
+
 	// --- scene ---
+
+	/** Moving parts, switches and signs in place of the demo rows. */
+	private static void buildParts(ServerLevel level) {
+		for (int x = -5; x <= 5; x++)
+			for (int z = -4; z <= 0; z++)
+				for (int y = 0; y <= 2; y++)
+					level.setBlock(O.offset(x, y, z),
+						Blocks.AIR.defaultBlockState(), 2);
+		Block fence = ContourRegistries.CONTOUR_FENCE.get();
+		var gate = ContourRegistries.CONTOUR_FENCE_GATE.get()
+			.defaultBlockState();
+		var open = net.minecraft.world.level.block.state.properties
+			.BlockStateProperties.OPEN;
+		var powered = net.minecraft.world.level.block.state.properties
+			.BlockStateProperties.POWERED;
+		var face = net.minecraft.world.level.block.state.properties
+			.BlockStateProperties.ATTACH_FACE;
+		var wall = net.minecraft.world.level.block.state.properties
+			.AttachFace.WALL;
+		put(level, -4, 0, -2, fence.defaultBlockState(), Blocks.OAK_PLANKS);
+		put(level, -3, 0, -2, gate, Blocks.OAK_PLANKS);
+		put(level, -2, 0, -2, fence.defaultBlockState(), Blocks.OAK_PLANKS);
+		put(level, -1, 0, -2, gate.setValue(open, true), Blocks.OAK_PLANKS);
+		put(level, 0, 0, -2, fence.defaultBlockState(), Blocks.OAK_PLANKS);
+		var lever = ContourRegistries.CONTOUR_LEVER.get().defaultBlockState();
+		put(level, 1, 0, -1, lever, Blocks.COPPER_BLOCK);
+		put(level, 2, 0, -1, lever.setValue(powered, true),
+			Blocks.COPPER_BLOCK);
+		put(level, 1, 1, -4, lever.setValue(face, wall), Blocks.COPPER_BLOCK);
+		put(level, 2, 1, -4, lever.setValue(face, wall)
+			.setValue(powered, true), Blocks.COPPER_BLOCK);
+		put(level, 3, 1, -4, ContourRegistries.CONTOUR_BUTTON.get()
+			.defaultBlockState().setValue(face, wall), Blocks.COPPER_BLOCK);
+		put(level, 4, 1, -4, ContourRegistries.CONTOUR_TORCH.get()
+			.defaultBlockState().setValue(net.createcontour.block
+				.ContourTorchBlock.FACING, Direction.NORTH), Blocks.OAK_PLANKS);
+		var sign = ContourRegistries.CONTOUR_SIGN.get().defaultBlockState()
+			.setValue(net.createcontour.block.ContourSignBlock.FACING,
+				Direction.SOUTH);
+		Block[] paints = {Blocks.OAK_PLANKS, Blocks.BLACKSTONE,
+			Blocks.WHITE_CONCRETE, Blocks.BLACK_CONCRETE};
+		for (int i = 0; i < 4; i++) {
+			put(level, -4 + i, 1, -4, sign, paints[i]);
+			if (level.getBlockEntity(O.offset(-4 + i, 1, -4))
+				instanceof net.createcontour.blockentity.ContourSignBlockEntity be) {
+				be.setLines(new String[]{"Station", "Platform " + i, "", ""});
+				if (i >= 2)
+					be.setColor(net.minecraft.world.item.DyeColor.RED);
+				be.setGlowing(i == 3);
+			}
+		}
+		buildShared(level);
+	}
+
+	/** The same cells and a sign, moved onto a bearing that is turning. */
+	private static void buildRide(ServerLevel level) {
+		BlockPos hub = O.offset(-4, 1, 3);
+		var bearing = BuiltInRegistries.BLOCK.get(new net.minecraft.resources.ResourceLocation(
+			"create", "mechanical_bearing"));
+		level.setBlock(hub.below(), bearing.defaultBlockState().setValue(
+			net.minecraft.world.level.block.state.properties
+				.BlockStateProperties.FACING, Direction.UP), 3);
+		level.setBlock(hub, Blocks.SLIME_BLOCK.defaultBlockState(), 3);
+		copy(level, O.offset(-1, 0, 0), hub.above());
+		copy(level, O.offset(1, 0, 0), hub.east());
+		copy(level, O.offset(0, 0, 0), hub.south());
+		copy(level, O.offset(-4, 1, -4), hub.south().east());
+		level.setBlock(hub.south().east().below(),
+			Blocks.AIR.defaultBlockState(), 3);
+		if (level.getBlockEntity(hub.below()) instanceof com.simibubi.create
+			.content.contraptions.bearing.MechanicalBearingBlockEntity be) {
+			be.assemble();
+			LOG.info("[contour-toolshots] ride assembled {}",
+				level.getBlockState(hub.above()).isAir());
+		}
+	}
+
+	private static void copy(ServerLevel level, BlockPos from, BlockPos to) {
+		var tag = level.getBlockEntity(from).saveWithFullMetadata();
+		level.setBlock(to, level.getBlockState(from), 3);
+		tag.putInt("x", to.getX());
+		tag.putInt("y", to.getY());
+		tag.putInt("z", to.getZ());
+		level.getBlockEntity(to).load(tag);
+	}
+
+	/**
+	 * Draws every shared cell the way a chunk does and stops the run when
+	 * a piece's paint is missing: the stored data alone can look right
+	 * while the piece is invisible.
+	 */
+	private static void checkSharedPieces(Minecraft mc) {
+		for (int x = -1; x <= 2; x++) {
+			BlockPos pos = O.offset(x, 0, 0);
+			var state = mc.level.getBlockState(pos);
+			if (!(mc.level.getBlockEntity(pos) instanceof ContourBlockEntity be)
+				|| be.getOccupants().isEmpty())
+				throw new IllegalStateException("no shared pieces at " + pos);
+			var model = mc.getBlockRenderer().getBlockModel(state);
+			var data = model.getModelData(mc.level, pos, state,
+				be.getModelData());
+			var rand = net.minecraft.util.RandomSource.create(42);
+			var drawn = new java.util.HashSet<Object>();
+			for (var type : model.getRenderTypes(state, rand, data)) {
+				for (Direction side : Direction.values())
+					model.getQuads(state, side, rand, data, type)
+						.forEach(q -> drawn.add(q.getSprite()));
+				model.getQuads(state, null, rand, data, type)
+					.forEach(q -> drawn.add(q.getSprite()));
+			}
+			for (var piece : be.getOccupants())
+				if (!drawn.contains(mc.getBlockRenderer()
+					.getBlockModel(piece.material()).getParticleIcon(
+						net.minecraftforge.client.model.data.ModelData.EMPTY)))
+					throw new IllegalStateException(state + " does not draw its "
+						+ piece.material() + " piece");
+		}
+		LOG.info("[contour-toolshots] every shared piece is drawn");
+	}
+
+	/** Cells holding several pieces, each with its own paint. */
+	private static void buildShared(ServerLevel level) {
+		Block[] mats = {Blocks.COPPER_BLOCK, Blocks.STONE_BRICKS,
+			Blocks.WHITE_CONCRETE};
+		put(level, -1, 0, 0, ContourRegistries.CONTOUR_BYTE.get()
+			.defaultBlockState(), Blocks.OAK_PLANKS);
+		put(level, 0, 0, 0, ContourRegistries.CONTOUR_PANEL.get()
+			.defaultBlockState(), Blocks.OAK_PLANKS);
+		if (level.getBlockEntity(O.offset(-1, 0, 0))
+			instanceof ContourBlockEntity be) {
+			int n = 0;
+			for (int o = 0; o < 8 && n < mats.length; o++)
+				if (be.canMergeOccupant(
+					ContourBlockEntity.OccupantKind.BYTE, o)
+					&& be.addByteOccupant(o, mats[n].defaultBlockState(), 1))
+					n++;
+			LOG.info("[contour-toolshots] shared bytes added {}", n);
+		}
+		if (level.getBlockEntity(O.offset(0, 0, 0))
+			instanceof ContourBlockEntity be)
+			for (int slot = 0; slot < 24; slot++)
+				if (be.addPanelOccupant(slot, 0,
+					mats[0].defaultBlockState(), 1))
+					break;
+		put(level, 2, 0, 0, ContourRegistries.CONTOUR_FLAT_PANE.get()
+			.defaultBlockState(), Blocks.OAK_PLANKS);
+		if (level.getBlockEntity(O.offset(2, 0, 0))
+			instanceof ContourBlockEntity be)
+			for (int axis = 0; axis < 3; axis++)
+				if (be.canMergeOccupant(
+					ContourBlockEntity.OccupantKind.PANE, axis)
+					&& be.addPaneOccupant(axis,
+						mats[0].defaultBlockState(), 1))
+					break;
+		var board = ContourRegistries.CONTOUR_BOARD.get().defaultBlockState()
+			.setValue(net.createcontour.block.ContourBoardBlock.DOWN, true)
+			.setValue(net.createcontour.block.ContourBoardBlock.NORTH, true)
+			.setValue(net.createcontour.block.ContourBoardBlock.WEST, true);
+		level.setBlock(O.offset(1, 0, 0), board, 3);
+		if (level.getBlockEntity(O.offset(1, 0, 0))
+			instanceof ContourBlockEntity be) {
+			be.addBoardOccupant(Direction.DOWN.get3DDataValue(),
+				mats[0].defaultBlockState(), 1);
+			be.addBoardOccupant(Direction.NORTH.get3DDataValue(),
+				mats[1].defaultBlockState(), 1);
+			be.addBoardOccupant(Direction.WEST.get3DDataValue(),
+				Blocks.OAK_PLANKS.defaultBlockState(), 1);
+		}
+	}
+
+	private static void put(ServerLevel level, int x, int y, int z,
+		net.minecraft.world.level.block.state.BlockState state, Block paint) {
+		level.setBlock(O.offset(x, y, z), state, 3);
+		if (level.getBlockEntity(O.offset(x, y, z))
+			instanceof ContourBlockEntity be)
+			be.applyPayload(paint.defaultBlockState(), 0, Direction.NORTH,
+				false);
+	}
 
 	/** Demo row at z=-2: three shapes painted stone bricks. */
 	private static final BlockPos[] ROW = {
@@ -239,13 +471,13 @@ public final class ContourToolShots {
 		server.getCommands().performPrefixedCommand(src,
 			"summon armor_stand -5.0 -60 2.0 {ShowArms:1b,NoBasePlate:1b,"
 				+ "NoGravity:1b,Rotation:[-90f,0f],HandItems:[{id:\"create_contour:contour_placer\","
-				+ "count:1,components:{\"minecraft:custom_data\":{contour_shape:"
-				+ "\"create_contour:contour_stairs\"}}},{}]}");
+				+ "Count:1b,tag:{contour_shape:"
+				+ "\"create_contour:contour_stairs\"}},{}]}");
 		server.getCommands().performPrefixedCommand(src,
 			"summon armor_stand -3.0 -60 2.0 {ShowArms:1b,NoBasePlate:1b,"
 				+ "NoGravity:1b,Rotation:[-90f,0f],HandItems:[{id:\"create_contour:contour_texture_gun\","
-				+ "count:1,components:{\"minecraft:custom_data\":{contour_paint:"
-				+ "\"minecraft:oak_planks\"}}},{}]}");
+				+ "Count:1b,tag:{contour_paint:"
+				+ "\"minecraft:oak_planks\"}},{}]}");
 
 		ServerPlayer p = level.getServer().getPlayerList().getPlayers().get(0);
 		p.getInventory().clearContent();

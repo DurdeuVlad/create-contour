@@ -27,7 +27,6 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
-import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
@@ -90,10 +89,7 @@ public class ContourDoorBlock extends ContourBlock {
 	@Override
 	public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos,
 		CollisionContext ctx) {
-		VoxelShape s = Shapes.empty();
-		for (float[] b : boxesFor(state))
-			s = Shapes.or(s, Block.box(b[0], b[1], b[2], b[3], b[4], b[5]));
-		return s;
+		return cachedShape(state, ContourDoorBlock::boxesFor);
 	}
 
 	@Override
@@ -184,6 +180,21 @@ public class ContourDoorBlock extends ContourBlock {
 		return net.createcontour.compat.ItemInteractionResult.CONSUME;
 	}
 
+	@Override
+	public boolean isPathfindable(BlockState state,
+		net.minecraft.world.level.BlockGetter level, BlockPos pos,
+		net.minecraft.world.level.pathfinder.PathComputationType type) {
+		return type != net.minecraft.world.level.pathfinder.PathComputationType.WATER
+			&& state.getValue(OPEN);
+	}
+
+	/** Both halves travel together, and with the floor under them. */
+	@Override
+	public Boolean attachedTowards(BlockState state, Direction dir) {
+		return dir == Direction.DOWN || (dir == Direction.UP
+			&& state.getValue(HALF) == DoubleBlockHalf.LOWER);
+	}
+
 	/** Wooden doors respond to hands; the iron variant is redstone-only. */
 	protected boolean canManualOpen() {
 		return true;
@@ -197,7 +208,8 @@ public class ContourDoorBlock extends ContourBlock {
 				Block.UPDATE_CLIENTS | Block.UPDATE_IMMEDIATE);
 			level.setBlock(lowerPos.above(), us.setValue(OPEN, open),
 				Block.UPDATE_CLIENTS | Block.UPDATE_IMMEDIATE);
-			level.levelEvent(null, open ? 1007 : 1013, lowerPos, 0);
+			MovingPartSounds.door(level, lowerPos, null, !canManualOpen(),
+				open);
 		}
 	}
 
@@ -223,7 +235,8 @@ public class ContourDoorBlock extends ContourBlock {
 				us.setValue(OPEN, powered).setValue(POWERED, powered),
 				Block.UPDATE_CLIENTS | Block.UPDATE_IMMEDIATE);
 			if (moved)
-				level.levelEvent(null, powered ? 1007 : 1013, lp, 0);
+				MovingPartSounds.door(level, lp, null, !canManualOpen(),
+					powered);
 		}
 		super.neighborChanged(state, level, pos, block, fromPos, isMoving);
 	}
@@ -314,6 +327,9 @@ public class ContourDoorBlock extends ContourBlock {
 
 	@Override
 	public BlockState mirror(BlockState state, Mirror mirror) {
+		// Create asks for NONE on every plain contraption ride.
+		if (mirror == Mirror.NONE)
+			return state;
 		return rotate(state, mirror.getRotation(state.getValue(FACING)))
 			.setValue(HINGE, state.getValue(HINGE) == DoorHingeSide.LEFT
 				? DoorHingeSide.RIGHT : DoorHingeSide.LEFT);
@@ -356,7 +372,7 @@ public class ContourDoorBlock extends ContourBlock {
 
 	/** Mirror a texture-gun strip onto the upper half's render copy. */
 	@Override
-	protected void afterPaintToolChange(Level level, BlockPos hostPos) {
+	public void afterPaintToolChange(Level level, BlockPos hostPos) {
 		syncUpperFromLower(level, hostPos);
 	}
 }

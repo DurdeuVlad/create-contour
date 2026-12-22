@@ -3,7 +3,9 @@ package net.createcontour.block;
 import net.createcontour.blockentity.ContourBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Mirror;
@@ -32,12 +34,10 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * is rejected so it can never grow the stack out of order; it falls through
  * to the normal adjacent cell instead.
  *
- * <p>Ledger: {@link #hostUnits} returns SIZE, i.e. a per-slice material
- * ledger of one paid unit per slice (each slice is 1/8 of a full slope's
- * units). Painting prices the whole block at SIZE units, drops refund the
- * stored ledger and break drops return SIZE slice items (proportional).
+ * <p>Items and paint follow {@link ContourStackBlock}: one item per
+ * slice, one material item for a full ramp.
  */
-public class ContourSlopeLayerBlock extends ContourBlock {
+public class ContourSlopeLayerBlock extends ContourStackBlock {
 
 	public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
 	public static final IntegerProperty SIZE = IntegerProperty.create("size", 1, 8);
@@ -60,14 +60,13 @@ public class ContourSlopeLayerBlock extends ContourBlock {
 	}
 
 	@Override
-	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-		super.createBlockStateDefinition(builder.add(FACING, SIZE));
+	public IntegerProperty sizeProperty() {
+		return SIZE;
 	}
 
-	/** One ledger unit per slice: paint cost, refunds and drops scale with SIZE. */
 	@Override
-	public int hostUnits(BlockState state) {
-		return state.getValue(SIZE);
+	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+		super.createBlockStateDefinition(builder.add(FACING, SIZE));
 	}
 
 	@Override
@@ -105,14 +104,11 @@ public class ContourSlopeLayerBlock extends ContourBlock {
 
 	@Override
 	public BlockState getStateForPlacement(BlockPlaceContext ctx) {
-		BlockPos pos = ctx.getClickedPos();
-		BlockState existing = ctx.getLevel().getBlockState(pos);
-		if (existing.is(this))
-			// Slice growth keeps the stack's facing: each +1 adds the next
-			// 2px wedge stratum at the top, extending the ramp upward in
-			// the existing FACING direction.
-			return withWater(existing.setValue(SIZE,
-				Math.min(8, existing.getValue(SIZE) + 1)), ctx);
+		// Growth keeps the stack's facing: each +1 adds the next 2px wedge
+		// stratum at the top, extending the ramp upward.
+		BlockState grown = grown(ctx);
+		if (grown != null)
+			return grown;
 		return withWater(defaultBlockState()
 			.setValue(FACING, ctx.getHorizontalDirection())
 			.setValue(SIZE, 1), ctx);
@@ -134,10 +130,8 @@ public class ContourSlopeLayerBlock extends ContourBlock {
 	 */
 	@Override
 	public boolean canBeReplaced(BlockState state, BlockPlaceContext ctx) {
-		return state.getValue(SIZE) < 8
-			&& ctx.getItemInHand().is(asItem())
-			&& ctx.getHorizontalDirection() == state.getValue(FACING)
-			&& sameMaterial(ctx, ctx.getClickedPos());
+		return ctx.getHorizontalDirection() == state.getValue(FACING)
+			&& super.canBeReplaced(state, ctx);
 	}
 
 	@Override
@@ -150,16 +144,17 @@ public class ContourSlopeLayerBlock extends ContourBlock {
 		return rotate(state, mirror.getRotation(state.getValue(FACING)));
 	}
 
+	/** The wrench turns the ramp; it never adds or removes slices. */
+	@Override
+	public InteractionResult onWrenched(BlockState state, UseOnContext context) {
+		return cycleWrenched(state, context);
+	}
+
 	@Override
 	protected BlockState wrenchTarget(BlockState state, ContourBlockEntity be) {
 		// Facing cycle only - SIZE is an economic resource and is never
 		// minted by the wrench.
 		return state.cycle(FACING);
-	}
-
-	@Override
-	protected Block nextInFamily() {
-		return null;
 	}
 
 	@Override

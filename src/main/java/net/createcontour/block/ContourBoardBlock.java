@@ -15,8 +15,6 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Mirror;
-import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -24,7 +22,6 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
-import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
@@ -152,15 +149,8 @@ public class ContourBoardBlock extends ContourBlock {
 	@Override
 	public VoxelShape getShape(BlockState state, BlockGetter level,
 		BlockPos pos, CollisionContext ctx) {
-		VoxelShape s = Shapes.empty();
-		for (float[] b : boxesFor(state))
-			s = Shapes.or(s, Block.box(b[0], b[1], b[2], b[3], b[4], b[5]));
-		// issue #22: union EVERY extra occupant's boxes (any kind).
-		if (level.getBlockEntity(pos) instanceof ContourBlockEntity be)
-			for (float[] b : be.extraFootprintBoxes())
-				s = Shapes.or(s,
-					Block.box(b[0], b[1], b[2], b[3], b[4], b[5]));
-		return s;
+		return withExtras(cachedShape(state, ContourBoardBlock::boxesFor), level,
+			pos);
 	}
 
 	@Override
@@ -291,19 +281,11 @@ public class ContourBoardBlock extends ContourBlock {
 	}
 
 	@Override
-	public BlockState rotate(BlockState state, Rotation rotation) {
+	protected BlockState turned(BlockState state,
+		java.util.function.UnaryOperator<Direction> turn) {
 		BlockState out = state;
 		for (Direction d : Direction.values())
-			out = out.setValue(faceProperty(rotation.rotate(d)),
-				state.getValue(faceProperty(d)));
-		return out;
-	}
-
-	@Override
-	public BlockState mirror(BlockState state, Mirror mirror) {
-		BlockState out = state;
-		for (Direction d : Direction.values())
-			out = out.setValue(faceProperty(mirror.mirror(d)),
+			out = out.setValue(faceProperty(turn.apply(d)),
 				state.getValue(faceProperty(d)));
 		return out;
 	}

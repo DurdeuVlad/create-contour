@@ -3,8 +3,8 @@ package net.createcontour.config;
 import net.minecraftforge.common.ForgeConfigSpec;
 
 /**
- * SERVER-authoritative config: both values affect shared state
- * (paid-material accounting and transform semantics), so the server spec
+ * SERVER-authoritative config: every value affects shared state
+ * (paint costs, transforms, placement), so the server spec
  * keeps all clients consistent.
  */
 public final class ContourConfig {
@@ -20,6 +20,13 @@ public final class ContourConfig {
 		.comment("When true, painted material block-state axes rotate with",
 			"structure transforms (Create contraption rotate/mirror).")
 		.define("rotateTextures", true);
+
+	public static final ForgeConfigSpec.BooleanValue COPY_CLICKED_BLOCK = BUILDER
+		.comment("When true, a freshly placed shape takes the look of the block",
+			"it is placed against, if the player carries that block to pay for it.",
+			"A block in the offhand always wins. Set to false to place shapes",
+			"unpainted unless the offhand says otherwise.")
+		.define("copyClickedBlock", true);
 
 	public static final ForgeConfigSpec SERVER_SPEC = BUILDER.build();
 
@@ -45,6 +52,10 @@ public final class ContourConfig {
 
 	public static boolean rotateTextures() {
 		return ROTATE_TEXTURES.get();
+	}
+
+	public static boolean copyClickedBlock() {
+		return COPY_CLICKED_BLOCK.get();
 	}
 
 	private ContourConfig() {

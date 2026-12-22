@@ -3,7 +3,7 @@
 ![Create: Contour banner](docs/media/contour-banner.png)
 
 A Create addon for Minecraft 1.20.1 (Forge) and 1.21.1 (NeoForge) that
-gives builders **114 Create-native
+gives builders **117 Create-native
 shape blocks** which copy the material of any block you paint them with -
 slabs, stairs, panels, slopes, doors, catwalks and many more - so trains,
 contraptions and builds can take any shape in any material.
@@ -11,18 +11,19 @@ contraptions and builds can take any shape in any material.
 - **Any block, any shape** - paint a Contour form with a neighboring block's
   material; the shape renders, collides and stacks in that material.
 - **Contour Placer** - a tool that places blank shapes as ammunition:
-  configure the target shape on its rear display, left-click to place,
-  right-click to swoop a placed shape back into blank ammo and refund its
-  material.
+  search for a shape on its screen or pick-block a placed one, left-click
+  to place, right-click to swoop a placed shape back into blank ammo and
+  refund its material.
 - **Contour Texture Gun** - repaint without breaking anything:
   sneak+right-click any block to load it as paint, right-click a shape to
   paint it, left-click to strip the paint off and get the material back.
 - **Real builder QoL** - wrench orientation cycling, snow-style stacking for
   layers/half-layers/slices, waterlogging, paint-mismatch merge rules, and
   paired doors (normal, iron/redstone-only, sliding, folding).
-- **Create-integrated** - contraption and train friendly; Create schematics
-  list required materials and paid material credit survives
-  serialize/deserialize.
+- **Shapes that share a block** - bytes, panels, panes and boards fit
+  together in one block, each piece with its own paint.
+- **Create-integrated** - rides on contraptions and trains, and Create
+  schematics list the materials a build needs.
 
 ## Requirements
 
@@ -47,32 +48,29 @@ Ponder; nothing else is needed.
 
 ## In-game quick start
 
-1. Craft blank **Contour** shape items (manual + Create mechanical-crafting
-   recipes for every form).
-2. Place a shape, then apply any full-cube block to paint it with that
-   material.
-3. Wrench cycles orientation; layers/slices stack on same-material re-click;
-   breaking returns the blank shape **plus** the material used.
+1. Craft **Contour Blanks** from andesite alloy. Cut them into any shape
+   in a stonecutter, or load them into the Contour Placer.
+2. Place a shape, then right-click it with any full block to paint it.
+3. The wrench turns a shape; sneak with it to pick the shape up. Breaking
+   a shape returns the blank shape **plus** the material used.
+4. Hold W on any Contour item for the Ponder tutorials.
+
+## For pack makers
+
+- Server config `create_contour-server.toml`: `consumeMaterial` (painting
+  uses up a block), `copyClickedBlock` (new shapes take the look of the
+  block they are placed against), `rotateTextures`.
+- Block tag `create_contour:unpaintable` keeps blocks from being used as
+  paint. Item tag `create_contour:contour_pieces` lists every piece.
+- Every recipe is a normal datapack recipe. Create is the only required
+  mod.
 
 ## Evidence
 
-- `runGameTestServer`: **144/144** required tests pass
-  (`.cache` QA logs recorded in `docs/Testing.md`).
-- `runClientQA` render smoke: **318,503 checks / 0 failed** across the full
-  114-shape catalog and material matrix.
-- 286-mod Rustic-Craft-2-class pack: dedicated server `Done` boot and client
-  world join both pass with the release jar.
-
-Not yet exercised end-to-end: multiplayer two-client sync, train
-contraption journeys, in-client Ponder playback, and a real schematicannon
-run - tracked in `docs/Testing.md` (marked `NOT RUN`, not claimed).
-
-## Roadmap
-
-All geometrically boundable shapes ship in `0.2.0-alpha`. Remaining
-documented families: true multipart plates (multiple painted occupants per
-cell, ADR-016) and kinetic/fluid disguises - see
-[docs/issues/13-deferred-families.md](docs/issues/13-deferred-families.md).
+What was run for 1.0.0, with commands and results, is in
+[docs/Testing.md](docs/Testing.md): the GameTest suite, every shape on a
+real mechanical bearing, a dedicated server alone and beside 50 popular
+mods, two clients on one server, and HeapHammer memory runs.
 
 ## Project docs
 

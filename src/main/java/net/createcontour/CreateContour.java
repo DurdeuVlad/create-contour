@@ -28,6 +28,9 @@ public final class CreateContour {
 		ContourRegistries.register(modEventBus);
 		ContourNetwork.register();
 		ModLoadingContext.get().registerConfig(ModConfig.Type.SERVER, ContourConfig.SERVER_SPEC);
+		modEventBus.addListener(
+			(net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent e) ->
+				e.enqueueWork(net.createcontour.compat.CreateContraptions::register));
 		modEventBus.addListener((RegisterGameTestsEvent e) ->
 			e.register(net.createcontour.gametest.ContourGameTests.class));
 	}

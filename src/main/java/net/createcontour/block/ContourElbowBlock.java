@@ -7,13 +7,10 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Mirror;
-import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.shapes.CollisionContext;
-import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
@@ -91,10 +88,7 @@ public class ContourElbowBlock extends ContourBlock {
 	@Override
 	public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos,
 		CollisionContext ctx) {
-		VoxelShape s = Shapes.empty();
-		for (float[] b : boxesFor(state))
-			s = Shapes.or(s, Block.box(b[0], b[1], b[2], b[3], b[4], b[5]));
-		return s;
+		return cachedShape(state, ContourElbowBlock::boxesFor);
 	}
 
 	@Override
@@ -124,17 +118,11 @@ public class ContourElbowBlock extends ContourBlock {
 	}
 
 	@Override
-	public BlockState rotate(BlockState state, Rotation rotation) {
-		return state.setValue(EDGE, ContourTrimBlock.Edge.of(
-			rotation.rotate(state.getValue(EDGE).a),
-			rotation.rotate(state.getValue(EDGE).b)));
-	}
-
-	@Override
-	public BlockState mirror(BlockState state, Mirror mirror) {
-		return state.setValue(EDGE, ContourTrimBlock.Edge.of(
-			mirror.mirror(state.getValue(EDGE).a),
-			mirror.mirror(state.getValue(EDGE).b)));
+	protected BlockState turned(BlockState state,
+		java.util.function.UnaryOperator<Direction> turn) {
+		ContourTrimBlock.Edge e = state.getValue(EDGE);
+		return state.setValue(EDGE,
+			ContourTrimBlock.Edge.of(turn.apply(e.a), turn.apply(e.b)));
 	}
 
 	@Override

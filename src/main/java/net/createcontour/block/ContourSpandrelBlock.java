@@ -7,15 +7,12 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Mirror;
-import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.shapes.CollisionContext;
-import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
@@ -69,10 +66,7 @@ public class ContourSpandrelBlock extends ContourBlock {
 	@Override
 	public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos,
 		CollisionContext ctx) {
-		VoxelShape s = Shapes.empty();
-		for (float[] b : boxesFor(state))
-			s = Shapes.or(s, Block.box(b[0], b[1], b[2], b[3], b[4], b[5]));
-		return s;
+		return cachedShape(state, ContourSpandrelBlock::boxesFor);
 	}
 
 	@Override
@@ -97,15 +91,19 @@ public class ContourSpandrelBlock extends ContourBlock {
 			.setValue(HIGH_LEFT, positiveSide == uPosLeft), ctx);
 	}
 
+	/** The slant runs along +x or +z: flip it when that end swaps. */
 	@Override
-	public BlockState rotate(BlockState state, Rotation rotation) {
-		return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
-	}
-
-	@Override
-	public BlockState mirror(BlockState state, Mirror mirror) {
-		return state.setValue(FACING, mirror.mirror(state.getValue(FACING)))
-			.setValue(HIGH_LEFT, !state.getValue(HIGH_LEFT));
+	protected BlockState turned(BlockState state,
+		java.util.function.UnaryOperator<Direction> turn) {
+		Direction f = state.getValue(FACING);
+		Direction run = f.getAxis() == Direction.Axis.X
+			? Direction.SOUTH : Direction.EAST;
+		if (turn.apply(Direction.UP) != Direction.UP)
+			return state; // the infill always rests on its long side
+		boolean flip = turn.apply(run).getAxisDirection()
+			== Direction.AxisDirection.NEGATIVE;
+		return state.setValue(FACING, turn.apply(f))
+			.setValue(HIGH_LEFT, state.getValue(HIGH_LEFT) != flip);
 	}
 
 	@Override

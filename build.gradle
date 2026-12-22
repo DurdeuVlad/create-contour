@@ -19,13 +19,19 @@ java {
 }
 
 repositories {
+    // Google's mirror of Maven Central. Central itself answers 429 (Too Many
+    // Requests) to busy CI machines, so it is only asked for what is missing.
+    def centralMirror = maven {
+        name = 'MavenCentralMirror'
+        url = 'https://maven-central.storage-download.googleapis.com/maven2/'
+    }
     mavenCentral()
     // Forge's eventbus asks for net.jodah:typetools:0.6.+, a dynamic
     // version, so Gradle lists its versions in EVERY repository. A 502 on
     // any of them (seen on maven.neoforged.net) then fails the build.
     // typetools lives on Maven Central only; search nowhere else for it.
     exclusiveContent {
-        forRepository { mavenCentral() }
+        forRepository { centralMirror }
         filter { includeGroup 'net.jodah' }
     }
     // Create + Ponder + Flywheel (Create's own maven). Each repository
@@ -83,8 +89,24 @@ legacyForge {
             client()
             gameDirectory = project.file('run-toolshots')
             systemProperty 'create_contour.toolShots', 'true'
+            systemProperty 'create_contour.toolShots.from',
+                providers.gradleProperty('shotsFrom').getOrElse('0')
             programArguments.addAll '--width', '1280', '--height', '720'
         }
+        // One of two scripted clients on a dedicated server; started by
+        // tools/two_players.sh with -Prole=a or b.
+        twoPlayers {
+            client()
+            def role = providers.gradleProperty('role').getOrElse('a')
+            gameDirectory = project.file("run-two-players-$role")
+            systemProperty 'create_contour.twoPlayers', role
+            programArguments.addAll '--username', "Player_$role",
+                '--quickPlayMultiplayer',
+                providers.gradleProperty('server').getOrElse('127.0.0.1:25565'),
+                '--width', '640', '--height', '360'
+        }
+        // QA variant with issue-#19 edge blending disabled (fixed-camera
+        // seam pixel-diff: same world, same camera, blend off).
         clientQAnoBlend {
             client()
             gameDirectory = project.file('run')
@@ -98,6 +120,12 @@ legacyForge {
             sourceSet(sourceSets.main)
         }
     }
+}
+
+// Adds the config to the runs; the jar names it in its manifest below.
+// No refmap: the only target is a Create method, whose name is not obfuscated.
+mixin {
+    config 'create_contour.mixins.json'
 }
 
 dependencies {
@@ -131,7 +159,8 @@ jar {
         attributes(
             'Implementation-Title': project.property('mod_id').toString(),
             'Implementation-Version': project.version.toString(),
-            'Implementation-Vendor': 'Create: Contour contributors'
+            'Implementation-Vendor': 'Create: Contour contributors',
+            'MixinConfigs': 'create_contour.mixins.json'
         )
     }
     from(rootDir) {
@@ -199,5 +228,13 @@ tasks.named('processResources') {
     inputs.properties props
     filesMatching('META-INF/mods.toml') {
         expand props
+    }
+}
+
+// 1.20.1 keeps the GameTest world and lays the tests out at the same places
+// every run, so drops and trains left by one run would fail the next.
+tasks.matching { it.name == 'runGameTestServer' }.configureEach {
+    doFirst {
+        delete project.file('run-gametest/world')
     }
 }
