@@ -19,13 +19,19 @@ java {
 }
 
 repositories {
+    // Google's mirror of Maven Central. Central itself answers 429 (Too Many
+    // Requests) to busy CI machines, so it is only asked for what is missing.
+    def centralMirror = maven {
+        name = 'MavenCentralMirror'
+        url = 'https://maven-central.storage-download.googleapis.com/maven2/'
+    }
     mavenCentral()
     // Forge's eventbus asks for net.jodah:typetools:0.6.+, a dynamic
     // version, so Gradle lists its versions in EVERY repository. A 502 on
     // any of them (seen on maven.neoforged.net) then fails the build.
     // typetools lives on Maven Central only; search nowhere else for it.
     exclusiveContent {
-        forRepository { mavenCentral() }
+        forRepository { centralMirror }
         filter { includeGroup 'net.jodah' }
     }
     // Create + Ponder + Flywheel (Create's own maven). Each repository
