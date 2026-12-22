@@ -116,7 +116,8 @@ public final class ContourToolShots {
 				onServer(mc, ContourToolShots::buildScene);
 			if (ticks < SETTLE_TICKS)
 				return;
-			stage = 0;
+			// Start later to look at one part: -Dcreate_contour.toolShots.from=26
+			stage = Integer.getInteger(PROP + ".from", 0);
 			ticks = 0;
 		}
 		if (ticks % STAGE_TICKS != 0)
@@ -178,7 +179,33 @@ public final class ContourToolShots {
 				ContourToolAnimation.kick(InteractionHand.MAIN_HAND);
 			}
 			case 18 -> grab(mc, "tool-paint-after");
-			case 19 -> {
+			case 19 -> mc.setScreen(new ContourPlacerScreen());
+			case 20 -> grab(mc, "tool-placer-screen");
+			case 21 -> {
+				if (mc.screen instanceof ContourPlacerScreen)
+					for (char c : "slope".toCharArray())
+						mc.screen.charTyped(c, 0);
+			}
+			case 22 -> grab(mc, "tool-placer-search");
+			case 23 -> {
+				mc.setScreen(null);
+				mc.options.hideGui = true;
+				onServer(mc, ContourToolShots::buildParts);
+				aim(mc, 0.5, -60, 3.0, 0.5, -59.3, -2.0);
+			}
+			case 25 -> grab(mc, "shapes-parts");
+			case 26 -> {
+				mc.options.hideGui = false;
+				checkPonderText();
+				ponder(mc, ContourRegistries.CONTOUR_TEXTURE_GUN.get());
+			}
+			case 31 -> grab(mc, "ponder-painting-1");
+			case 38 -> grab(mc, "ponder-painting-2");
+			case 45 -> grab(mc, "ponder-painting-3");
+			case 46 -> ponder(mc, ContourRegistries.CONTOUR_BYTE_ITEM.get());
+			case 54 -> grab(mc, "ponder-combining-1");
+			case 60 -> grab(mc, "ponder-combining-2");
+			case 61 -> {
 				LOG.info("[contour-toolshots] COMPLETE");
 				mc.stop();
 			}
@@ -198,7 +225,85 @@ public final class ContourToolShots {
 		});
 	}
 
+	private static void ponder(Minecraft mc,
+		net.minecraft.world.item.Item about) {
+		mc.setScreen(net.createmod.ponder.foundation.ui.PonderUI
+			.of(new ItemStack(about)));
+	}
+
+	/** Every tutorial line must be in the lang file, or keys show. */
+	private static void checkPonderText() {
+		net.createmod.ponder.foundation.PonderIndex.getLangAccess()
+			.provideLang("create_contour", (key, text) -> {
+				if (!text.equals(net.minecraft.client.resources.language.I18n
+					.get(key)))
+					LOG.error("[contour-toolshots] MISSING TEXT {}: {}", key,
+						text);
+			});
+	}
+
 	// --- scene ---
+
+	/** Moving parts, switches and signs in place of the demo rows. */
+	private static void buildParts(ServerLevel level) {
+		for (int x = -5; x <= 5; x++)
+			for (int z = -4; z <= 0; z++)
+				for (int y = 0; y <= 2; y++)
+					level.setBlock(O.offset(x, y, z),
+						Blocks.AIR.defaultBlockState(), 2);
+		Block fence = ContourRegistries.CONTOUR_FENCE.get();
+		var gate = ContourRegistries.CONTOUR_FENCE_GATE.get()
+			.defaultBlockState();
+		var open = net.minecraft.world.level.block.state.properties
+			.BlockStateProperties.OPEN;
+		var powered = net.minecraft.world.level.block.state.properties
+			.BlockStateProperties.POWERED;
+		var face = net.minecraft.world.level.block.state.properties
+			.BlockStateProperties.ATTACH_FACE;
+		var wall = net.minecraft.world.level.block.state.properties
+			.AttachFace.WALL;
+		put(level, -4, 0, -2, fence.defaultBlockState(), Blocks.OAK_PLANKS);
+		put(level, -3, 0, -2, gate, Blocks.OAK_PLANKS);
+		put(level, -2, 0, -2, fence.defaultBlockState(), Blocks.OAK_PLANKS);
+		put(level, -1, 0, -2, gate.setValue(open, true), Blocks.OAK_PLANKS);
+		put(level, 0, 0, -2, fence.defaultBlockState(), Blocks.OAK_PLANKS);
+		var lever = ContourRegistries.CONTOUR_LEVER.get().defaultBlockState();
+		put(level, 1, 0, -1, lever, Blocks.COPPER_BLOCK);
+		put(level, 2, 0, -1, lever.setValue(powered, true),
+			Blocks.COPPER_BLOCK);
+		put(level, 1, 1, -4, lever.setValue(face, wall), Blocks.COPPER_BLOCK);
+		put(level, 2, 1, -4, lever.setValue(face, wall)
+			.setValue(powered, true), Blocks.COPPER_BLOCK);
+		put(level, 3, 1, -4, ContourRegistries.CONTOUR_BUTTON.get()
+			.defaultBlockState().setValue(face, wall), Blocks.COPPER_BLOCK);
+		put(level, 4, 1, -4, ContourRegistries.CONTOUR_TORCH.get()
+			.defaultBlockState().setValue(net.createcontour.block
+				.ContourTorchBlock.FACING, Direction.NORTH), Blocks.OAK_PLANKS);
+		var sign = ContourRegistries.CONTOUR_SIGN.get().defaultBlockState()
+			.setValue(net.createcontour.block.ContourSignBlock.FACING,
+				Direction.SOUTH);
+		Block[] paints = {Blocks.OAK_PLANKS, Blocks.BLACKSTONE,
+			Blocks.WHITE_CONCRETE, Blocks.BLACK_CONCRETE};
+		for (int i = 0; i < 4; i++) {
+			put(level, -4 + i, 1, -4, sign, paints[i]);
+			if (level.getBlockEntity(O.offset(-4 + i, 1, -4))
+				instanceof net.createcontour.blockentity.ContourSignBlockEntity be) {
+				be.setLines(new String[]{"Station", "Platform " + i, "", ""});
+				if (i >= 2)
+					be.setColor(net.minecraft.world.item.DyeColor.RED);
+				be.setGlowing(i == 3);
+			}
+		}
+	}
+
+	private static void put(ServerLevel level, int x, int y, int z,
+		net.minecraft.world.level.block.state.BlockState state, Block paint) {
+		level.setBlock(O.offset(x, y, z), state, 3);
+		if (level.getBlockEntity(O.offset(x, y, z))
+			instanceof ContourBlockEntity be)
+			be.applyPayload(paint.defaultBlockState(), 0, Direction.NORTH,
+				false);
+	}
 
 	/** Demo row at z=-2: three shapes painted stone bricks. */
 	private static final BlockPos[] ROW = {

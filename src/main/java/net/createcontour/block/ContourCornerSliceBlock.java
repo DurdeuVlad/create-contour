@@ -16,7 +16,6 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.shapes.CollisionContext;
-import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
@@ -70,10 +69,7 @@ public class ContourCornerSliceBlock extends ContourBlock {
 	@Override
 	public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos,
 		CollisionContext ctx) {
-		VoxelShape s = Shapes.empty();
-		for (float[] b : boxesFor(state))
-			s = Shapes.or(s, Block.box(b[0], b[1], b[2], b[3], b[4], b[5]));
-		return s;
+		return cachedShape(state, ContourCornerSliceBlock::boxesFor);
 	}
 
 	@Override
@@ -100,7 +96,17 @@ public class ContourCornerSliceBlock extends ContourBlock {
 
 	@Override
 	public BlockState mirror(BlockState state, Mirror mirror) {
-		return rotate(state, mirror.getRotation(state.getValue(FACING)));
+		// FACING stands for a corner (NORTH = NW, EAST = NE, SOUTH = SE,
+		// WEST = SW), so a flip swaps neighbors instead of opposites.
+		Direction f = state.getValue(FACING);
+		boolean xAxis = f.getAxis() == Direction.Axis.X;
+		return switch (mirror) {
+			case FRONT_BACK -> state.setValue(FACING,
+				xAxis ? f.getCounterClockWise() : f.getClockWise());
+			case LEFT_RIGHT -> state.setValue(FACING,
+				xAxis ? f.getClockWise() : f.getCounterClockWise());
+			default -> state;
+		};
 	}
 
 	@Override

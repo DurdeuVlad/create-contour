@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "create_contour:contour_ghost",
+    "create_contour:contour_fence_gate"
+  ]
+}

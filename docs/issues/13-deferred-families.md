@@ -1,7 +1,8 @@
 # Issue 13 - Deferred Families (the last parity gap)
 
-Status: draft (spec-boundary reached - each family needs its accepted
-contract before code)
+Status: closed 2026-12-22. Shared blocks and the painted cogwheel
+shipped; the remaining kinetic and fluid disguises were rejected in
+ADR-021. The text below is the record of the open question.
 
 Milestone: M5
 

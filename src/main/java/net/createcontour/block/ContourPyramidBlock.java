@@ -19,8 +19,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * Pyramid cap: four sloped faces meeting at a center apex, reaching
  * full height. Height field is 2*min(dist to each edge). Post caps,
  * turret tops, roof finials. HALF TOP inverts it (hanging spike).
- * Render emits true triangles; collision is a documented
- * quarter-stepped approximation (quarter-max sampling).
+ * Render emits true triangles; collision is four
+ * stepped terraces, so it can be walked up like stairs.
  */
 public class ContourPyramidBlock extends ContourBlock {
 
@@ -33,22 +33,15 @@ public class ContourPyramidBlock extends ContourBlock {
 			SHAPES[h.ordinal()] = build(h);
 	}
 
-	/** Height at (x,z): rises 2px per pixel inward, apex at center. */
-	private static float heightAt(float x, float z) {
-		return Math.min(Math.min(x, 16 - x), Math.min(z, 16 - z)) * 2f;
-	}
-
+	/** Four 4px terraces that never under-fill the slopes. */
 	private static VoxelShape build(Half h) {
 		VoxelShape s = Shapes.empty();
-		for (int qx = 0; qx < 2; qx++)
-			for (int qz = 0; qz < 2; qz++) {
-				float x0 = qx * 8f, z0 = qz * 8f;
-				// sample at the quarter's center-most corner (quarter-max)
-				float y = heightAt(x0 + 8f, z0 + 8f);
-				s = Shapes.or(s, h == Half.BOTTOM
-					? Block.box(x0, 0, z0, x0 + 8, y, z0 + 8)
-					: Block.box(x0, 16 - y, z0, x0 + 8, 16, z0 + 8));
-			}
+		for (int i = 0; i < 4; i++) {
+			float in = i * 2f, y0 = i * 4f, y1 = y0 + 4f;
+			s = Shapes.or(s, h == Half.BOTTOM
+				? Block.box(in, y0, in, 16 - in, y1, 16 - in)
+				: Block.box(in, 16 - y1, in, 16 - in, 16 - y0, 16 - in));
+		}
 		return s.optimize();
 	}
 

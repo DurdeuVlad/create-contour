@@ -81,6 +81,12 @@ public final class ContourKineticGeometry {
 			}
 		};
 
+	/** Drops meshes of the previous resource packs after a reload. */
+	public static synchronized void clear() {
+		MODELS.clear();
+		BUFFERS.clear();
+	}
+
 	private static Direction.Axis axisOf(BlockState state) {
 		return state.hasProperty(BlockStateProperties.AXIS)
 			? state.getValue(BlockStateProperties.AXIS) : Direction.Axis.Y;

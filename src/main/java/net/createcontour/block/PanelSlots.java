@@ -160,6 +160,29 @@ public final class PanelSlots {
 		};
 	}
 
+	/**
+	 * The slot an occupant ends up in when its cell is turned or flipped
+	 * (contraptions, schematics): the face and the in-face directions it
+	 * reaches toward are mapped, then read back on the new face.
+	 */
+	public static int turned(int slot, int kind,
+		java.util.function.UnaryOperator<Direction> turn) {
+		Direction face = faceOf(slot);
+		Direction to = turn.apply(face);
+		int sub = subOf(slot);
+		if (kind == KIND_HALF_PANEL)
+			return id(to, halfIdFor(to, turn.apply(halfDirFor(face, sub))));
+		if (kind == KIND_PANEL)
+			return id(to, sub);
+		Direction u = turn.apply((sub & 2) != 0 ? uDir(face)
+			: uDir(face).getOpposite());
+		Direction v = turn.apply((sub & 1) != 0 ? vDir(face)
+			: vDir(face).getOpposite());
+		boolean hiU = u == uDir(to) || v == uDir(to);
+		boolean hiV = u == vDir(to) || v == vDir(to);
+		return id(to, (hiU ? 2 : 0) | (hiV ? 1 : 0));
+	}
+
 	// --- footprints ---
 
 	/**

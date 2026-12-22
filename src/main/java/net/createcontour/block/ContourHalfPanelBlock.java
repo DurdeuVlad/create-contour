@@ -7,15 +7,12 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Mirror;
-import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
-import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
@@ -67,15 +64,8 @@ public class ContourHalfPanelBlock extends ContourBlock {
 	@Override
 	public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos,
 		CollisionContext ctx) {
-		VoxelShape s = Shapes.empty();
-		for (float[] b : boxesFor(state))
-			s = Shapes.or(s, Block.box(b[0], b[1], b[2], b[3], b[4], b[5]));
-		// issue #22: union EVERY extra occupant's boxes (any kind).
-		if (level.getBlockEntity(pos) instanceof ContourBlockEntity be)
-			for (float[] b : be.extraFootprintBoxes())
-				s = Shapes.or(s,
-					Block.box(b[0], b[1], b[2], b[3], b[4], b[5]));
-		return s;
+		return withExtras(cachedShape(state, ContourHalfPanelBlock::boxesFor), level,
+			pos);
 	}
 
 	@Override
@@ -101,13 +91,13 @@ public class ContourHalfPanelBlock extends ContourBlock {
 	}
 
 	/**
-	 * Placement maps the clicked face; the covered half follows the
+	 * The panel lies on the clicked block; the covered half follows the
 	 * click's off-centre dominant axis. A face-parallel half falls back
 	 * to the player's look direction.
 	 */
 	@Override
 	public BlockState getStateForPlacement(BlockPlaceContext ctx) {
-		Direction face = ctx.getClickedFace();
+		Direction face = ctx.getClickedFace().getOpposite();
 		Direction half = halfDirAt(face, ctx.getClickLocation(),
 			ctx.getClickedPos());
 		return withWater(defaultBlockState().setValue(FACE, face)
@@ -152,15 +142,10 @@ public class ContourHalfPanelBlock extends ContourBlock {
 	}
 
 	@Override
-	public BlockState rotate(BlockState state, Rotation rotation) {
-		return state.setValue(FACE, rotation.rotate(state.getValue(FACE)))
-			.setValue(HALF, rotation.rotate(state.getValue(HALF)));
-	}
-
-	@Override
-	public BlockState mirror(BlockState state, Mirror mirror) {
-		return state.setValue(FACE, mirror.mirror(state.getValue(FACE)))
-			.setValue(HALF, mirror.mirror(state.getValue(HALF)));
+	protected BlockState turned(BlockState state,
+		java.util.function.UnaryOperator<Direction> turn) {
+		return state.setValue(FACE, turn.apply(state.getValue(FACE)))
+			.setValue(HALF, turn.apply(state.getValue(HALF)));
 	}
 
 	@Override

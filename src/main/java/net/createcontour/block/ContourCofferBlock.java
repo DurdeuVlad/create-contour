@@ -14,15 +14,14 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.shapes.CollisionContext;
-import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * Coffer: a recessed panel for ceilings, walls, and floors - a
  * 3px-deep border frame on the facing plane with the center field
- * set 1px back, the classic sunken coffer. FACING is the visible
- * face (all six directions): down for ceilings, sideways for
- * wainscot, up for floor medallions.
+ * set 1px back, the classic sunken coffer. FACING points at the
+ * supporting face (all six directions), so the panel lies flat on
+ * the ceiling, wall or floor it was clicked onto.
  */
 public class ContourCofferBlock extends ContourBlock {
 
@@ -79,10 +78,7 @@ public class ContourCofferBlock extends ContourBlock {
 	@Override
 	public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos,
 		CollisionContext ctx) {
-		VoxelShape s = Shapes.empty();
-		for (float[] b : boxesFor(state))
-			s = Shapes.or(s, Block.box(b[0], b[1], b[2], b[3], b[4], b[5]));
-		return s;
+		return cachedShape(state, ContourCofferBlock::boxesFor);
 	}
 
 	@Override
@@ -92,9 +88,8 @@ public class ContourCofferBlock extends ContourBlock {
 
 	@Override
 	public BlockState getStateForPlacement(BlockPlaceContext ctx) {
-		// Visible face = the face you clicked on.
 		return withWater(defaultBlockState()
-			.setValue(FACING, ctx.getClickedFace()), ctx);
+			.setValue(FACING, ctx.getClickedFace().getOpposite()), ctx);
 	}
 
 	@Override

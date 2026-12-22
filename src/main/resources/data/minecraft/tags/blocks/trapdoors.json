@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "create_contour:contour_trapdoor",
+    "create_contour:contour_iron_trapdoor"
+  ]
+}

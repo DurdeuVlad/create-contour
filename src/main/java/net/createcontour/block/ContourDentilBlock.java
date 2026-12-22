@@ -14,7 +14,6 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.shapes.CollisionContext;
-import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
@@ -55,7 +54,10 @@ public class ContourDentilBlock extends ContourBlock {
 			== net.minecraft.world.level.block.state.properties.Half.TOP;
 		float bandY0 = top ? 12f : 0f, bandY1 = top ? 16f : 4f;
 		float toothY0 = top ? 8f : 4f, toothY1 = top ? 12f : 8f;
-		float n0 = 6f, n1 = 10f; // centered panel, like arrow_slit
+		// 4px proud of the wall the course hangs on (opposite FACING)
+		boolean pos = state.getValue(FACING).getAxisDirection()
+			== Direction.AxisDirection.POSITIVE;
+		float n0 = pos ? 0f : 12f, n1 = pos ? 4f : 16f;
 		List<float[]> out = new java.util.ArrayList<>(5);
 		float[] band = {0, 0, 0, 16, 16, 16};
 		band[u] = 0f;
@@ -83,10 +85,7 @@ public class ContourDentilBlock extends ContourBlock {
 	@Override
 	public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos,
 		CollisionContext ctx) {
-		VoxelShape s = Shapes.empty();
-		for (float[] b : boxesFor(state))
-			s = Shapes.or(s, Block.box(b[0], b[1], b[2], b[3], b[4], b[5]));
-		return s;
+		return cachedShape(state, ContourDentilBlock::boxesFor);
 	}
 
 	@Override
@@ -98,7 +97,12 @@ public class ContourDentilBlock extends ContourBlock {
 	public BlockState getStateForPlacement(BlockPlaceContext ctx) {
 		Direction f = ctx.getClickedFace().getAxis().isHorizontal()
 			? ctx.getClickedFace() : ctx.getHorizontalDirection();
-		return withWater(defaultBlockState().setValue(FACING, f), ctx);
+		// On a floor the course stands on its band, otherwise it hangs.
+		var half = ctx.getClickedFace() == Direction.UP
+			? net.minecraft.world.level.block.state.properties.Half.BOTTOM
+			: net.minecraft.world.level.block.state.properties.Half.TOP;
+		return withWater(defaultBlockState().setValue(FACING, f)
+			.setValue(HALF, half), ctx);
 	}
 
 	@Override

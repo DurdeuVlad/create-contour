@@ -75,7 +75,10 @@ public final class ContourNetwork {
 			BlockPos pos = payload.pos();
 			// reach + distance gate: the edit UI can only target a sign
 			// the player actually clicked
-			if (pos.distSqr(player.blockPosition()) > 64)
+			if (!player.level().isLoaded(pos)
+				|| !player.canReach(pos, 4.0)
+				|| player.isSpectator() || !player.mayBuild()
+				|| !player.level().mayInteract(player, pos))
 				return;
 			if (!(player.level().getBlockEntity(pos)
 				instanceof net.createcontour.blockentity.ContourSignBlockEntity be))

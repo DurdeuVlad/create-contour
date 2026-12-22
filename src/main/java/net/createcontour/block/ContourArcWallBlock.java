@@ -14,7 +14,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.shapes.CollisionContext;
-import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
@@ -71,10 +70,7 @@ public class ContourArcWallBlock extends ContourBlock {
 	@Override
 	public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos,
 		CollisionContext ctx) {
-		VoxelShape s = Shapes.empty();
-		for (float[] b : boxesFor(state))
-			s = Shapes.or(s, Block.box(b[0], b[1], b[2], b[3], b[4], b[5]));
-		return s;
+		return cachedShape(state, ContourArcWallBlock::boxesFor);
 	}
 
 	@Override
@@ -106,15 +102,8 @@ public class ContourArcWallBlock extends ContourBlock {
 
 	@Override
 	public BlockState mirror(BlockState state, Mirror mirror) {
-		if (mirror == Mirror.NONE)
-			return state;
-		Corner c = state.getValue(CORNER);
-		return state.setValue(CORNER, switch (c) {
-			case NE -> mirror == Mirror.LEFT_RIGHT ? Corner.NW : Corner.SE;
-			case SE -> mirror == Mirror.LEFT_RIGHT ? Corner.SW : Corner.NE;
-			case SW -> mirror == Mirror.LEFT_RIGHT ? Corner.SE : Corner.NW;
-			default -> mirror == Mirror.LEFT_RIGHT ? Corner.NE : Corner.SW;
-		});
+		return state.setValue(CORNER,
+			state.getValue(CORNER).mirrored(mirror));
 	}
 
 	@Override

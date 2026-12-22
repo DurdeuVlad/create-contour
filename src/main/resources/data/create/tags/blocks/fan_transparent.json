@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "create_contour:contour_lattice",
+    "create_contour:contour_louver",
+    "create_contour:contour_scaffold",
+    "create_contour:contour_catwalk",
+    "create_contour:contour_portcullis"
+  ]
+}

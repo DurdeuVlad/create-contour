@@ -2,6 +2,7 @@ package net.createcontour.item;
 
 import java.util.List;
 import net.createcontour.block.ContourBlock;
+import net.createcontour.blockentity.ContourBlockEntity;
 import net.createcontour.client.ContourPlacerClient;
 import net.createcontour.registry.ContourRegistries;
 import net.minecraft.core.BlockPos;
@@ -10,6 +11,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -19,24 +21,23 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.createcontour.compat.CustomData;
-import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.fml.loading.FMLEnvironment;
+import net.minecraftforge.common.ForgeHooks;
 import org.jetbrains.annotations.Nullable;
 
 /**
  * Contour Placer: the shape "place gun". Consumes contour_blank
  * feedstock - left-click on a face places the configured shape,
  * right-click on a Contour shape swoops it back into one blank,
- * sneak+right-click opens the back-mounted shape selector. The
+ * sneak+right-click opens the shape selector. The
  * configured shape id lives in `contour_shape` custom data.
  */
 public class ContourPlacerItem extends Item {
@@ -116,70 +117,91 @@ public class ContourPlacerItem extends Item {
 	}
 
 	/**
-	 * Left-click placement: resolves the placement cell from the clicked
-	 * face, places the configured shape with normal placement orientation,
-	 * and consumes one blank in non-creative play.
+	 * Left-click placement: exactly what placing the shape item by hand on
+	 * that face does (stacking, sharing a cell, painting from the offhand,
+	 * placement events for claim mods), paid with one contour_blank in
+	 * survival.
 	 */
 	public static InteractionResult tryPlace(Level level, Player player,
 		InteractionHand hand, BlockPos pos, @Nullable Direction face) {
+		return tryPlace(level, player, hand, face == null ? null
+			: new BlockHitResult(Vec3.atCenterOf(pos).add(
+				face.getStepX() * 0.5, face.getStepY() * 0.5,
+				face.getStepZ() * 0.5), face, pos, false));
+	}
+
+	/** As above with the exact point under the crosshair. */
+	public static InteractionResult tryPlace(Level level, Player player,
+		InteractionHand hand, @Nullable BlockHitResult hit) {
 		ItemStack gun = player.getItemInHand(hand);
-		if (!(gun.getItem() instanceof ContourPlacerItem) || face == null)
+		if (!(gun.getItem() instanceof ContourPlacerItem) || hit == null)
 			return InteractionResult.PASS;
 		Block block = selectedBlock(gun);
-		Vec3 hit = Vec3.atCenterOf(pos).add(
-			face.getStepX() * 0.5, face.getStepY() * 0.5, face.getStepZ() * 0.5);
-		BlockPlaceContext ctx = new BlockPlaceContext(player, hand, gun,
-			new BlockHitResult(hit, face, pos, false));
-		if (!ctx.canPlace())
-			return InteractionResult.FAIL;
-		BlockState state = block.getStateForPlacement(ctx);
-		if (state == null)
-			return InteractionResult.FAIL;
-		BlockPos placePos = ctx.getClickedPos();
-		if (!state.canSurvive(level, placePos)
-			|| !level.isUnobstructed(state, placePos, CollisionContext.of(player)))
-			return InteractionResult.FAIL;
-		// Ammo is billed per host unit of the PROPOSED state: a multi-unit
-		// placement (e.g. an 8-stack contour_layers) consumes one blank
-		// per unit so the swoop's host-unit reclaim can never profit.
-		int units = block instanceof ContourBlock cb ? cb.hostUnits(state) : 1;
 		boolean creative = player.getAbilities().instabuild;
-		if (!creative && blankCount(player) < units)
-			return InteractionResult.FAIL; // out of feedstock
-		if (!level.setBlock(placePos, state, Block.UPDATE_ALL))
+		if (!creative && blankCount(player) < 1) {
+			player.displayClientMessage(Component.translatable(
+				"create_contour.placer.no_blanks").withStyle(
+					net.minecraft.ChatFormatting.RED), true);
 			return InteractionResult.FAIL;
-		block.setPlacedBy(level, placePos, state, player, gun);
-		SoundType snd = state.getSoundType(level, placePos, player);
-		level.playSound(player, placePos, snd.getPlaceSound(), SoundSource.BLOCKS,
-			(snd.getVolume() + 1f) / 2f, snd.getPitch() * 0.8f);
+		}
+		// Two, so the borrowed stack never empties: an emptied stack makes
+		// hotbar-refill mods swap out whatever the hand holds - the placer.
+		ItemStack shape = new ItemStack(block.asItem(), 2);
+		InteractionResult placed = ForgeHooks.onPlaceItemIntoWorld(
+			new UseOnContext(level, player, hand, shape, hit));
+		if (!placed.consumesAction())
+			return InteractionResult.FAIL;
 		if (!creative)
-			consumeBlanks(player, units);
+			consumeBlanks(player, 1);
+		// Vanilla lets the placing client play its own sound, but only the
+		// server knows about this placement.
+		if (player instanceof ServerPlayer builder) {
+			SoundType snd = block.defaultBlockState().getSoundType();
+			builder.playNotifySound(snd.getPlaceSound(), SoundSource.BLOCKS,
+				(snd.getVolume() + 1f) / 2f, snd.getPitch() * 0.8f);
+		}
 		return InteractionResult.SUCCESS;
 	}
 
 	/**
 	 * Right-click reclaim: a Contour shape is lifted whole - no drops -
-	 * and converted back into one contour_blank. PASS on anything else.
+	 * and converted back into contour blanks, with its paint handed back.
+	 * PASS on anything else.
 	 */
 	public static InteractionResult trySwoop(Level level, Player player,
-		BlockPos pos) {
-		BlockState state = level.getBlockState(pos);
-		if (!(state.getBlock() instanceof ContourBlock contour))
+		BlockPos clicked) {
+		BlockState clickedState = level.getBlockState(clicked);
+		if (!(clickedState.getBlock() instanceof ContourBlock contour))
 			return InteractionResult.PASS;
+		// Doors keep their items and paint on the lower half.
+		BlockPos pos = contour.ledgerPos(clickedState, clicked);
+		BlockState state = level.getBlockState(pos);
+		if (!state.is(contour)
+			|| !(level.getBlockEntity(pos) instanceof ContourBlockEntity be)
+			|| be.isFrozen()
+			|| !ToolAccess.mayBreak(level, player, pos, state))
+			return InteractionResult.FAIL;
+		boolean creative = player.getAbilities().instabuild;
 		java.util.List<ItemStack> drops = new java.util.ArrayList<>();
-		if (level.getBlockEntity(pos) instanceof net.createcontour.blockentity.ContourBlockEntity be
-			&& !be.isFrozen())
-			// Swoop follows the shared drop rule (blank shape + paid material
-			// refund); every shape item converts to ammo feedstock.
+		if (!creative)
 			for (ItemStack d : contour.ledgerDrops(state, be))
 				drops.add(d.getItem() instanceof ContourBlockItem
 					? new ItemStack(ContourRegistries.CONTOUR_BLANK_ITEM.get(), d.getCount())
 					: d);
-		if (drops.isEmpty())
-			drops.add(new ItemStack(ContourRegistries.CONTOUR_BLANK_ITEM.get()));
 		SoundType snd = state.getSoundType(level, pos, player);
-		level.removeBlock(pos, false);
-		level.playSound(player, pos, snd.getBreakSound(), SoundSource.BLOCKS,
+		// The other half of a door goes first, or it would drop an item.
+		if (!pos.equals(clicked))
+			level.setBlock(clicked, clickedState.getFluidState().createLegacyBlock(),
+				Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+		else if (level.getBlockState(pos.above()).is(contour)
+			&& pos.equals(contour.ledgerPos(level.getBlockState(pos.above()),
+				pos.above())))
+			level.setBlock(pos.above(), level.getFluidState(pos.above())
+				.createLegacyBlock(),
+				Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+		if (!level.removeBlock(pos, false))
+			return InteractionResult.FAIL;
+		level.playSound(null, pos, snd.getBreakSound(), SoundSource.BLOCKS,
 			(snd.getVolume() + 1f) / 2f, snd.getPitch() * 0.8f);
 		for (ItemStack stack : drops)
 			if (!player.getInventory().add(stack))

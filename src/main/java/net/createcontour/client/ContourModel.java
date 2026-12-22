@@ -383,8 +383,9 @@ public abstract class ContourModel extends CopycatModel {
 			// shape's footprint (byte octants, panel slots, pane sheets,
 			// board shells - issue #22's unified list decodes each kind's
 			// own boxes).
-			ModelData nd = level.getModelDataManager() == null ? null
-				: level.getModelDataManager().getAt(np);
+			ModelData nd = withBlockEntityData(level, np,
+				level.getModelDataManager() == null ? null
+					: level.getModelDataManager().getAt(np));
 			if (nd == null)
 				return false;
 			List<ContourBlockEntity.Occupant> extras =
@@ -475,11 +476,31 @@ public abstract class ContourModel extends CopycatModel {
 			? getParticleIcon(ModelData.EMPTY) : original.getParticleIcon();
 	}
 
+	/**
+	 * Virtual levels (Ponder scenes, schematic previews) never collect
+	 * block entity model data, so there the paint is read from the block
+	 * entity itself. Data that already carries the paint is left alone.
+	 */
+	private static ModelData withBlockEntityData(BlockAndTintGetter level,
+		BlockPos pos, @Nullable ModelData data) {
+		if (data != null && data.has(CopycatModel.MATERIAL_PROPERTY))
+			return data;
+		if (level.getBlockEntity(pos) instanceof ContourBlockEntity be)
+			return be.getModelData();
+		return data == null ? ModelData.EMPTY : data;
+	}
+
 	@Override
 	protected ModelData.Builder gatherModelData(ModelData.Builder builder,
 		BlockAndTintGetter level, BlockPos pos, BlockState state, ModelData data) {
 		try {
-			ModelData.Builder b = super.gatherModelData(builder, level, pos, state, data);
+			ModelData own = withBlockEntityData(level, pos, data);
+			ModelData.Builder b = super.gatherModelData(builder, level, pos,
+				state, own);
+			// The builder starts from the caller's data, so occupants that
+			// came from the block entity have to be carried over.
+			if (own != data && own.has(OCCUPANT_EXTRAS))
+				b = b.with(OCCUPANT_EXTRAS, own.get(OCCUPANT_EXTRAS));
 			// Attach the material model's own wrapped data for CTM-aware
 			// materials (guarded; absent on failure).
 			Object m = b.build().get(CopycatModel.MATERIAL_PROPERTY);

@@ -6,7 +6,7 @@ only the owner can create the project and upload files (CurseForge account).
 ## Project page fields
 
 - **Name**: Create: Contour
-- **Summary**: Create-native paintable shape blocks - 114 forms that copy any
+- **Summary**: Create-native paintable shape blocks - 117 forms that copy any
   block's material - plus the Contour Placer, a place gun for every shape.
 - **License**: MIT (LICENSE file included in jar and repo)
 - **Categories**: Create addons; Building; Cosmetic (suggest Create + Building)
@@ -15,41 +15,14 @@ only the owner can create the project and upload files (CurseForge account).
 - **Issues**: https://github.com/DurdeuVlad/create-contour/issues
 - **Source**: https://github.com/DurdeuVlad/create-contour
 
-## Project description (paste into the page body)
+## Project description
 
-Create: Contour adds **114 Create-native shape blocks** that copy the material
-of any block you paint them with - slab, vertical slab, stair, panel,
-half-panel, byte-panel, flat pane, slope, layer, slice, frame, wall, fence,
-ladder, pillar, catwalk, door, trapdoor, iron door, iron trapdoor, sliding
-door, folding door and many more architectural forms.
-
-**How it works**
-
-- Craft blank **Contour** shapes, place them, then apply any full cube block
-  to paint the shape with that material.
-- The **Contour Placer** turns placement into a tool: pick the shape on its
-  rear display, left-click to place, right-click to swoop a shape back into
-  blank ammo and refund its material.
-- Layers, half-layers and slices stack like snow when the material matches.
-- Wrench cycles orientation; all shapes waterlog; doors pair, sync and obey
-  redstone (iron variants are redstone-only).
-
-**Create integration**
-
-- Contraptions, trains and Create schematics supported: the schematic
-  checklist lists required materials and paid ledger credit survives
-  serialize/deserialize.
-- Mechanical-crafting recipes for every shape.
-
-**Requirements**: Minecraft 1.21.1, NeoForge 21.1.x, Create 6.0.x.
-
-*Alpha: all 114 shapes and QoL systems are implemented and tested
-(144/144 GameTests, 318k+ render checks). True multipart plates and
-kinetic/fluid disguises are on the roadmap.*
+The live text is kept in [../promo/curseforge-description.md](../promo/curseforge-description.md).
 
 ## File upload metadata (per release)
 
-- **Release type**: Alpha (while 0.x) / Beta (once multipart lands)
+- **Release type**: set by the tag: alpha and beta tags upload as Beta,
+  everything else as Release
 - **Game versions**: 1.21.1
 - **Mod loader**: NeoForge
 - **Required dependencies**: Create (create) 6.0.x — Flywheel and Ponder ship

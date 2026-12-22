@@ -14,7 +14,6 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.shapes.CollisionContext;
-import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
@@ -46,9 +45,12 @@ public class ContourPalisadeBlock extends ContourBlock {
 	 */
 	public static List<float[]> boxesFor(BlockState state) {
 		int n = state.getValue(FACING).getAxis().ordinal();
+		boolean pos = state.getValue(FACING).getAxisDirection()
+			== Direction.AxisDirection.POSITIVE;
 		int u = n == 0 ? 2 : 0;
 		List<float[]> out = new java.util.ArrayList<>(14);
-		float[][] posts = {{1, 4}, {5, 8}, {9, 12}, {13, 16}};
+		float[][] posts = {{0.5f, 3.5f}, {4.5f, 7.5f}, {8.5f, 11.5f},
+			{12.5f, 15.5f}};
 		for (float[] p : posts) {
 			float[] b = {0, 0, 0, 16, 16, 16};
 			b[u] = p[0];
@@ -82,8 +84,8 @@ public class ContourPalisadeBlock extends ContourBlock {
 			r[u + 3] = 16f;
 			r[1] = y;
 			r[4] = y + 2f;
-			r[n] = 9.5f;
-			r[n + 3] = 11f;
+			r[n] = pos ? 5f : 9.5f;
+			r[n + 3] = pos ? 6.5f : 11f;
 			out.add(r);
 		}
 		return out;
@@ -92,10 +94,7 @@ public class ContourPalisadeBlock extends ContourBlock {
 	@Override
 	public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos,
 		CollisionContext ctx) {
-		VoxelShape s = Shapes.empty();
-		for (float[] b : boxesFor(state))
-			s = Shapes.or(s, Block.box(b[0], b[1], b[2], b[3], b[4], b[5]));
-		return s;
+		return cachedShape(state, ContourPalisadeBlock::boxesFor);
 	}
 
 	@Override
