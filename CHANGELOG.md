@@ -5,6 +5,20 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-12-22
+
+### Fixed
+
+- Bytes, panels, panes and boards can be placed into the free part of a
+  shared block by aiming at the floor, wall or ceiling behind it. Before,
+  nothing happened unless you aimed at a piece that was already there.
+- Clicking the top of a low byte puts the next byte directly on it. It
+  used to skip the free half and land in the block above.
+- The placement preview shows the exact spot a piece takes in a shared
+  block, and follows the crosshair with the Contour Placer too.
+- Adding a piece to a shared block makes the placing sound, is refused
+  where a player or mob stands, and asks land-claim mods first.
+
 ## [1.0.1] - 2026-12-22
 
 ### Fixed

@@ -18,6 +18,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -30,8 +31,11 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.common.util.BlockSnapshot;
+import net.neoforged.neoforge.event.EventHooks;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -339,34 +343,41 @@ public class ContourBlockItem extends BlockItem {
 		// different-kind host's own footprint. Same-block setBlock only
 		// happens for a board-face claim on a board host (its flag IS
 		// the channel's claim surface); every other merge is a pure
-		// occupant add with no blockstate write. The place cell must BE
-		// the click's cell - when canBeReplaced routed placement
-		// adjacent instead, the hit is not inside placePos and a
-		// hit-derived slot would be meaningless. ---
-		net.minecraft.world.phys.Vec3 clickPos = context.getClickLocation();
-		BlockPos clickedCell = BlockPos.containing(clickPos.subtract(
-			net.minecraft.world.phys.Vec3.atLowerCornerOf(
-				context.getClickedFace().getNormal()).scale(1.0E-4)));
-		if (clickedCell.equals(placePos)
-			&& beforeBe instanceof ContourBlockEntity tbe
+		// occupant add with no blockstate write. The cell may also be
+		// reached through the floor or wall behind its free part; the
+		// claim is then the piece lying on that surface. ---
+		if (beforeBe instanceof ContourBlockEntity tbe
 			&& ContourBlockEntity.hostKind(beforeState) != null) {
 			ContourBlockEntity.OccupantSpec spec = ContourBlockEntity
-				.specFor(getBlock(), context.getClickedFace(),
-					clickPos, placePos);
+				.specFor(getBlock(), context);
 			if (spec != null) {
-				if (level.isClientSide)
+				// Same refusals as a first piece: no room, or someone
+				// is standing there.
+				if (tbe.isFrozen()
+					|| !tbe.canMergeOccupant(spec.kind(), spec.slot())
+					|| !level.isUnobstructed(null, ContourBlockEntity
+						.claimShape(spec, placePos))) {
+					MaterialPolicy.refund(res);
+					return InteractionResult.FAIL;
+				}
+				if (level.isClientSide) {
+					playMergeSound(level, player, placePos, beforeState);
 					return InteractionResult.sidedSuccess(true);
-				if (tbe.isFrozen()) {
-					MaterialPolicy.refund(res);
-					return InteractionResult.FAIL;
 				}
-				if (!tbe.canMergeOccupant(spec.kind(), spec.slot())) {
-					MaterialPolicy.refund(res);
-					return InteractionResult.FAIL;
-				}
-				if (spec.kind() == ContourBlockEntity.OccupantKind.BOARD
+				boolean sheetOnBoard = spec.kind()
+						== ContourBlockEntity.OccupantKind.BOARD
 					&& beforeState.getBlock()
-						instanceof net.createcontour.block.ContourBoardBlock) {
+						instanceof net.createcontour.block.ContourBoardBlock;
+				// A shared cell changes no blockstate, so claim mods
+				// would never hear of it: ask them here. Sheets joining
+				// a board do change it and are reported by the loader.
+				if (!sheetOnBoard && EventHooks.onBlockPlace(player,
+						BlockSnapshot.create(level.dimension(), level,
+							placePos), context.getClickedFace())) {
+					MaterialPolicy.refund(res);
+					return InteractionResult.FAIL;
+				}
+				if (sheetOnBoard) {
 					// The board channel's claim surface is blockstate:
 					// join the face flag first so the record lands
 					// against a present face.
@@ -385,6 +396,7 @@ public class ContourBlockItem extends BlockItem {
 					paidTransfer ? Math.min(prePaid, 1)
 						: (creative ? 0 : cost))) {
 					held.shrink(1);
+					playMergeSound(level, player, placePos, beforeState);
 					return InteractionResult.sidedSuccess(false);
 				}
 				MaterialPolicy.refund(res);
@@ -471,6 +483,14 @@ public class ContourBlockItem extends BlockItem {
 		if (placed.getBlock() instanceof ContourBlock shape)
 			shape.afterPaintToolChange(level, placePos); // doors: upper half
 		return result;
+	}
+
+	/** The sound a first piece makes; the placing client plays its own. */
+	private static void playMergeSound(Level level, @Nullable Player player,
+		BlockPos pos, BlockState state) {
+		SoundType snd = state.getSoundType(level, pos, player);
+		level.playSound(player, pos, snd.getPlaceSound(), SoundSource.BLOCKS,
+			(snd.getVolume() + 1f) / 2f, snd.getPitch() * 0.8f);
 	}
 
 	@Override

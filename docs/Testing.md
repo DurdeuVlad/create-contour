@@ -1,6 +1,6 @@
 # Testing - Create: Contour
 
-Phase status: **1.0.1**. The section
+Phase status: **1.0.2**. The section
 [1.0.0 evidence](#100-evidence-2026-12-22) at the end lists what was run
 for this release and what was not. The traceability matrix below is the
 record of the earlier prototype phase; where it says NOT RUN for a row
@@ -300,6 +300,18 @@ GameTests pass.
 | Schematicannon | `aSchematicannonPrintsEveryShape`: saves a schematic of every painted shape, a double slab and a shared block, fires a real cannon fed by barrels holding exactly what its checklist asks for, compares, then breaks the print | PASS: 123 blocks from 380 items, barrels empty, the same 380 items back |
 | GameTest suite | `./gradlew runGameTestServer` | 208 of 208 passed |
 | Sodium 0.8.15 with Iris 1.8.14-beta.1 | `./gradlew runToolShots -Pneoforge_pack=21.1.268` with both jars in `run-toolshots/mods` (this Sodium needs NeoForge 21.1.262) | COMPLETE, pictures of the shapes, shared blocks and a turning contraption match those without them |
+
+### Added for 1.0.2 (2026-12-22)
+
+Placing into the free part of a shared block did nothing when the player
+aimed at the floor behind it. The older tests clicked points inside the
+block, which no crosshair can hit, so they passed.
+
+| What | How | Result |
+| --- | --- | --- |
+| Aiming | `ContourAimGameTests`: a line from the eye picks the surface. Eight bytes fill one block from above and from all six sides; byte panels, half panels, boards and panes lie on the surface aimed at; paint is charged once; no room, a pig in the way or a refusing claim mod leave the piece in hand | PASS. Before the fix all 5 failed |
+| GameTest suite | `./gradlew runGameTestServer` | 213 of 213 passed |
+| Client | `./gradlew runToolShots`: aims the crosshair, right-clicks four bytes into one block, counts them on the client after each click, photographs the preview by hand and with the placer (`fill-*`) | COMPLETE, 4 of 4 bytes, pictures checked by eye (run from stage 60) |
 
 ### NOT RUN
 
