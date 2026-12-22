@@ -3,7 +3,6 @@ package net.createcontour.item;
 import java.util.List;
 import net.createcontour.block.ContourBlock;
 import net.createcontour.blockentity.ContourPaintable;
-import net.createcontour.config.ContourConfig;
 import net.createcontour.material.MaterialPolicy;
 import net.createcontour.material.MaterialSafety;
 import net.minecraft.ChatFormatting;
@@ -70,7 +69,7 @@ public class ContourTextureGunItem extends Item {
 		if (!(state.getBlock().asItem() instanceof BlockItem bi))
 			return null;
 		Block b = bi.getBlock();
-		return MaterialSafety.isAccepted(
+		return MaterialSafety.isPaintable(
 			MaterialSafety.normalize(b.defaultBlockState())) ? b : null;
 	}
 
@@ -181,12 +180,6 @@ public class ContourTextureGunItem extends Item {
 				feedback(level, player, pos, SoundEvents.DYE_USE, null);
 			return InteractionResult.SUCCESS;
 		}
-		if (r == net.minecraft.world.ItemInteractionResult.FAIL
-			&& ContourConfig.consumeMaterial()
-			&& !player.getAbilities().instabuild)
-			feedback(level, player, pos, null, Component.translatable(
-				"create_contour.texture_gun.missing", paint.getName())
-				.withStyle(ChatFormatting.RED));
 		return InteractionResult.FAIL;
 	}
 

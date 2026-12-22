@@ -18,7 +18,6 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
-import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
@@ -82,10 +81,7 @@ public class ContourStairCornerBlock extends ContourBlock {
 	@Override
 	public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos,
 		CollisionContext ctx) {
-		VoxelShape s = Shapes.empty();
-		for (float[] b : boxesFor(state))
-			s = Shapes.or(s, Block.box(b[0], b[1], b[2], b[3], b[4], b[5]));
-		return s.optimize();
+		return cachedShape(state, ContourStairCornerBlock::boxesFor);
 	}
 
 	@Override
@@ -131,23 +127,8 @@ public class ContourStairCornerBlock extends ContourBlock {
 
 	@Override
 	public BlockState mirror(BlockState state, Mirror mirror) {
-		Corner c = state.getValue(CORNER);
-		Corner m = switch (mirror) {
-			case FRONT_BACK -> switch (c) {
-				case NE -> Corner.SE;
-				case SE -> Corner.NE;
-				case SW -> Corner.NW;
-				default -> Corner.SW;
-			};
-			case LEFT_RIGHT -> switch (c) {
-				case NE -> Corner.NW;
-				case NW -> Corner.NE;
-				case SE -> Corner.SW;
-				default -> Corner.SE;
-			};
-			default -> c;
-		};
-		return state.setValue(CORNER, m);
+		return state.setValue(CORNER,
+			state.getValue(CORNER).mirrored(mirror));
 	}
 
 	@Override

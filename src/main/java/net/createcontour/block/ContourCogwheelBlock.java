@@ -54,7 +54,7 @@ public class ContourCogwheelBlock extends CogWheelBlock {
 		if (!(item.getItem() instanceof BlockItem blockItem))
 			return null;
 		BlockState candidate = blockItem.getBlock().defaultBlockState();
-		return MaterialSafety.isAccepted(candidate) ? candidate : null;
+		return MaterialSafety.isPaintable(candidate) ? candidate : null;
 	}
 
 	@Override
@@ -88,7 +88,9 @@ public class ContourCogwheelBlock extends CogWheelBlock {
 	protected ItemInteractionResult hostPaintItemOn(ItemStack stack,
 		BlockState state, Level level, BlockPos pos, Player player,
 		InteractionHand hand, BlockHitResult hit) {
-		if (stack.getItem() instanceof ContourBlockItem)
+		// Vanilla only checks this for placing, not for clicking a block.
+		if (stack.getItem() instanceof ContourBlockItem
+			|| !player.mayUseItemAt(pos, hit.getDirection(), stack))
 			return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
 		if (!level.isClientSide) {
 			BlockState accepted =

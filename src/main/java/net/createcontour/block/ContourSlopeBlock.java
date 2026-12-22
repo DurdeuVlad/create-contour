@@ -106,6 +106,20 @@ public class ContourSlopeBlock extends ContourBlock {
 			.setValue(HALF, half), ctx);
 	}
 
+	/** Tipped over by a bearing: the solid corner decides the new pose. */
+	@Override
+	protected BlockState turned(BlockState state,
+		java.util.function.UnaryOperator<Direction> turn) {
+		Direction a = turn.apply(state.getValue(FACING));
+		Direction b = turn.apply(state.getValue(HALF) == Half.TOP
+			? Direction.UP : Direction.DOWN);
+		if (a.getAxis().isVertical() == b.getAxis().isVertical())
+			return state;
+		Direction up = a.getAxis().isVertical() ? a : b;
+		return state.setValue(FACING, up == a ? b : a)
+			.setValue(HALF, up == Direction.UP ? Half.TOP : Half.BOTTOM);
+	}
+
 	@Override
 	public BlockState rotate(BlockState state, Rotation rotation) {
 		return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));

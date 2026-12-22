@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "create_contour:contour_lever",
+    "create_contour:contour_button",
+    "create_contour:contour_pressure_plate",
+    "create_contour:contour_torch",
+    "create_contour:contour_ladder"
+  ]
+}

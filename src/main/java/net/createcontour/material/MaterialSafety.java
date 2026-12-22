@@ -3,6 +3,9 @@ package net.createcontour.material;
 import com.simibubi.create.content.decoration.copycat.CopycatBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.block.EntityBlock;
@@ -61,6 +64,20 @@ public final class MaterialSafety {
 			return false;
 		}
 		return true;
+	}
+
+	/**
+	 * Pack makers list blocks here that must not be copied, for example
+	 * ones that would give a puzzle away. Shapes that already wear one
+	 * keep it.
+	 */
+	public static final TagKey<Block> UNPAINTABLE = TagKey.create(
+		Registries.BLOCK, ResourceLocation.fromNamespaceAndPath(
+			"create_contour", "unpaintable"));
+
+	/** Whether a player may put this block on a shape. */
+	public static boolean isPaintable(BlockState state) {
+		return isAccepted(state) && !state.is(UNPAINTABLE);
 	}
 
 	/**

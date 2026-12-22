@@ -77,6 +77,20 @@ public class ContourStairsBlock extends ContourBlock {
 		return updated.setValue(STAIRS_SHAPE, shapeFor(updated, level, pos));
 	}
 
+	/** Tipped over by a bearing: the solid corner decides the new pose. */
+	@Override
+	protected BlockState turned(BlockState state,
+		java.util.function.UnaryOperator<Direction> turn) {
+		Direction a = turn.apply(state.getValue(FACING));
+		Direction b = turn.apply(state.getValue(HALF) == Half.TOP
+			? Direction.UP : Direction.DOWN);
+		if (a.getAxis().isVertical() == b.getAxis().isVertical())
+			return state;
+		Direction up = a.getAxis().isVertical() ? a : b;
+		return state.setValue(FACING, up == a ? b : a)
+			.setValue(HALF, up == Direction.UP ? Half.TOP : Half.BOTTOM);
+	}
+
 	@Override
 	public BlockState rotate(BlockState state, Rotation rotation) {
 		return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
@@ -84,28 +98,12 @@ public class ContourStairsBlock extends ContourBlock {
 
 	@Override
 	public BlockState mirror(BlockState state, Mirror mirror) {
-		Direction facing = state.getValue(FACING);
-		StairsShape shape = state.getValue(STAIRS_SHAPE);
-		// Vanilla rule: a mirror across the facing axis swaps left/right
-		// corner states AND rotates the whole state 180 deg.
-		// Vanilla: LEFT_RIGHT mirror on a Z-facing stair swaps L/R corner
-		// states + rotates 180; FRONT_BACK on an X-facing stair rotates
-		// 180 but PRESERVES the shape value (no swap).
-		if (mirror == Mirror.LEFT_RIGHT && facing.getAxis() == Direction.Axis.Z)
-			return rotate(state.setValue(STAIRS_SHAPE, swapLeftRight(shape)),
-				Rotation.CLOCKWISE_180);
-		if (mirror == Mirror.FRONT_BACK && facing.getAxis() == Direction.Axis.X)
-			return state.rotate(Rotation.CLOCKWISE_180)
-				.setValue(STAIRS_SHAPE, swapOuterLeftRight(shape));
-		return super.mirror(state, mirror);
-	}
-
-	private static StairsShape swapOuterLeftRight(StairsShape shape) {
-		return switch (shape) {
-			case OUTER_LEFT -> StairsShape.OUTER_RIGHT;
-			case OUTER_RIGHT -> StairsShape.OUTER_LEFT;
-			default -> shape;
-		};
+		// A flip always swaps left and right corners. (Vanilla skips that
+		// for some facings; Create structures would show a wrong corner.)
+		if (mirror == Mirror.NONE)
+			return state;
+		return state.setValue(FACING, mirror.mirror(state.getValue(FACING)))
+			.setValue(STAIRS_SHAPE, swapLeftRight(state.getValue(STAIRS_SHAPE)));
 	}
 
 	private static StairsShape swapLeftRight(StairsShape shape) {

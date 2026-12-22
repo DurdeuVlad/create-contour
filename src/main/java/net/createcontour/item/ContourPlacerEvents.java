@@ -1,9 +1,15 @@
 package net.createcontour.item;
 
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.loading.FMLEnvironment;
@@ -23,35 +29,64 @@ public final class ContourPlacerEvents {
 	private ContourPlacerEvents() {
 	}
 
-	@SubscribeEvent
+	/** Ticks between two placements while the button is held. */
+	private static final int PLACE_DELAY = 4;
+
+	/**
+	 * LOWEST priority: a claim or protection mod that cancels the click
+	 * has already spoken, and this handler is skipped.
+	 */
+	@SubscribeEvent(priority = EventPriority.LOWEST)
 	public static void onLeftClickBlock(PlayerInteractEvent.LeftClickBlock event) {
-		var item = event.getItemStack().getItem();
-		if (item instanceof ContourPlacerItem) {
-			event.setCanceled(true);
-			if (!event.getLevel().isClientSide())
-				ContourPlacerItem.tryPlace(event.getLevel(), event.getEntity(),
-					event.getHand(), event.getPos(), event.getFace());
-			else if (event.getAction() == PlayerInteractEvent.LeftClickBlock.Action.START)
+		Player player = event.getEntity();
+		ItemStack tool = event.getItemStack();
+		boolean placer = tool.getItem() instanceof ContourPlacerItem;
+		if (!placer && !(tool.getItem() instanceof ContourTextureGunItem))
+			return;
+		event.setCanceled(true); // the tools never mine
+		// A held button repeats the click every tick (survival) or every
+		// few ticks (creative); space placements like held right-clicks.
+		if (event.getAction() != PlayerInteractEvent.LeftClickBlock.Action.START
+			|| event.getFace() == null
+			|| player.getCooldowns().isOnCooldown(tool.getItem()))
+			return;
+		var level = event.getLevel();
+		if (placer)
+			player.getCooldowns().addCooldown(tool.getItem(), PLACE_DELAY);
+		if (level.isClientSide()) {
+			if (placer || ContourTextureGunItem.isPaintTarget(level, event.getPos()))
 				kick(event.getHand());
 			return;
 		}
-		if (item instanceof ContourTextureGunItem) {
-			event.setCanceled(true);
-			if (event.getAction() != PlayerInteractEvent.LeftClickBlock.Action.START
-				|| event.getFace() == null)
-				return;
-			if (event.getLevel().isClientSide()) {
-				if (ContourTextureGunItem.isPaintTarget(event.getLevel(), event.getPos()))
-					kick(event.getHand());
-				return;
-			}
-			BlockHitResult hit = new BlockHitResult(
-				Vec3.atCenterOf(event.getPos()), event.getFace(), event.getPos(), false);
-			ContourTextureGunItem.strip(event.getLevel(), event.getEntity(), hit);
-		}
+		if (!ToolAccess.mayEdit(level, player, event.getPos(), event.getFace(),
+			tool))
+			return;
+		BlockHitResult hit = aimedAt(player, event.getPos(), event.getFace());
+		if (placer)
+			ContourPlacerItem.tryPlace(level, player, event.getHand(), hit);
+		else
+			ContourTextureGunItem.strip(level, player, hit);
 	}
 
-	@SubscribeEvent
+	/**
+	 * Left clicks only report the block and face. Re-aiming along the
+	 * player's view recovers the exact point, so the placer can pick
+	 * corners and edges like a hand-placed shape; when the two sides
+	 * disagree (lag), the middle of the face stands in.
+	 */
+	private static BlockHitResult aimedAt(Player player, BlockPos pos,
+		Direction face) {
+		if (player.pick(player.blockInteractionRange() + 1, 1f, false)
+			instanceof BlockHitResult aim
+			&& aim.getType() == HitResult.Type.BLOCK
+			&& aim.getBlockPos().equals(pos) && aim.getDirection() == face)
+			return aim;
+		return new BlockHitResult(Vec3.atCenterOf(pos).add(
+			Vec3.atLowerCornerOf(face.getNormal()).scale(0.5)), face, pos,
+			false);
+	}
+
+	@SubscribeEvent(priority = EventPriority.LOWEST)
 	public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
 		if (!(event.getItemStack().getItem() instanceof ContourTextureGunItem))
 			return;
@@ -67,11 +102,16 @@ public final class ContourPlacerEvents {
 			event.setCancellationResult(InteractionResult.SUCCESS);
 			return;
 		}
-		InteractionResult r = sneaking
-			? ContourTextureGunItem.sample(level, player, event.getItemStack(),
-				event.getHitVec())
-			: ContourTextureGunItem.apply(level, player, event.getHand(),
+		InteractionResult r;
+		if (sneaking) // sampling only reads the world
+			r = ContourTextureGunItem.sample(level, player,
+				event.getItemStack(), event.getHitVec());
+		else if (ToolAccess.mayEdit(level, player, event.getPos(),
+			event.getHitVec().getDirection(), event.getItemStack()))
+			r = ContourTextureGunItem.apply(level, player, event.getHand(),
 				event.getHitVec());
+		else
+			r = InteractionResult.FAIL;
 		event.setCancellationResult(r == InteractionResult.PASS
 			? InteractionResult.FAIL : InteractionResult.CONSUME);
 	}

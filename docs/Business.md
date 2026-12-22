@@ -76,7 +76,9 @@ dependencies; JEI is a soft/optional integration only.
    material BlockItem to a placed shape consumes exactly one matching
    material item. If no matching item is available the application is
    rejected without consuming shape or material - never a silent free
-   grant.
+   grant. The server config `copyClickedBlock` (default on) decides
+   whether a new shape samples the block it is placed against; the
+   offhand always works.
 4. Consumption off: newly applied material records zero paid units - no
    refund on break, no schematic material requirement. Pre-existing paid
    credit survives config toggles; nothing is retroactively charged or
@@ -128,6 +130,21 @@ dependencies; JEI is a soft/optional integration only.
     substitute for pack proof, and no pack mod becomes a hard dependency
     of the addon.
 
+15. Every shape costs what it gives back: `hostUnits` blanks and
+    `paidUnits` paint, for stacks and shared blocks too. A piece added to
+    a shared block costs one blank.
+16. Any piece can be cut into any other, or into a blank, one for one in
+    a stonecutter. The Contour Placer uses the same rate.
+17. Changing a shape in any way (by hand, tool or sign screen) needs the
+    same permission as building: adventure and spectator mode, spawn
+    protection and land claims are respected.
+18. A shape named after a vanilla block behaves like it: redstone,
+    support, sounds, light, mob paths and collision.
+19. Packs can forbid paints with the block tag
+    `create_contour:unpaintable`. Blocks already painted keep their look.
+20. Signs take one dye or ink sac per change. Without a dye the text
+    colour follows the paint so it stays readable.
+
 ## Success measures
 
 - Each of the first three shapes demonstrably works with the six-material
@@ -142,7 +159,7 @@ dependencies; JEI is a soft/optional integration only.
 
 ## Non-goals
 
-- Multi-loader support (NeoForge only; Architectury rejected, ADR-002).
+- Multi-loader support in one jar. Minecraft 1.20.1 (Forge) is a separate
+  branch, `ver/1.20.1` (ADR-002).
 - Guaranteeing support for every modded block's dynamic visuals.
-- Any publication, distribution, or public issue tracker (undecided).
 - Gameplay content unrelated to copycat shapes (no new machines, no worldgen).

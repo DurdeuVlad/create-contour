@@ -13,7 +13,6 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.phys.shapes.CollisionContext;
-import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
@@ -68,10 +67,7 @@ public class ContourBarrelVaultBlock extends ContourBlock {
 	@Override
 	public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos,
 		CollisionContext ctx) {
-		VoxelShape s = Shapes.empty();
-		for (float[] b : boxesFor(state))
-			s = Shapes.or(s, Block.box(b[0], b[1], b[2], b[3], b[4], b[5]));
-		return s;
+		return cachedShape(state, ContourBarrelVaultBlock::boxesFor);
 	}
 
 	@Override
@@ -89,19 +85,9 @@ public class ContourBarrelVaultBlock extends ContourBlock {
 		double fy = ctx.getClickLocation().y - ctx.getClickedPos().getY();
 		Half h = face == Direction.DOWN
 			|| (face.getAxis() != Direction.Axis.Y && fy > 0.5)
-			? Half.BOTTOM : Half.TOP;
+			? Half.TOP : Half.BOTTOM;
 		return withWater(defaultBlockState().setValue(AXIS, a)
 			.setValue(HALF, h), ctx);
-	}
-
-	@Override
-	public BlockState rotate(BlockState state, net.minecraft.world.level.block.Rotation rotation) {
-		return state.cycle(AXIS);
-	}
-
-	@Override
-	public BlockState mirror(BlockState state, net.minecraft.world.level.block.Mirror mirror) {
-		return state;
 	}
 
 	@Override

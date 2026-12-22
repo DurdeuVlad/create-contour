@@ -161,7 +161,7 @@ public class ContourBlockItem extends BlockItem {
 					return look;
 			}
 			BlockState norm = MaterialSafety.normalize(target);
-			return MaterialSafety.isAccepted(norm) ? norm : null;
+			return MaterialSafety.isPaintable(norm) ? norm : null;
 		}
 	}
 
@@ -179,6 +179,11 @@ public class ContourBlockItem extends BlockItem {
 		if (player == null)
 			return null;
 		ItemStack off = player.getOffhandItem();
+		if (off.getItem() instanceof ContourTextureGunItem) {
+			Block loaded = ContourTextureGunItem.loadedPaint(off);
+			return loaded == null ? null
+				: MaterialSafety.sanitize(loaded.defaultBlockState());
+		}
 		if (off.getItem() instanceof BlockItem bi) {
 			BlockState s = MaterialSafety.sanitize(bi.getBlock().defaultBlockState());
 			return MaterialSafety.isNeutral(s) ? null : s;
@@ -197,7 +202,8 @@ public class ContourBlockItem extends BlockItem {
 
 	/**
 	 * Incoming paint resolution BEFORE any world/stack mutation:
-	 * stored > offhand > clicked-block look > neutral.
+	 * stored > offhand (a block, or a loaded texture gun) > clicked-block
+	 * look (when the config allows it) > neutral.
 	 */
 	public static BlockState resolveIncoming(BlockPlaceContext context,
 		ItemStack held, Player player) {
@@ -209,6 +215,10 @@ public class ContourBlockItem extends BlockItem {
 		BlockState off = offhandMaterial(context, player);
 		if (off != null)
 			return off;
+		if (!ContourConfig.copyClickedBlock()
+			&& !(context.getLevel().getBlockEntity(context.getClickedPos())
+				instanceof ContourPaintable))
+			return null;
 		if (context instanceof ContourPlaceContext cpc && cpc.lookMaterial != null)
 			return cpc.lookMaterial;
 		// Fallback (also hit by canBeReplaced inside the ctor, before
@@ -227,7 +237,7 @@ public class ContourBlockItem extends BlockItem {
 				return look;
 		}
 		BlockState norm = MaterialSafety.normalize(clicked);
-		return MaterialSafety.isAccepted(norm) ? norm : null;
+		return MaterialSafety.isPaintable(norm) ? norm : null;
 	}
 
 	/**
@@ -256,10 +266,7 @@ public class ContourBlockItem extends BlockItem {
 		boolean mergeTop = false;
 		boolean mergeFrozen = false;
 		if ((beforeState.getBlock() instanceof net.createcontour.block.ContourSlabBlock
-			|| beforeState.getBlock() instanceof net.createcontour.block.ContourLayersBlock
-			|| beforeState.getBlock() instanceof net.createcontour.block.ContourHalfLayerBlock
-			|| beforeState.getBlock() instanceof net.createcontour.block.ContourSliceBlock
-			|| beforeState.getBlock() instanceof net.createcontour.block.ContourSlopeLayerBlock)
+			|| beforeState.getBlock() instanceof net.createcontour.block.ContourStackBlock)
 			&& beforeBe instanceof ContourBlockEntity mbe) {
 			mergeMaterial = mbe.getMaterial();
 			mergeFacing = mbe.getFacing();
@@ -284,22 +291,20 @@ public class ContourBlockItem extends BlockItem {
 			&& !MaterialSafety.isNeutral(preMaterial) && prePaid > 0;
 		// A template (unpaid, non-neutral incoming material) with consume ON
 		// + survival reserves the billed units up front - for fresh paint
-		// AND merge. contour_layers bills per whole eighth (issue #20):
-		// the charge is the grown state's materialUnits minus what the
-		// clicked cell already BILLED OR PAID, so only the placement/merge
-		// that completes an unpaid 8-stack is charged; sub-full stacks
-		// paint free (fractional billing is impossible, so the remainder
-		// rounds to zero - never a source).
+		// AND merge. Stacks bill per whole eighth (ContourStackBlock): the
+		// charge is the grown state's materialUnits minus what the clicked
+		// cell already BILLED OR PAID, so only the layer that completes an
+		// unpaid 8-stack is charged.
 		int cost = 0;
 		if (!level.isClientSide && !creative && !paidTransfer
 			&& ContourConfig.consumeMaterial() && incoming != null
 			&& !MaterialSafety.isNeutral(incoming)) {
-			if (getBlock() instanceof net.createcontour.block.ContourLayersBlock layersBlock) {
-				BlockState proposed = layersBlock.getStateForPlacement(context);
-				int newUnits = proposed != null && proposed.is(layersBlock)
-					? layersBlock.materialUnits(proposed) : 0;
-				int already = beforeState.is(layersBlock)
-					? Math.max(layersBlock.materialUnits(beforeState), mergePaid)
+			if (getBlock() instanceof net.createcontour.block.ContourStackBlock stack) {
+				BlockState proposed = stack.getStateForPlacement(context);
+				int newUnits = proposed != null && proposed.is(stack)
+					? stack.materialUnits(proposed) : 0;
+				int already = beforeState.is(stack)
+					? Math.max(stack.materialUnits(beforeState), mergePaid)
 					: 0;
 				cost = Math.max(0, newUnits - already);
 			} else {
@@ -308,11 +313,22 @@ public class ContourBlockItem extends BlockItem {
 		}
 		Reservation res = null;
 		if (cost > 0) {
-			if (player == null)
-				return InteractionResult.FAIL;
-			res = MaterialPolicy.reserve(player, incoming.getBlock().asItem(), cost);
-			if (res == null)
-				return InteractionResult.FAIL; // no world/stack mutation yet
+			if (player != null)
+				res = MaterialPolicy.reserve(player,
+					incoming.getBlock().asItem(), cost);
+			if (res == null) {
+				// Nothing was changed yet. A merge must match the stack's
+				// paint and a stored payload never retargets, so those
+				// refuse and say why. A fresh shape only borrowed the look
+				// of its surroundings: place it unpainted instead, so
+				// building never needs the block it happens to stand on.
+				if (merge || hasExplicitStored(held)) {
+					MaterialPolicy.tellMissing(player, incoming, cost);
+					return InteractionResult.FAIL;
+				}
+				incoming = MaterialSafety.neutral();
+				cost = 0;
+			}
 		}
 
 		// --- issue #22: UNIVERSAL occupant merge - any Contour shape item
@@ -393,8 +409,7 @@ public class ContourBlockItem extends BlockItem {
 				level.getBlockEntity(placePos).loadWithComponents(beforeBeTag,
 					level.registryAccess());
 			MaterialPolicy.refund(res);
-			if (player != null)
-				player.setItemInHand(context.getHand(), frameSnapshot);
+			held.setCount(frameSnapshot.getCount());
 			return InteractionResult.FAIL;
 		}
 
@@ -453,6 +468,8 @@ public class ContourBlockItem extends BlockItem {
 			// operational credit behind.
 			cbe.applyPayload(MaterialSafety.neutral(), 0, facing, top);
 		}
+		if (placed.getBlock() instanceof ContourBlock shape)
+			shape.afterPaintToolChange(level, placePos); // doors: upper half
 		return result;
 	}
 

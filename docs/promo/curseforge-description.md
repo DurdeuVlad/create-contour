@@ -1,21 +1,24 @@
 ![Create: Contour](https://media.forgecdn.net/attachments/2447/604/contour-banner-png.png)
 
-**One block per shape. Every material in your pack.** Contour adds 114 shape blocks to Create, from stairs and vertical slabs to arches, domes, cornices and gothic windows. Place a shape, paint it with any full block, and it looks and collides like that block.
+**One block per shape. Every material in your pack.** Contour adds 117 shape blocks to Create, from stairs and vertical slabs to arches, domes, cornices and gothic windows. Place a shape, paint it with any full block, and it looks and collides like that block.
 
 ## Why it belongs in your pack
 
-*   **114 shapes, no registry bloat.** Each shape is one block that takes its look from the block you paint it with. Your players get stairs, slopes and arches in every stone, wood and metal from every mod in the pack, without thousands of extra block IDs.
+*   **117 shapes, no registry bloat.** Each shape is one block that takes its look from the block you paint it with. Your players get stairs, slopes and arches in every stone, wood and metal from every mod in the pack, without thousands of extra block IDs.
 *   **Built on Create's own copycat system.** Shapes ride on contraptions and trains, the Create wrench rotates them, and Create schematics list the materials a build needs.
 *   **Works with other mods' blocks.** Any full cube block can be the paint, vanilla or modded. Blocks that cannot be used, such as ones with block entities, are refused without eating the item.
 *   **Nothing lost, nothing duplicated.** Breaking a painted shape gives back the blank shape and the material. Material credit survives saving, loading and schematics.
-*   **Tested in a big pack.** The release jar boots a dedicated server and joins a world in a 286-mod Rustic Craft 2 class pack.
+*   **Tested the way servers run it.** Dedicated server, two players at once, 50 popular mods beside it, and long memory runs. Worlds from 0.5 open unchanged.
+*   **Yours to tune.** A server config for material cost and automatic paint, a block tag for paints you do not want, and plain datapack recipes.
 *   **MIT licensed.** Put it in any modpack, public or private.
 
 ## Features
 
 *   **Place blank, paint after.** Shapes start blank. Use any full block on one to paint it.
-*   **The Contour Placer.** A place gun for shapes. Sneak and right-click to pick a shape on its back panel, left-click to place, right-click to swoop a placed shape back into blank ammo and refund its material.
+*   **Cut any shape from any shape.** A stonecutter turns a blank into every shape and back, one for one.
+*   **The Contour Placer.** A place gun for shapes. Sneak and right-click to search for a shape, or pick-block one you see. Left-click to place, right-click to swoop a placed shape back into blank ammo and refund its material.
 *   **The Contour Texture Gun.** Sneak and right-click any block to load it as paint, right-click a shape to paint it, left-click to strip a shape back to blank and get its material refunded. Works on doors, panels and panes too.
+*   **Shapes share a block.** Bytes, panels, panes and boards fit together in one block, each with its own paint.
 *   **Layers stack like snow.** Layers, half-layers and slices grow one step per click when the material matches.
 *   **Everything waterlogs.** Build piers, fountains and flooded ruins without air pockets.
 *   **Any orientation.** The wrench cycles a placed shape through every facing and half.
@@ -23,24 +26,24 @@
 
 ## Create integration
 
-*   Works on contraptions and trains.
+*   Shapes ride on contraptions and come back exactly as they were. Doors, trapdoors and levers still work while moving.
 *   Create schematics list the materials each shape needs, and paid material credit is kept when a schematic is saved and loaded.
 *   Every shape has a mechanical crafting recipe.
+*   Ponder tutorials for painting, the placer and shapes that share a block.
 
-## Every shape (114)
+## Every shape (117)
 
-Arc Wall, Arch, Arrow Slit, Awning, Baluster, Balustrade, Barrel Vault, Beam, Board, Bollard, Bracket, Buffer, Bullnose, Button, Buttress, Byte, Byte Panel, Capital, Catwalk, Chain, Chimney, Coffer, Cone, Coping, Corner Slice, Corner Slope, Cornice, Crenellation, Cross, Cylinder, Dentil, Dome, Door, Elbow, Fence, Fence Gate, Finial, Flange, Flat Pane, Flying Buttress, Folding Door, Frame, Gothic Arch, Gutter, Half Layer, Half Panel, Half Slope, Half Timber, Handrail, I-Beam, Inner Slope, Iron Door, Iron Trapdoor, Keystone, Ladder, Lamp, Lancet, Lattice, Layers, Lever, Louver, Mullion, Newel, Notch, Oculus, Ogee, One-Way Glass, Palisade, Pane, Panel, Pedestal, Pediment, Pilaster, Pillar, Pilot, Pipe Cap, Portcullis, Post, Pressure Plate, Pyramid, Quarter Round, Quoin, Ridge, Rod, Rosette, Round Corner, Scaffold, Scotia, Semaphore, Sign, Sill, Slab, Slice, Sliding Door, Slope, Slope Layer, Smokestack, Spandrel, Sphere, Stair Corner, Stairs, Tee, Torch, Torus, Trapdoor, Trim, Truss, Tube, Valley, Vertical Slab, Vertical Stairs, Vertical Step, Wall and Wheel. Plus the decorative Cog and the working Contour Cogwheel.
+Arc Wall, Arch, Arrow Slit, Awning, Baluster, Balustrade, Barrel Vault, Beam, Board, Bollard, Bracket, Buffer, Bullnose, Button, Buttress, Byte, Byte Panel, Capital, Catwalk, Chain, Chimney, Coffer, Cone, Coping, Corner Slice, Corner Slope, Cornice, Crenellation, Cross, Cylinder, Dentil, Dome, Door, Elbow, Fence, Fence Gate, Finial, Flange, Flat Pane, Flying Buttress, Folding Door, Frame, Ghost, Gothic Arch, Gutter, Half Layer, Half Panel, Half Slope, Half Timber, Handrail, I-Beam, Inner Slope, Iron Door, Iron Trapdoor, Keystone, Ladder, Lamp, Lancet, Lattice, Layers, Lever, Louver, Mullion, Newel, Notch, Oculus, Ogee, One-Way Glass, Palisade, Pane, Panel, Pedestal, Pediment, Pilaster, Pillar, Pilot, Pipe Cap, Portcullis, Post, Pressure Plate, Pyramid, Quarter Round, Quoin, Ridge, Rod, Rosette, Round Corner, Scaffold, Scotia, Semaphore, Sign, Sill, Slab, Slice, Sliding Door, Slope, Slope Layer, Smokestack, Spandrel, Sphere, Stair Corner, Stairs, Tee, Torch, Torus, Trapdoor, Trim, Truss, Tube, Valley, Vertical Slab, Vertical Stairs, Vertical Step, Wall and Wheel. Plus the decorative Cog and the working Contour Cogwheel.
 
 ## Requirements
 
-*   Minecraft 1.21.1
-*   NeoForge 21.1.x
+*   Minecraft 1.21.1 with NeoForge 21.1.x, or Minecraft 1.20.1 with Forge 47.1.7 or newer
 *   Create 6.0.x
 *   Install on both the client and the server.
 
 ## Status
 
-Alpha. All 114 shapes are implemented and tested: 144 of 144 GameTests pass and over 318,000 render checks pass. Not yet tested end to end: two players on one server, long train journeys and a real schematicannon print. Planned: true multipart plates and kinetic or fluid disguises.
+Stable. 206 of 206 in-game tests pass, among them every shape on a moving contraption and in a Create schematic. A long train journey and shader packs have not been tested yet. Tell us if you see something odd there.
 
 Source: [GitHub](https://github.com/DurdeuVlad/create-contour) · Issues: [GitHub issues](https://github.com/DurdeuVlad/create-contour/issues)
 

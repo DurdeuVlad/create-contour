@@ -4,8 +4,10 @@ import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.BlockGetter;
-import net.minecraft.world.level.block.WallBlock;
+import net.minecraft.world.level.block.IronBarsBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * Connective wall: 4px square post (always full height) plus 4px arms
@@ -34,11 +36,18 @@ public class ContourWallBlock extends ContourConnectiveBlock {
 	}
 
 	@Override
+	public VoxelShape getCollisionShape(BlockState state, BlockGetter level,
+		BlockPos pos, CollisionContext ctx) {
+		return tallCollision(state, level, pos);
+	}
+
+	@Override
 	protected boolean connectsTo(BlockState neighbor, Direction dir,
 		BlockGetter level, BlockPos pos, BlockPos neighborPos) {
 		return neighbor.getBlock() instanceof ContourWallBlock
-			|| neighbor.getBlock() instanceof WallBlock
-			|| neighbor.getBlock() instanceof net.minecraft.world.level.block.FenceGateBlock
+			|| neighbor.is(net.minecraft.tags.BlockTags.WALLS)
+			|| neighbor.getBlock() instanceof IronBarsBlock
+			|| gateInLine(neighbor, dir)
 			|| sturdy(neighbor, dir, level, pos, neighborPos);
 	}
 }

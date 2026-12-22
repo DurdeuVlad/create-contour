@@ -21,7 +21,6 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.CollisionContext;
-import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
@@ -29,13 +28,16 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * height while pressed. Detects living entities standing on it
  * (players and mobs; items do not count - documented v1 scope).
  * Redstone semantics match vanilla plates: 15-strength weak signal,
- * direct signal into the block below. Rechecks occupancy every tick
- * while powered; drops when the supporting block is removed.
+ * direct signal into the block below. Rechecks occupancy every
+ * 20 ticks while powered; drops when the supporting block is removed.
  */
 public class ContourPressurePlateBlock extends ContourBlock {
 
 	public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
 	private static final int CHECK_TICKS = 20;
+	/** Where an entity has to be to press the plate (vanilla box). */
+	private static final AABB TOUCH =
+		new AABB(1 / 16.0, 0, 1 / 16.0, 15 / 16.0, 0.25, 15 / 16.0);
 
 	public ContourPressurePlateBlock(Properties pProperties) {
 		super(pProperties);
@@ -57,10 +59,13 @@ public class ContourPressurePlateBlock extends ContourBlock {
 	@Override
 	public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos,
 		CollisionContext ctx) {
-		VoxelShape s = Shapes.empty();
-		for (float[] b : boxesFor(state))
-			s = Shapes.or(s, Block.box(b[0], b[1], b[2], b[3], b[4], b[5]));
-		return s;
+		return cachedShape(state, ContourPressurePlateBlock::boxesFor);
+	}
+
+	@Override
+	public VoxelShape getCollisionShape(BlockState state, BlockGetter level,
+		BlockPos pos, CollisionContext ctx) {
+		return net.minecraft.world.phys.shapes.Shapes.empty();
 	}
 
 	@Override
@@ -81,37 +86,50 @@ public class ContourPressurePlateBlock extends ContourBlock {
 	}
 
 	@Override
-	public BlockState updateShape(BlockState state, Direction dir,
-		BlockState neighbor, LevelAccessor level, BlockPos pos, BlockPos fromPos) {
-		if (dir == Direction.DOWN && !canSurvive(state, level, pos))
-			return Blocks.AIR.defaultBlockState();
-		return super.updateShape(state, dir, neighbor, level, pos, fromPos);
+	protected Direction mountSide(BlockState state) {
+		return Direction.DOWN;
+	}
+
+	/** Mobs and players press it, items do not (stone plate rule). */
+	private static boolean pressed(Level level, BlockPos pos) {
+		return !level.getEntitiesOfClass(LivingEntity.class,
+			TOUCH.move(pos), e -> !e.isSpectator()
+				&& !e.isIgnoringBlockTriggers()).isEmpty();
 	}
 
 	@Override
 	protected void entityInside(BlockState state, Level level, BlockPos pos,
 		Entity entity) {
-		if (!level.isClientSide && !state.getValue(POWERED))
+		if (!level.isClientSide && !state.getValue(POWERED)
+			&& pressed(level, pos))
 			setPowered(level, pos, state, true);
 	}
 
 	@Override
 	public void tick(BlockState state, ServerLevel level, BlockPos pos,
 		RandomSource random) {
-		if (state.getValue(POWERED)
-			&& !level.getEntitiesOfClass(LivingEntity.class,
-				new AABB(pos).inflate(0, 1, 0)).isEmpty()) {
-			level.scheduleTick(pos, this, CHECK_TICKS);
+		if (!state.getValue(POWERED))
 			return;
-		}
-		if (state.getValue(POWERED))
+		if (pressed(level, pos))
+			level.scheduleTick(pos, this, CHECK_TICKS);
+		else
 			setPowered(level, pos, state, false);
+	}
+
+	/** A plate moved while pressed must still notice it is free again. */
+	@Override
+	public void onPlace(BlockState state, Level level, BlockPos pos,
+		BlockState oldState, boolean isMoving) {
+		super.onPlace(state, level, pos, oldState, isMoving);
+		if (state.getValue(POWERED) && !oldState.is(this))
+			level.scheduleTick(pos, this, CHECK_TICKS);
 	}
 
 	private void setPowered(Level level, BlockPos pos, BlockState state,
 		boolean powered) {
 		level.setBlock(pos, state.setValue(POWERED, powered),
-			Block.UPDATE_CLIENTS | Block.UPDATE_IMMEDIATE | Block.UPDATE_NEIGHBORS);
+			Block.UPDATE_ALL);
+		level.updateNeighborsAt(pos.below(), this);
 		level.playSound(null, pos,
 			powered ? net.minecraft.sounds.SoundEvents.STONE_PRESSURE_PLATE_CLICK_ON
 				: net.minecraft.sounds.SoundEvents.STONE_PRESSURE_PLATE_CLICK_OFF,
@@ -129,7 +147,7 @@ public class ContourPressurePlateBlock extends ContourBlock {
 	@Override
 	public int getDirectSignal(BlockState state, BlockGetter level, BlockPos pos,
 		Direction dir) {
-		return state.getValue(POWERED) && dir == Direction.DOWN ? 15 : 0;
+		return state.getValue(POWERED) && dir == Direction.UP ? 15 : 0;
 	}
 
 	@Override
@@ -141,7 +159,8 @@ public class ContourPressurePlateBlock extends ContourBlock {
 	public void onRemove(BlockState state, Level level, BlockPos pos,
 		BlockState newState, boolean isMoving) {
 		if (!isMoving && state.getValue(POWERED) && !state.is(newState.getBlock()))
-			level.updateNeighborsAt(pos.below(), this);
+			for (BlockPos p : new BlockPos[]{pos, pos.below()})
+				level.updateNeighborsAt(p, this);
 		super.onRemove(state, level, pos, newState, isMoving);
 	}
 

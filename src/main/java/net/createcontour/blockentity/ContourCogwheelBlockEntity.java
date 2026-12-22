@@ -147,7 +147,6 @@ public class ContourCogwheelBlockEntity extends BracketedKineticBlockEntity
 					: 0);
 		} catch (RuntimeException ignored) {
 		}
-		level.getLightEngine().checkBlock(getBlockPos());
 		if (level.isClientSide) {
 			if (!isVirtual())
 				requestModelDataUpdate();

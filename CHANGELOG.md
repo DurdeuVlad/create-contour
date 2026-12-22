@@ -5,6 +5,56 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-22
+
+First stable release. Worlds from 0.4 and 0.5 load as they are.
+
+### Added
+
+- Contour Placer: the shape screen has a search box, a row of recently
+  used shapes and a scroll bar. Pick block (middle click) with the placer
+  in hand loads the shape you are looking at, in survival too.
+- Stonecutter: any Contour piece can be cut into any other shape or back
+  into a blank, one for one.
+- Signs take dyes and glow ink, and pick a readable text colour for their
+  paint until you dye them.
+- Ponder: "Painting Contour shapes" on every shape and the texture gun,
+  and "Shapes that share a block" on bytes, panels, panes, boards, layers
+  and slices.
+- Recipes unlock in the recipe book as you get andesite alloy and blanks.
+- `copyClickedBlock` server config: switch off painting a new shape with
+  the block it is placed against.
+- Block tag `create_contour:unpaintable`: packs can list blocks that must
+  not be used as paint.
+
+### Changed
+
+- Levers and buttons can be placed on floors and ceilings, and levers
+  show which way they point.
+- Fences, walls and panes connect by tag, so they meet other mods' fences,
+  walls and gates. Vanilla fences still do not reach for a Contour gate.
+
+### Fixed
+
+- Turning and mirroring: every shape now turns its geometry with trains,
+  bearings and schematics. Doors no longer swap hinges on each ride, and
+  barrel vaults no longer take a quarter turn on a half turn.
+- Placing and breaking gives back exactly what was spent, for every shape.
+- Doors, trapdoors and gates make sounds again.
+- Lamps and torches, and shapes painted with light blocks, give light.
+- Levers and buttons power through the block they sit on, and fall when
+  it goes.
+- Fences, walls and gates can no longer be jumped over.
+- Wall torches can be placed on walls.
+- Ghost blocks, levers and ladders are no longer left behind or dropped
+  by moving contraptions, and doors, trapdoors and levers can be used on
+  a moving one.
+- The placer and texture gun respect spawn protection, land claims and
+  adventure mode. Adventure players can no longer repaint shapes by hand.
+- Painted shapes show their paint in schematic previews and in Ponder,
+  and the placer's Ponder scene shows text instead of translation keys.
+- A client memory leak in painted cogwheels.
+
 ## [0.5.0-alpha] - 2026-12-21
 
 ### Added

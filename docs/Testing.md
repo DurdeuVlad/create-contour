@@ -1,17 +1,10 @@
 # Testing - Create: Contour
 
-Phase status: **experimental prototype.** The three first shapes (slab,
-vertical slab, stairs) plus shared material/accounting/persistence/wrench
-and client paths are implemented and exercised by development gates:
-18/18 GameTests, 4 headless logic tests per profile, 4292/4292 client
-model assertions, and native live-paint screenshots on all 3 shapes.
-This is development-profile proof only - addon full-pack, multiplayer,
-contraption and CTM-neighbor gates remain **NOT RUN**. Statuses below
-are per-row: PASS (executed), PARTIAL (some layer executed),
-NOT RUN, BLOCKED, or NOT IMPLEMENTED. The pre-addon strict pack-client
-baseline is BLOCKED on a CustomSkinLoader transformation failure; a
-modified diagnostic join does not waive that gate. See
-[Pack-Baseline-Assessment.md](evidence/Pack-Baseline-Assessment.md).
+Phase status: **1.0.0**. The section
+[1.0.0 evidence](#100-evidence-2026-12-22) at the end lists what was run
+for this release and what was not. The traceability matrix below is the
+record of the earlier prototype phase; where it says NOT RUN for a row
+that the 1.0.0 section covers, the 1.0.0 section is current.
 
 ## Evidence layers
 
@@ -250,3 +243,48 @@ Notes:            <assumptions, flakes, follow-up issue>
 - NOT RUN: multiplayer (dedicated server + remote client) gesture
   check, RC2 pack profile, left-hand/offhand visuals, JEI recipe view.
 
+## 1.0.0 evidence (2026-12-22)
+
+All on Minecraft 1.21.1, NeoForge 21.1.248, Create 6.0.10, Java 21, in a
+Linux container without a GPU (Mesa llvmpipe).
+
+| What | How | Result |
+| --- | --- | --- |
+| GameTest suite | `./gradlew runGameTestServer` | 206 of 206 passed |
+| Turning | `turnsAddUp`: every block state of every shape, no turn and no mirror change nothing, two quarter turns equal a half turn | PASS |
+| Contraptions | `everyShapeRidesABearing`: each painted shape assembled and disassembled on a real mechanical bearing, block state and block entity data compared | PASS |
+| Schematics | `everyShapePrintsFromASchematic`: Create's `BlockHelper.prepareBlockEntityData` and `placeSchematicBlock`, the calls a schematicannon makes | PASS |
+| Stonecutting | `stonecutterMakesEveryPieceFromEveryPiece` | PASS |
+| Permissions | `adventurePlayersCannotRepaint` | PASS |
+| Client visuals | `./gradlew runToolShots`: tools, placer screen and search, signs, gates, levers, Ponder scenes, and a check that every Ponder line is in en_us | COMPLETE, no missing text, screenshots looked at |
+| Dedicated server | Release jar on an installed NeoForge server with Create | boots, 468 painted shapes placed and read back |
+| Beside other mods | Same, with 50 mods, among them Sable, Create Aeronautics, Steam n Rails, Create Connected, Create Deco, Big Cannons, FramedBlocks, Supplementaries, Amendments, Diagonal Fences/Walls/Windows, Lithium, ModernFix, FerriteCore, KubeJS, EMI, WorldEdit | boots, 468 painted shapes placed, and identical after a restart |
+| Upgrade | World filled on 0.5.0-alpha, opened with 1.0.0 | 468 of 468 block entities identical |
+| Two players | `tools/two_players.sh`: two real clients on a dedicated server paint, write a sign and open a door, each waits to see the other's change | PASS |
+| Memory | HeapHammer 1.2.4, see below | no leak found |
+
+### Reading the memory runs
+
+HeapHammer reported PASS for every run, but the first ones grew by a
+steady 0.05 MB per cycle, so the heap was dumped. The objects were held
+by `Level.freshBlockEntities`, NeoForge's queue of newly added block
+entities. It is emptied when the world ticks, and a server without
+players or forced chunks stops ticking a world after 300 ticks. Vanilla
+block entities grew at the same rate (0.0498 MB per cycle) under the same
+conditions, and the queue dropped from 10,404 Contour objects to 0 on the
+first tick after `/forceload add`. Run memory tests with one chunk force
+loaded, or with a player online.
+
+| Run, world kept awake with one forced chunk | Cycles | Heap after GC |
+| --- | --- | --- |
+| Place and remove 100 Contour block entities per cycle, Create only | 150 | 260.11 to 260.14 MB, 0.0002 MB per cycle |
+| Load and unload the chunks holding 468 painted shapes, beside 50 mods | 60 | no upward trend; steps of a few MB up and one of 68 MB down |
+| Same as the first, vanilla block entities, as a control | 40 | 0.0002 MB per cycle |
+
+### NOT RUN for 1.0.0
+
+- A train journey. Trains use the same contraption code as the bearing,
+  but the ride itself was not exercised.
+- The schematicannon block itself (its placement calls were).
+- Shader packs, and clients with Sodium or Iris.
+- The full Rustic Craft 2 pack.

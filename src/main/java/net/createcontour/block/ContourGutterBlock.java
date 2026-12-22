@@ -14,7 +14,6 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.shapes.CollisionContext;
-import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
@@ -79,10 +78,7 @@ public class ContourGutterBlock extends ContourBlock {
 	@Override
 	public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos,
 		CollisionContext ctx) {
-		VoxelShape s = Shapes.empty();
-		for (float[] b : boxesFor(state))
-			s = Shapes.or(s, Block.box(b[0], b[1], b[2], b[3], b[4], b[5]));
-		return s;
+		return cachedShape(state, ContourGutterBlock::boxesFor);
 	}
 
 	@Override
@@ -109,15 +105,18 @@ public class ContourGutterBlock extends ContourBlock {
 
 	@Override
 	public BlockState rotate(BlockState state, Rotation rotation) {
+		state = fix(state);
 		Direction f = rotation.rotate(state.getValue(FACING));
 		Direction.Axis a = state.getValue(AXIS);
-		if (a != Direction.Axis.Y && rotation != Rotation.NONE)
+		if (a != Direction.Axis.Y && (rotation == Rotation.CLOCKWISE_90
+			|| rotation == Rotation.COUNTERCLOCKWISE_90))
 			a = a == Direction.Axis.X ? Direction.Axis.Z : Direction.Axis.X;
 		return fix(state.setValue(FACING, f).setValue(AXIS, a));
 	}
 
 	@Override
 	public BlockState mirror(BlockState state, Mirror mirror) {
+		state = fix(state);
 		return fix(state.setValue(FACING,
 			mirror.mirror(state.getValue(FACING))));
 	}
