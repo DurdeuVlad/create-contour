@@ -47,7 +47,7 @@ jobs:
           - loader: forge
             version: recommended
           - loader: forge
-            version: '47.1.7'
+            version: '47.1.10'
           - loader: neoforge
             version: '47.1.106'
     steps:
