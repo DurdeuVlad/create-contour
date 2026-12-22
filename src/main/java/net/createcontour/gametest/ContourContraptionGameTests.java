@@ -3,6 +3,7 @@ package net.createcontour.gametest;
 import java.util.ArrayList;
 import java.util.List;
 import com.simibubi.create.content.contraptions.bearing.MechanicalBearingBlockEntity;
+import com.simibubi.create.foundation.utility.BlockHelper;
 import net.createcontour.block.ContourBoardBlock;
 import net.createcontour.block.ContourDoorBlock;
 import net.createcontour.item.ContourBlockItem;
@@ -15,6 +16,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Mirror;
@@ -126,6 +128,43 @@ public class ContourContraptionGameTests {
 			}
 			level.setBlock(at.above(), Blocks.AIR.defaultBlockState(), 2 | 16);
 			level.setBlock(at, Blocks.AIR.defaultBlockState(), 2 | 16);
+		}
+		h.assertTrue(wrong.isEmpty(), wrong.size() + " wrong: " + wrong.stream()
+			.limit(12).toList());
+		h.succeed();
+	}
+
+	/** The same calls the schematicannon makes for each block it prints. */
+	@GameTest(template = "test_empty")
+	public void everyShapePrintsFromASchematic(GameTestHelper h) {
+		ServerLevel level = h.getLevel();
+		BlockPos from = h.absolutePos(new BlockPos(1, 3, 2));
+		BlockPos to = h.absolutePos(new BlockPos(3, 3, 2));
+		List<String> wrong = new ArrayList<>();
+		for (Block block : BuiltInRegistries.BLOCK) {
+			if (!(block.asItem() instanceof ContourBlockItem))
+				continue;
+			String name = BuiltInRegistries.BLOCK.getKey(block).getPath();
+			for (BlockPos p : List.of(from, to))
+				for (Direction d : Direction.values())
+					level.setBlock(p.relative(d),
+						Blocks.STONE.defaultBlockState(), 2 | 16);
+			level.setBlock(from, block.defaultBlockState(), 2 | 16);
+			var source = (net.createcontour.blockentity.ContourPaintable) level
+				.getBlockEntity(from);
+			source.setMaterial(Blocks.OAK_PLANKS.defaultBlockState());
+			BlockState state = level.getBlockState(from);
+			BlockHelper.placeSchematicBlock(level, state, to, ItemStack.EMPTY,
+				BlockHelper.prepareBlockEntityData(level, state,
+					level.getBlockEntity(from)));
+			if (!level.getBlockState(to).is(block))
+				wrong.add(name + " printed as " + level.getBlockState(to));
+			else if (!(level.getBlockEntity(to)
+				instanceof net.createcontour.blockentity.ContourPaintable be)
+				|| !be.getMaterial().is(Blocks.OAK_PLANKS))
+				wrong.add(name + " lost its paint");
+			for (BlockPos p : List.of(from, to))
+				level.setBlock(p, Blocks.AIR.defaultBlockState(), 2 | 16);
 		}
 		h.assertTrue(wrong.isEmpty(), wrong.size() + " wrong: " + wrong.stream()
 			.limit(12).toList());

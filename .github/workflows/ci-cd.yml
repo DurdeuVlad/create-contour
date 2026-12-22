@@ -3,7 +3,9 @@ name: CI/CD
 on:
   push:
     branches: [main]
-    tags: ['v*']
+    # The 1.20.1 line tags v<version>-mc1.20.1 and releases from its own
+    # branch's copy of this file.
+    tags: ['v*', '!v*-mc1.20.1']
   pull_request:
 
 jobs:
@@ -79,32 +81,44 @@ jobs:
       - name: Checksums
         working-directory: build/libs
         run: |
-          JAR=$(ls create_contour-*-alpha.jar 2>/dev/null || ls create_contour-*.jar | grep -v sources)
+          JAR=$(ls create_contour-*.jar | grep -v -- '-sources' | head -1)
           sha256sum "$JAR" > "$JAR.sha256"
           sha512sum "$JAR" > "$JAR.sha512"
-      - name: GitHub prerelease
-        uses: softprops/action-gh-release@v2
-        with:
-          files: build/libs/create_contour-*.jar*
-          prerelease: ${{ contains(github.ref_name, 'alpha') || contains(github.ref_name, 'beta') }}
-          generate_release_notes: true
+          echo "JAR=build/libs/$JAR" >> "$GITHUB_ENV"
       - name: Compute release type
         id: rt
         run: |
           # CurseForge search hides projects whose files are all Alpha, so alpha versions upload as Beta.
           if [[ "${GITHUB_REF_NAME}" == *alpha* || "${GITHUB_REF_NAME}" == *beta* ]]; then echo "type=beta" >> "$GITHUB_OUTPUT";
           else echo "type=release" >> "$GITHUB_OUTPUT"; fi
+          echo "modver=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+      - name: Release notes from CHANGELOG.md
+        # The section "## [<version>]", up to the next "## [" heading. Fails
+        # if it is missing, so a release never ships without its notes.
+        run: |
+          H="## [${{ steps.rt.outputs.modver }}]"
+          awk -v h="$H" 'index($0,h)==1{f=1;next} f&&/^## \[/{exit} f' CHANGELOG.md > build/release-notes.md
+          test -s build/release-notes.md || { echo "No CHANGELOG section starting with: $H"; exit 1; }
+          cat build/release-notes.md
+      - name: GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: build/libs/create_contour-*.jar*
+          name: 'Create: Contour ${{ steps.rt.outputs.modver }} for Minecraft 1.21.1 (NeoForge)'
+          prerelease: ${{ contains(github.ref_name, 'alpha') || contains(github.ref_name, 'beta') }}
+          body_path: build/release-notes.md
       - name: CurseForge upload
         if: vars.CURSEFORGE_PROJECT_ID != ''
         uses: Kir-Antipov/mc-publish@v3.3
         with:
           curseforge-id: ${{ vars.CURSEFORGE_PROJECT_ID }}
           curseforge-token: ${{ secrets.CURSEFORGE_API_TOKEN }}
-          files: build/libs/create_contour-*-alpha.jar
-          name: 'Create: Contour ${{ github.ref_name }}'
-          version: ${{ github.ref_name }}
+          files: ${{ env.JAR }}
+          name: 'Create: Contour ${{ steps.rt.outputs.modver }} (1.21.1 NeoForge)'
+          version: ${{ steps.rt.outputs.modver }}+mc1.21.1
           version-type: ${{ steps.rt.outputs.type }}
           loaders: neoforge
           game-versions: 1.21.1
+          java: 21
           dependencies: create
-          changelog: auto
+          changelog-file: build/release-notes.md
