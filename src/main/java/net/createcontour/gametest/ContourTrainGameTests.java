@@ -47,6 +47,19 @@ public class ContourTrainGameTests {
 			.fromNamespaceAndPath("create", name));
 	}
 
+	/**
+	 * Track joins the rail network on its first tick, which a chunk that
+	 * is still loading puts off. Track that joins later rebuilds the
+	 * network under the train, which then forgets where it was going.
+	 */
+	private static boolean railsReady(ServerLevel level, BlockPos middle) {
+		for (int z = -REACH; z <= REACH; z++)
+			if (level.getBlockTicks().hasScheduledTick(
+				middle.offset(0, 0, z), create("track")))
+				return false;
+		return true;
+	}
+
 	private static StationBlockEntity station(ServerLevel level, BlockPos track) {
 		BlockPos at = track.east(4);
 		level.setBlock(at, create("track_station").defaultBlockState(), 3);
@@ -110,7 +123,7 @@ public class ContourTrainGameTests {
 				ride.phase++;
 			}
 			case 1 -> {
-				if (h.getTick() < 40)
+				if (h.getTick() < 40 || !railsReady(level, middle))
 					break;
 				ride.start = station(level, middle);
 				ride.ends.add(station(level, middle.north(STATION_GAP)));
@@ -201,7 +214,7 @@ public class ContourTrainGameTests {
 		throw new GameTestAssertException("phase " + ride.phase);
 	}
 
-	@GameTest(template = "test_empty", timeoutTicks = 2400)
+	@GameTest(template = "test_empty", timeoutTicks = 12000)
 	public void everyShapeTakesTheTrain(GameTestHelper h) {
 		Ride ride = new Ride();
 		BlockPos middle = h.absolutePos(new BlockPos(2, 0, 2)).atY(HEIGHT);
