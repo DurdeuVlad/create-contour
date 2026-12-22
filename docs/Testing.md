@@ -276,6 +276,13 @@ block, which no crosshair can hit, so they passed.
 | GameTest suite | `./gradlew runGameTestServer` | 213 of 213 passed |
 | Client | `./gradlew runToolShots`: aims the crosshair, right-clicks four bytes into one block, counts them on the client after each click, photographs the preview by hand and with the placer (`fill-*`) | COMPLETE, 4 of 4 bytes, pictures checked by eye (run from stage 60) |
 
+`ContourTestWorld` makes each GameTest batch wait until its chunks run.
+Minecraft 1.20.1 starts tests at once, and chunks at the edge of the grid
+stayed asleep for up to 79 of the 100 ticks a test gets, which failed
+`buttonPulsesThroughItsBlock` once in CI. Measured with the wait: all 196
+chunks awake on the first tick in 4 of 4 runs. Newer Minecraft versions
+wait on their own.
+
 ### NOT RUN on 1.20.1
 
 - Shader packs (Oculus was installed, no pack selected).
