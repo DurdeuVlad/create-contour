@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import net.createcontour.block.ContourBoardBlock;
+import net.createcontour.blockentity.ContourBlockEntity;
 import net.createcontour.item.ContourBlockItem;
 import net.createcontour.item.ContourPlacerItem;
 import net.minecraft.client.Minecraft;
@@ -42,10 +43,9 @@ import org.jetbrains.annotations.Nullable;
  * shape item or the placer gun and the aim ray lands on a block, an
  * arrow decal on the clicked face shows the resulting placement
  * orientation and a translucent "shadow" previews how the block will
- * sit. The preview resolves through the SAME placement contexts the
- * real gestures use - ContourPlaceContext for shape items, the gun's
- * own face-center BlockPlaceContext for the placer - so merge/grow
- * logic (layers, slope layers, boards, slab double) stays faithful.
+ * sit. The preview resolves through the SAME placement context the
+ * real gestures use, so merge/grow logic (shared cells, layers, slope
+ * layers, slab double) stays faithful.
  * Original implementation; nothing here is derived from another mod.
  */
 @EventBusSubscriber(modid = "create_contour", value = Dist.CLIENT)
@@ -88,7 +88,7 @@ public final class PlacementPreviewRenderer {
 
 	/** What placement would produce, plus where the ray landed. */
 	private record Preview(BlockState state, BlockPos placePos,
-		BlockHitResult hit) {
+		BlockHitResult hit, @Nullable VoxelShape claim) {
 	}
 
 	@SubscribeEvent
@@ -148,29 +148,22 @@ public final class PlacementPreviewRenderer {
 	}
 
 	/**
-	 * Gun path: ContourPlacerItem.tryPlace builds a BlockPlaceContext
-	 * with the hit relocated to the clicked face's center and the GUN
-	 * stack in hand (so item-sensitive merge gates resolve exactly as
-	 * the real placement does).
+	 * Gun path: ContourPlacerItem.tryPlace places the selected shape item
+	 * at the exact point under the crosshair.
 	 */
 	private static Preview forGun(ClientLevel level, LocalPlayer player,
 		ItemStack gun, BlockHitResult hit) {
 		Block block = ContourPlacerItem.selectedBlock(gun);
-		Direction face = hit.getDirection();
-		BlockPos pos = hit.getBlockPos();
-		Vec3 hitVec = Vec3.atCenterOf(pos).add(face.getStepX() * 0.5,
-			face.getStepY() * 0.5, face.getStepZ() * 0.5);
-		BlockPlaceContext ctx = new BlockPlaceContext(player,
-			InteractionHand.MAIN_HAND, gun,
-			new BlockHitResult(hitVec, face, pos, false));
-		return gate(level, player, ctx, block.getStateForPlacement(ctx),
-			hit);
+		return block.asItem() instanceof ContourBlockItem item
+			? forShapeItem(level, player, new ItemStack(item),
+				InteractionHand.MAIN_HAND, hit, item) : null;
 	}
 
 	/**
 	 * Same gates BlockItem.place applies: canPlace, non-null state,
 	 * canSurvive and unobstructed - the preview only draws when the
-	 * real placement would succeed.
+	 * real placement would succeed. A piece joining a shared cell shows
+	 * its own spot in that cell.
 	 */
 	@Nullable
 	private static Preview gate(ClientLevel level, LocalPlayer player,
@@ -179,11 +172,22 @@ public final class PlacementPreviewRenderer {
 		if (!ctx.canPlace() || state == null)
 			return null;
 		BlockPos placePos = ctx.getClickedPos();
+		if (ContourBlockEntity.hostKind(level.getBlockState(placePos)) != null
+			&& ctx.getItemInHand().getItem() instanceof ContourBlockItem cbi) {
+			var spec = ContourBlockEntity.specFor(cbi.getBlock(), ctx);
+			if (spec != null) {
+				VoxelShape claim = ContourBlockEntity.claimShape(spec,
+					BlockPos.ZERO);
+				return level.isUnobstructed(null, claim.move(placePos.getX(),
+					placePos.getY(), placePos.getZ()))
+						? new Preview(state, placePos, hit, claim) : null;
+			}
+		}
 		if (!state.canSurvive(level, placePos)
 			|| !level.isUnobstructed(state, placePos,
 				CollisionContext.of(player)))
 			return null;
-		return new Preview(state, placePos, hit);
+		return new Preview(state, placePos, hit, null);
 	}
 
 	// --- rendering ---
@@ -210,6 +214,8 @@ public final class PlacementPreviewRenderer {
 	@Nullable
 	private static VoxelShape previewShape(ClientLevel level,
 		LocalPlayer player, Preview p) {
+		if (p.claim() != null)
+			return p.claim();
 		try {
 			return p.state().getShape(level, p.placePos(),
 				CollisionContext.of(player));

@@ -171,8 +171,9 @@ public class ContourBoardBlock extends ContourBlock {
 
 	/**
 	 * Fresh placement mounts the sheet on the face OPPOSITE the clicked
-	 * surface (it hugs the neighbor face the ray entered through); a
-	 * merge click claims the clicked face itself. getClickedPos() is the
+	 * surface (it hugs the neighbor face the ray entered through), also
+	 * when the cell already holds boards; clicking a board claims the
+	 * clicked face itself. getClickedPos() is the
 	 * resolved placement cell here (BlockPlaceContext already resolved
 	 * replaceable cells), so a same-block cell means a merge.
 	 */
@@ -181,8 +182,9 @@ public class ContourBoardBlock extends ContourBlock {
 		BlockState existing = ctx.getLevel()
 			.getBlockState(ctx.getClickedPos());
 		if (existing.getBlock() == this)
-			return existing.setValue(
-				faceProperty(ctx.getClickedFace()), true);
+			return existing.setValue(faceProperty(
+				ctx.replacingClickedOnBlock() ? ctx.getClickedFace()
+					: ctx.getClickedFace().getOpposite()), true);
 		return withWater(defaultBlockState().setValue(
 			faceProperty(ctx.getClickedFace().getOpposite()), true), ctx);
 	}
