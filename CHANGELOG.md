@@ -10,6 +10,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 The same release as 1.0.0 for Minecraft 1.21.1, for **Minecraft 1.20.1
 Forge** (Forge 47.1.7 or newer, also NeoForge 47.1 for 1.20.1) with
 **Create 6.0.8** and Java 17.
+
 First stable release. Worlds from 0.4 and 0.5 load as they are.
 
 ### Added
