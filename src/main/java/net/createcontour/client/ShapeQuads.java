@@ -86,8 +86,9 @@ final class ShapeQuads {
 		float[] lx = {0, 0, 1, 1}, ly = {0, 1, 0, 1};
 		float[] u = new float[4], v = new float[4];
 		for (int i = 0; i < 4; i++) {
-			u[i] = sprite.getU(lx[i]);
-			v[i] = sprite.getV(ly[i]);
+			// 1.20.1 sprites count in pixels; 1.20.2+ takes 0..1.
+			u[i] = sprite.getU(lx[i] * 16);
+			v[i] = sprite.getV(ly[i] * 16);
 		}
 		return new SrcQuad(sprite, -1, true, lx, ly, u, v);
 	}

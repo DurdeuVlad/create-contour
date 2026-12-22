@@ -5,9 +5,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
-## [1.0.0+mc1.20.1] - 2026-12-22
+## [1.0.1+mc1.20.1] - 2026-12-22
 
-The same release as 1.0.0 for Minecraft 1.21.1, for **Minecraft 1.20.1
+The same release as 1.0.1 for Minecraft 1.21.1, for **Minecraft 1.20.1
 Forge** (Forge 47.1.7 or newer, also NeoForge 47.1 for 1.20.1) with
 **Create 6.0.8** and Java 17.
 
@@ -40,6 +40,11 @@ First stable release. Worlds from 0.4 and 0.5 load as they are.
 
 ### Fixed
 
+- Every piece in a shared block is drawn. Only the first byte, panel or
+  pane of a block was visible, and boards never showed their paint. The
+  pieces and paint were always saved, so existing builds look right after
+  updating.
+- Unpainted shapes show their frame texture instead of one flat colour.
 - Turning and mirroring: every shape now turns its geometry with trains,
   bearings and schematics. Doors no longer swap hinges on each ride, and
   barrel vaults no longer take a quarter turn on a half turn.
@@ -58,6 +63,15 @@ First stable release. Worlds from 0.4 and 0.5 load as they are.
 - Painted shapes show their paint in schematic previews and in Ponder,
   and the placer's Ponder scene shows text instead of translation keys.
 - A client memory leak in painted cogwheels.
+
+## [1.0.1] - 2026-12-22
+
+### Fixed
+
+- Every piece in a shared block is drawn. Only the first byte, panel or
+  pane of a block was visible, and boards never showed their paint. The
+  pieces and paint were always saved, so existing builds look right after
+  updating.
 
 ## [1.0.0] - 2026-12-22
 
