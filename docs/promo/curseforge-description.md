@@ -8,7 +8,7 @@
 *   **Built on Create's own copycat system.** Shapes ride on contraptions and trains, the Create wrench rotates them, and Create schematics list the materials a build needs.
 *   **Works with other mods' blocks.** Any full cube block can be the paint, vanilla or modded. Blocks that cannot be used, such as ones with block entities, are refused without eating the item.
 *   **Nothing lost, nothing duplicated.** Breaking a painted shape gives back the blank shape and the material. Material credit survives saving, loading and schematics.
-*   **Tested the way servers run it.** Dedicated server, two players at once, 50 popular mods beside it, and long memory runs. Worlds from 0.5 open unchanged.
+*   **Tested the way servers run it.** Dedicated server, two players at once, up to 198 mods beside it, and long memory runs. Worlds from 0.5 open unchanged.
 *   **Yours to tune.** A server config for material cost and automatic paint, a block tag for paints you do not want, and plain datapack recipes.
 *   **MIT licensed.** Put it in any modpack, public or private.
 
@@ -43,7 +43,7 @@ Arc Wall, Arch, Arrow Slit, Awning, Baluster, Balustrade, Barrel Vault, Beam, Bo
 
 ## Status
 
-Stable. 206 of 206 in-game tests pass, among them every shape on a moving contraption and in a Create schematic. A long train journey and shader packs have not been tested yet. Tell us if you see something odd there.
+Stable on both versions. 208 of 208 in-game tests pass, among them a real train ride and a real schematicannon print with every shape. Looks the same with Sodium and Iris, or Embeddium and Oculus, installed. Shader packs have not been tested yet. Tell us if you see something odd there.
 
 Source: [GitHub](https://github.com/DurdeuVlad/create-contour) · Issues: [GitHub issues](https://github.com/DurdeuVlad/create-contour/issues)
 

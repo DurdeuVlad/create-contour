@@ -292,10 +292,16 @@ sign on a running mechanical bearing (`shapes-shared`, `shapes-riding`).
 Result on 1.0.1: COMPLETE, both pictures checked by eye; 206 of 206
 GameTests pass.
 
-### NOT RUN for 1.0.0
+### Added after 1.0.1 (2026-12-22, same versions unless noted)
 
-- A train journey. Trains use the same contraption code as the bearing,
-  but the ride itself was not exercised.
-- The schematicannon block itself (its placement calls were).
-- Shader packs, and clients with Sodium or Iris.
+| What | How | Result |
+| --- | --- | --- |
+| Train | `everyShapeTakesTheTrain`: a real train takes 121 blocks, every shape painted, to a station 40 blocks away; block state and block entity data compared, no drops | PASS |
+| Schematicannon | `aSchematicannonPrintsEveryShape`: saves a schematic of every painted shape, a double slab and a shared block, fires a real cannon fed by barrels holding exactly what its checklist asks for, compares, then breaks the print | PASS: 123 blocks from 380 items, barrels empty, the same 380 items back |
+| GameTest suite | `./gradlew runGameTestServer` | 208 of 208 passed |
+| Sodium 0.8.15 with Iris 1.8.14-beta.1 | `./gradlew runToolShots -Pneoforge_pack=21.1.268` with both jars in `run-toolshots/mods` (this Sodium needs NeoForge 21.1.262) | COMPLETE, pictures of the shapes, shared blocks and a turning contraption match those without them |
+
+### NOT RUN
+
+- Shader packs (Iris was installed, no pack selected).
 - The full Rustic Craft 2 pack.
