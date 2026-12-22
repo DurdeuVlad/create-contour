@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "package": "net.createcontour.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "minVersion": "0.8",
+  "mixins": [
+    "SchematicPrinterMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

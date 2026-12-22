@@ -18,6 +18,8 @@ say 'forceload add 0 0' \
   'setblock 2 -59 0 create_contour:contour_door[half=upper]' \
   'setworldspawn 1 -60 2' 'gamerule spawnRadius 0' \
   'defaultgamemode survival'
+# Both clients share these files; make them before the two builds race.
+./gradlew prepareTwoPlayersRun --offline -q >/dev/null 2>&1
 for role in a b; do
   mkdir -p "run-two-players-$role"
   printf "$OPTS" > "run-two-players-$role/options.txt"

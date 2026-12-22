@@ -116,6 +116,12 @@ legacyForge {
     }
 }
 
+// Adds the config to the runs; the jar names it in its manifest below.
+// No refmap: the only target is a Create method, whose name is not obfuscated.
+mixin {
+    config 'create_contour.mixins.json'
+}
+
 dependencies {
     // Mod dependencies published in SRG names are remapped to official
     // names by MDG Legacy. These configurations are NOT transitive, so
@@ -147,7 +153,8 @@ jar {
         attributes(
             'Implementation-Title': project.property('mod_id').toString(),
             'Implementation-Version': project.version.toString(),
-            'Implementation-Vendor': 'Create: Contour contributors'
+            'Implementation-Vendor': 'Create: Contour contributors',
+            'MixinConfigs': 'create_contour.mixins.json'
         )
     }
     from(rootDir) {
@@ -215,5 +222,13 @@ tasks.named('processResources') {
     inputs.properties props
     filesMatching('META-INF/mods.toml') {
         expand props
+    }
+}
+
+// 1.20.1 keeps the GameTest world and lays the tests out at the same places
+// every run, so drops and trains left by one run would fail the next.
+tasks.matching { it.name == 'runGameTestServer' }.configureEach {
+    doFirst {
+        delete project.file('run-gametest/world')
     }
 }

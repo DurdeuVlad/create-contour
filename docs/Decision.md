@@ -649,3 +649,16 @@ until the owner approves them.
   `tools/gen_stonecutting.py`. The placer already converts blanks at the
   same rate, so nothing becomes cheaper.
 - Rejected: only blank to shape, which would still strand wrong crafts.
+
+## ADR-023: One mixin into Create's schematic printer (1.20.1 only)
+
+- Status: accepted. Date: 2026-12-22.
+- Context: Create 6.0.8 for 1.20.1 prices the block a schematicannon is
+  about to print from a blank block entity. Paint and extra pieces were
+  printed for free, and breaking the print gave them out. Create's 1.21.1
+  line reads the block in the schematic, so `main` is not affected.
+- Decision: `SchematicPrinterMixin` hands Create the block entity from the
+  schematic, for Contour's blocks only. It is Contour's only mixin.
+- Rejected: exporting schematics without paid credit, which would stop
+  the refund for paint but still give out the extra pieces of a shared
+  block.

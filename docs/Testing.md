@@ -243,48 +243,27 @@ Notes:            <assumptions, flakes, follow-up issue>
 - NOT RUN: multiplayer (dedicated server + remote client) gesture
   check, RC2 pack profile, left-hand/offhand visuals, JEI recipe view.
 
-## 1.0.0 evidence (2026-12-22)
+## 1.0.1 evidence for Minecraft 1.20.1 (2026-12-22)
 
-All on Minecraft 1.21.1, NeoForge 21.1.248, Create 6.0.10, Java 21, in a
-Linux container without a GPU (Mesa llvmpipe).
+Forge 47.1.33 (dev) and 47.4.0 (server), Create 6.0.8, Java 17, in a
+Linux container without a GPU (Mesa llvmpipe). The evidence for the
+1.21.1 release is in this file on `main`.
 
 | What | How | Result |
 | --- | --- | --- |
-| GameTest suite | `./gradlew runGameTestServer` | 206 of 206 passed |
-| Turning | `turnsAddUp`: every block state of every shape, no turn and no mirror change nothing, two quarter turns equal a half turn | PASS |
-| Contraptions | `everyShapeRidesABearing`: each painted shape assembled and disassembled on a real mechanical bearing, block state and block entity data compared | PASS |
-| Schematics | `everyShapePrintsFromASchematic`: Create's `BlockHelper.prepareBlockEntityData` and `placeSchematicBlock`, the calls a schematicannon makes | PASS |
-| Stonecutting | `stonecutterMakesEveryPieceFromEveryPiece` | PASS |
-| Permissions | `adventurePlayersCannotRepaint` | PASS |
-| Client visuals | `./gradlew runToolShots`: tools, placer screen and search, signs, gates, levers, Ponder scenes, and a check that every Ponder line is in en_us | COMPLETE, no missing text, screenshots looked at |
-| Dedicated server | Release jar on an installed NeoForge server with Create | boots, 468 painted shapes placed and read back |
-| Beside other mods | Same, with 50 mods, among them Sable, Create Aeronautics, Steam n Rails, Create Connected, Create Deco, Big Cannons, FramedBlocks, Supplementaries, Amendments, Diagonal Fences/Walls/Windows, Lithium, ModernFix, FerriteCore, KubeJS, EMI, WorldEdit | boots, 468 painted shapes placed, and identical after a restart |
-| Upgrade | World filled on 0.5.0-alpha, opened with 1.0.0 | 468 of 468 block entities identical |
-| Two players | `tools/two_players.sh`: two real clients on a dedicated server paint, write a sign and open a door, each waits to see the other's change | PASS |
-| Memory | HeapHammer 1.2.4, see below | no leak found |
+| GameTest suite | `./gradlew runGameTestServer` | 208 of 208 passed |
+| Train | `everyShapeTakesTheTrain`: a real train takes 121 blocks, every shape painted, to a station 40 blocks away; block state and block entity data compared, no drops | PASS |
+| Schematicannon | `aSchematicannonPrintsEveryShape`: a real cannon prints a schematic of every painted shape from barrels holding exactly what its checklist asks for, then the print is broken | PASS: 123 blocks from 380 items, barrels empty, the same 380 items back. Without `SchematicPrinterMixin` the paint and extra pieces stayed in the barrels and breaking the print gave them out for free |
+| Client visuals | `./gradlew runToolShots` | COMPLETE, pictures match the 1.21.1 client |
+| Embeddium 0.3.31 with Oculus 1.8.0 | Same, both added as `modRuntimeOnly` for the run | COMPLETE, pictures match those without them |
+| Dedicated server | Release jar on an installed Forge server with Create's release jar | boots, `SchematicPrinterMixin` applied when a schematicannon is placed |
+| Beside other mods | Same, with 45 popular mods | boots |
+| Upgrade | World filled on 0.5.0-alpha, opened with 1.0.1 | 468 of 468 shapes intact; 4 differ only in Create's temporary `NeedsSpeedUpdate` flag |
+| Two players | `tools/two_players.sh` | PASS |
+| Memory | HeapHammer 1.2.4, one forced chunk: place and remove 100 block entities, 150 cycles | 366.03 to 366.08 MB |
+| Memory beside 45 mods | Load and unload the chunks holding 468 painted shapes, 60 cycles | no upward trend, 606 to 616 MB with one spike to 841 MB that was gone in the next cycle |
 
-### Reading the memory runs
+### NOT RUN on 1.20.1
 
-HeapHammer reported PASS for every run, but the first ones grew by a
-steady 0.05 MB per cycle, so the heap was dumped. The objects were held
-by `Level.freshBlockEntities`, NeoForge's queue of newly added block
-entities. It is emptied when the world ticks, and a server without
-players or forced chunks stops ticking a world after 300 ticks. Vanilla
-block entities grew at the same rate (0.0498 MB per cycle) under the same
-conditions, and the queue dropped from 10,404 Contour objects to 0 on the
-first tick after `/forceload add`. Run memory tests with one chunk force
-loaded, or with a player online.
-
-| Run, world kept awake with one forced chunk | Cycles | Heap after GC |
-| --- | --- | --- |
-| Place and remove 100 Contour block entities per cycle, Create only | 150 | 260.11 to 260.14 MB, 0.0002 MB per cycle |
-| Load and unload the chunks holding 468 painted shapes, beside 50 mods | 60 | no upward trend; steps of a few MB up and one of 68 MB down |
-| Same as the first, vanilla block entities, as a control | 40 | 0.0002 MB per cycle |
-
-### NOT RUN for 1.0.0
-
-- A train journey. Trains use the same contraption code as the bearing,
-  but the ride itself was not exercised.
-- The schematicannon block itself (its placement calls were).
-- Shader packs, and clients with Sodium or Iris.
-- The full Rustic Craft 2 pack.
+- Shader packs (Oculus was installed, no pack selected).
+- Clients on NeoForge 47.1 for 1.20.1 (CI boots the server there).

@@ -44,6 +44,9 @@ First stable release. Worlds from 0.4 and 0.5 load as they are.
   pane of a block was visible, and boards never showed their paint. The
   pieces and paint were always saved, so existing builds look right after
   updating.
+- Schematicannon: paint and extra pieces are taken from your chests.
+  Create 6.0.8 for 1.20.1 only charged for the bare shape, so breaking a
+  printed build gave out its paint for free.
 - Unpainted shapes show their frame texture instead of one flat colour.
 - Turning and mirroring: every shape now turns its geometry with trains,
   bearings and schematics. Doors no longer swap hinges on each ride, and
