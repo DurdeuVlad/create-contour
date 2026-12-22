@@ -15,7 +15,7 @@ frame or an actual material reservation adds incoming paid units.
 Fresh neutral placements explicitly commit neutral material and zero paid
 units. These rules do not change the frozen future-payload contract.
 
-Status: 1.0.0. What was tested and how is in [Testing.md](Testing.md).
+Status: 1.0.1. What was tested and how is in [Testing.md](Testing.md).
 Package root is decided: `net.createcontour` - a provisional namespace with
 no domain-ownership claim (formerly OD-3; agent-selected implementation
 default 2026-11-02, reversible, not separately owner-approved).

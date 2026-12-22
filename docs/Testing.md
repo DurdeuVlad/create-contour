@@ -1,6 +1,6 @@
 # Testing - Create: Contour
 
-Phase status: **1.0.0**. The section
+Phase status: **1.0.1**. The section
 [1.0.0 evidence](#100-evidence-2026-12-22) at the end lists what was run
 for this release and what was not. The traceability matrix below is the
 record of the earlier prototype phase; where it says NOT RUN for a row
@@ -280,6 +280,17 @@ loaded, or with a player online.
 | Place and remove 100 Contour block entities per cycle, Create only | 150 | 260.11 to 260.14 MB, 0.0002 MB per cycle |
 | Load and unload the chunks holding 468 painted shapes, beside 50 mods | 60 | no upward trend; steps of a few MB up and one of 68 MB down |
 | Same as the first, vanilla block entities, as a control | 40 | 0.0002 MB per cycle |
+
+### Added for 1.0.1 (2026-12-22)
+
+1.0.0 drew only the first piece of a shared block and no paint on boards.
+The GameTests read the stored data, so they passed. `runToolShots` now
+builds a byte, panel, pane and board cell with several paints, collects
+the quads a chunk would draw and stops without `COMPLETE` when a piece is
+missing, which fails the CI job. It also photographs the same cells and a
+sign on a running mechanical bearing (`shapes-shared`, `shapes-riding`).
+Result on 1.0.1: COMPLETE, both pictures checked by eye; 206 of 206
+GameTests pass.
 
 ### NOT RUN for 1.0.0
 

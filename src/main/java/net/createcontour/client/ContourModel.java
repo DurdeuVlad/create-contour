@@ -496,9 +496,9 @@ public abstract class ContourModel extends CopycatModel {
 			ModelData own = withBlockEntityData(level, pos, data);
 			ModelData.Builder b = super.gatherModelData(builder, level, pos,
 				state, own);
-			// The builder starts from the caller's data, so occupants that
-			// came from the block entity have to be carried over.
-			if (own != data && own.has(OCCUPANT_EXTRAS))
+			// Create builds fresh model data and only copies the paint of the
+			// first piece, so the other pieces have to be carried over.
+			if (own.has(OCCUPANT_EXTRAS))
 				b = b.with(OCCUPANT_EXTRAS, own.get(OCCUPANT_EXTRAS));
 			// Attach the material model's own wrapped data for CTM-aware
 			// materials (guarded; absent on failure).

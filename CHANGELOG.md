@@ -5,6 +5,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-22
+
+### Fixed
+
+- Every piece in a shared block is drawn again. Only the first byte, panel
+  or pane of a block was visible, and boards never showed their paint. The
+  pieces and paint were always saved, so existing builds look right after
+  updating.
+
 ## [1.0.0] - 2026-12-22
 
 First stable release. Worlds from 0.4 and 0.5 load as they are.
