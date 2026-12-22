@@ -1,4 +1,4 @@
-![Create: Contour](https://media.forgecdn.net/attachments/2447/604/contour-banner-png.png)
+![Create: Contour](https://media.forgecdn.net/attachments/2459/881/contour-banner-1-0-png.png)
 
 **One block per shape. Every material in your pack.** Contour adds 117 shape blocks to Create, from stairs and vertical slabs to arches, domes, cornices and gothic windows. Place a shape, paint it with any full block, and it looks and collides like that block.
 
@@ -37,8 +37,8 @@ Arc Wall, Arch, Arrow Slit, Awning, Baluster, Balustrade, Barrel Vault, Beam, Bo
 
 ## Requirements
 
-*   Minecraft 1.21.1 with NeoForge 21.1.x, or Minecraft 1.20.1 with Forge 47.1.7 or newer
-*   Create 6.0.x
+*   Minecraft 1.21.1: NeoForge 21.1.x, Create 6.0.x, Java 21.
+*   Minecraft 1.20.1: Forge 47.1.7 or newer (NeoForge 47.1 also works), Create 6.0.8, Java 17. Download the file marked "1.20.1 Forge".
 *   Install on both the client and the server.
 
 ## Status
