@@ -1,4 +1,4 @@
-![Create: Contour](https://media.forgecdn.net/attachments/2447/604/contour-banner-png.png)
+![Create: Contour](https://media.forgecdn.net/attachments/2459/881/contour-banner-1-0-png.png)
 
 **One block per shape. Every material in your pack.** Contour adds 117 shape blocks to Create, from stairs and vertical slabs to arches, domes, cornices and gothic windows. Place a shape, paint it with any full block, and it looks and collides like that block.
 
