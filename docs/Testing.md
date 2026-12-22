@@ -1,6 +1,6 @@
 # Testing - Create: Contour
 
-Phase status: **1.0.0**. The section
+Phase status: **1.0.2**. The section
 [1.0.0 evidence](#100-evidence-2026-12-22) at the end lists what was run
 for this release and what was not. The traceability matrix below is the
 record of the earlier prototype phase; where it says NOT RUN for a row
@@ -263,6 +263,18 @@ Linux container without a GPU (Mesa llvmpipe). The evidence for the
 | Two players | `tools/two_players.sh` | PASS |
 | Memory | HeapHammer 1.2.4, one forced chunk: place and remove 100 block entities, 150 cycles | 366.03 to 366.08 MB |
 | Memory beside 45 mods | Load and unload the chunks holding 468 painted shapes, 60 cycles | no upward trend, 606 to 616 MB with one spike to 841 MB that was gone in the next cycle |
+
+### Added for 1.0.2 (2026-12-22)
+
+Placing into the free part of a shared block did nothing when the player
+aimed at the floor behind it. The older tests clicked points inside the
+block, which no crosshair can hit, so they passed.
+
+| What | How | Result |
+| --- | --- | --- |
+| Aiming | `ContourAimGameTests`: a line from the eye picks the surface. Eight bytes fill one block from above and from all six sides; byte panels, half panels, boards and panes lie on the surface aimed at; paint is charged once; no room, a pig in the way or a refusing claim mod leave the piece in hand | PASS. Before the fix all 5 failed |
+| GameTest suite | `./gradlew runGameTestServer` | 213 of 213 passed |
+| Client | `./gradlew runToolShots`: aims the crosshair, right-clicks four bytes into one block, counts them on the client after each click, photographs the preview by hand and with the placer (`fill-*`) | COMPLETE, 4 of 4 bytes, pictures checked by eye (run from stage 60) |
 
 ### NOT RUN on 1.20.1
 

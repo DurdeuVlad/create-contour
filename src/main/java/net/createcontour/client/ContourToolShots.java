@@ -216,6 +216,31 @@ public final class ContourToolShots {
 			case 58 -> grab(mc, "ponder-combining-1");
 			case 64 -> grab(mc, "ponder-combining-2");
 			case 65 -> {
+				mc.setScreen(null);
+				onServer(mc, ContourToolShots::clearFillCell);
+				mc.player.getInventory().selected = 4;
+				aimAtFill(mc, 0.25, 0, 0.25);
+			}
+			case 66 -> clickFill(mc, 1);
+			case 67 -> aimAtFill(mc, 0.75, 0, 0.25);
+			case 68 -> clickFill(mc, 2);
+			case 69 -> aimAtFill(mc, 0.25, 0, 0.75);
+			case 70 -> {
+				grab(mc, "fill-floor-preview");
+				clickFill(mc, 3);
+			}
+			case 71 -> aimAtFill(mc, 0.75, 0.5, 0.25);
+			case 72 -> {
+				grab(mc, "fill-top-preview");
+				clickFill(mc, 4);
+			}
+			case 73 -> {
+				mc.player.getInventory().selected = 5;
+				aimAtFill(mc, 0.75, 0, 0.75);
+			}
+			case 74 -> {
+				grab(mc, "fill-placer-preview");
+				checkFilled(mc, 4);
 				LOG.info("[contour-toolshots] COMPLETE");
 				mc.stop();
 			}
@@ -371,6 +396,43 @@ public final class ContourToolShots {
 						+ piece.material() + " piece");
 		}
 		LOG.info("[contour-toolshots] every shared piece is drawn");
+	}
+
+	/** The cell the player fills by hand, one byte per click. */
+	private static final BlockPos FILL = O.offset(4, 0, 2);
+
+	private static void clearFillCell(ServerLevel level) {
+		level.setBlock(FILL, Blocks.AIR.defaultBlockState(), 3);
+		var inv = level.getServer().getPlayerList().getPlayers().get(0)
+			.getInventory();
+		inv.setItem(4, new ItemStack(ContourRegistries.CONTOUR_BYTE_ITEM.get(),
+			8));
+		ItemStack placer = new ItemStack(ContourRegistries.CONTOUR_PLACER.get());
+		ContourPlacerItem.setShape(placer, BuiltInRegistries.ITEM
+			.getKey(ContourRegistries.CONTOUR_BYTE_ITEM.get()));
+		inv.setItem(5, placer);
+	}
+
+	private static void aimAtFill(Minecraft mc, double x, double y, double z) {
+		aim(mc, FILL.getX() + 0.5, FILL.getY(), FILL.getZ() + 2.4,
+			FILL.getX() + x, FILL.getY() + y, FILL.getZ() + z);
+	}
+
+	/** Right-clicks whatever the crosshair is on, as the mouse does. */
+	private static void clickFill(Minecraft mc, int wanted) {
+		checkFilled(mc, wanted - 1);
+		mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND,
+			(net.minecraft.world.phys.BlockHitResult) mc.hitResult);
+	}
+
+	/** Runs a second after the click, so this is what the server sent. */
+	private static void checkFilled(Minecraft mc, int wanted) {
+		int got = mc.level.getBlockEntity(FILL) instanceof ContourBlockEntity be
+			? be.occupiedOctants().size() : 0;
+		if (got != wanted)
+			throw new IllegalStateException("the hand-filled cell holds " + got
+				+ " bytes instead of " + wanted);
+		LOG.info("[contour-toolshots] hand-filled cell holds {}", got);
 	}
 
 	/** Cells holding several pieces, each with its own paint. */

@@ -5,6 +5,23 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.0.2+mc1.20.1] - 2026-12-22
+
+For **Minecraft 1.20.1 Forge** (Forge 47.1.10 or newer, also NeoForge 47.1
+for 1.20.1) with **Create 6.0.8** and Java 17.
+
+### Fixed
+
+- Bytes, panels, panes and boards can be placed into the free part of a
+  shared block by aiming at the floor, wall or ceiling behind it. Before,
+  nothing happened unless you aimed at a piece that was already there.
+- Clicking the top of a low byte puts the next byte directly on it. It
+  used to skip the free half and land in the block above.
+- The placement preview shows the exact spot a piece takes in a shared
+  block, and follows the crosshair with the Contour Placer too.
+- Adding a piece to a shared block makes the placing sound, is refused
+  where a player or mob stands, and asks land-claim mods first.
+
 ## [1.0.1+mc1.20.1] - 2026-12-22
 
 The same release as 1.0.1 for Minecraft 1.21.1, for **Minecraft 1.20.1

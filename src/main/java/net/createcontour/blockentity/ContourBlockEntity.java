@@ -537,27 +537,51 @@ public class ContourBlockEntity extends CopycatBlockEntity
 	}
 
 	/**
-	 * Shared canBeReplaced gate for every multipart host block: the
-	 * held item must map to an occupant spec whose claim is legal on
-	 * the reconstructed clicked cell. getClickedPos() is unreliable
-	 * inside canBeReplaced, so the hit point is nudged opposite the
-	 * clicked face to land inside the hit cell.
+	 * The claim of a placement click on the cell it resolves to. Clicking
+	 * a piece inside that cell claims the clicked face. Clicking a floor
+	 * or wall behind the cell's free part lays thin pieces on that
+	 * surface, as a first piece would be. The hit point is moved a hair
+	 * off the clicked surface, so a byte lands in front of it.
+	 */
+	@org.jetbrains.annotations.Nullable
+	public static OccupantSpec specFor(Block heldBlock,
+		BlockPlaceContext ctx) {
+		Direction face = ctx.getClickedFace();
+		Vec3 hit = ctx.getClickLocation().add(Vec3.atLowerCornerOf(
+			face.getNormal()).scale(1.0E-3));
+		boolean sheet = net.createcontour.block.PanelSlots
+			.kindOf(heldBlock) >= 0 || heldBlock
+				instanceof net.createcontour.block.ContourBoardBlock;
+		return specFor(heldBlock,
+			sheet && !ctx.replacingClickedOnBlock()
+				? face.getOpposite() : face, hit, ctx.getClickedPos());
+	}
+
+	/**
+	 * Shared canBeReplaced gate for every multipart host block: the held
+	 * item must map to an occupant spec whose claim is legal on the cell
+	 * the click resolves to - the clicked cell while the context is being
+	 * built, the cell in front of the clicked face after that.
 	 */
 	public static boolean canMergeInto(BlockPlaceContext ctx) {
 		if (!(ctx.getItemInHand().getItem()
-			instanceof net.createcontour.item.ContourBlockItem cbi))
+			instanceof net.createcontour.item.ContourBlockItem cbi)
+			|| !(ctx.getLevel().getBlockEntity(ctx.getClickedPos())
+				instanceof ContourBlockEntity be))
 			return false;
-		Vec3 click = ctx.getClickLocation();
-		BlockPos clicked = BlockPos.containing(click.subtract(
-			Vec3.atLowerCornerOf(ctx.getClickedFace().getNormal())
-				.scale(1.0E-4)));
-		if (!(ctx.getLevel().getBlockEntity(clicked)
-			instanceof ContourBlockEntity be))
-			return false;
-		OccupantSpec spec = specFor(cbi.getBlock(), ctx.getClickedFace(),
-			click, clicked);
+		OccupantSpec spec = specFor(cbi.getBlock(), ctx);
 		return spec != null
 			&& be.canMergeOccupant(spec.kind(), spec.slot());
+	}
+
+	/** World-space shape of an occupant claim in the given cell. */
+	public static net.minecraft.world.phys.shapes.VoxelShape claimShape(
+		OccupantSpec spec, BlockPos cell) {
+		var shape = net.minecraft.world.phys.shapes.Shapes.empty();
+		for (float[] b : occupantBoxes(spec.kind(), spec.slot()))
+			shape = net.minecraft.world.phys.shapes.Shapes.or(shape,
+				Block.box(b[0], b[1], b[2], b[3], b[4], b[5]));
+		return shape.move(cell.getX(), cell.getY(), cell.getZ());
 	}
 
 	// --- intra-kind claim sets (host + same-kind extras) ---
