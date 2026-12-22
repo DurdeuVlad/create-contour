@@ -37,7 +37,7 @@ Arc Wall, Arch, Arrow Slit, Awning, Baluster, Balustrade, Barrel Vault, Beam, Bo
 
 ## Requirements
 
-*   Minecraft 1.21.1 with NeoForge 21.1.x, or Minecraft 1.20.1 with Forge 47.1.7 or newer
+*   Minecraft 1.21.1 with NeoForge 21.1.x, or Minecraft 1.20.1 with Forge 47.1.10 or newer
 *   Create 6.0.x
 *   Install on both the client and the server.
 

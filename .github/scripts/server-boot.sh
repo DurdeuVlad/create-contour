@@ -45,6 +45,8 @@ mkfifo cmd
 ./run.sh nogui < cmd > server.out 2>&1 &
 PID=$!
 exec 3>cmd
+# A crashed server must fail the checks below, not end this script silently.
+trap '' PIPE
 ok=0
 for i in $(seq 1 240); do
   if grep -q 'Done (' server.out; then ok=1; break; fi
@@ -52,12 +54,14 @@ for i in $(seq 1 240); do
   sleep 2
 done
 if [ $ok = 1 ]; then
-  echo 'setblock 0 100 0 create_contour:contour_slab' >&3
-  echo 'setblock 1 100 0 create_contour:contour_stairs' >&3
-  echo 'execute if block 0 100 0 create_contour:contour_slab if block 1 100 0 create_contour:contour_stairs run say CONTOUR_BLOCKS_OK' >&3
-  echo 'data get block 0 100 0' >&3
+  echo 'setblock 0 100 0 create_contour:contour_slab' >&3 || true
+  echo 'setblock 1 100 0 create_contour:contour_stairs' >&3 || true
+  echo 'execute if block 0 100 0 create_contour:contour_slab if block 1 100 0 create_contour:contour_stairs run say CONTOUR_BLOCKS_OK' >&3 || true
+  echo 'data get block 0 100 0' >&3 || true
+  # Forge 47.1.7 and 47.1.8 loop forever on mobs that use the default eye height.
+  echo 'execute positioned 0 101 0 summon minecraft:pig run say CONTOUR_MOB_OK' >&3 || true
   sleep 8
-  echo 'stop' >&3
+  echo 'stop' >&3 || true
 fi
 exec 3>&-
 # Never wait forever: a server that missed "Done (" or ignores "stop"
@@ -76,6 +80,7 @@ echo "----- server log (tail) -----"
 tail -80 server.out
 grep -q 'Done (' server.out || { echo "FAIL: server never finished starting"; exit 1; }
 grep -q 'CONTOUR_BLOCKS_OK' server.out || { echo "FAIL: contour blocks did not place"; exit 1; }
+grep -q 'CONTOUR_MOB_OK' server.out || { echo "FAIL: no mob could be spawned"; exit 1; }
 if grep -E 'create_contour.*(Exception|ERROR)|(Exception|ERROR).*create_contour' logs/latest.log; then
   echo "FAIL: errors mentioning create_contour in the server log"; exit 1
 fi

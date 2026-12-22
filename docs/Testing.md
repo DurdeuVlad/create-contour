@@ -257,6 +257,7 @@ Linux container without a GPU (Mesa llvmpipe). The evidence for the
 | Client visuals | `./gradlew runToolShots` | COMPLETE, pictures match the 1.21.1 client |
 | Embeddium 0.3.31 with Oculus 1.8.0 | Same, both added as `modRuntimeOnly` for the run | COMPLETE, pictures match those without them |
 | Dedicated server | Release jar on an installed Forge server with Create's release jar | boots, `SchematicPrinterMixin` applied when a schematicannon is placed |
+| Lowest Forge | `.github/scripts/server-boot.sh forge 47.1.10` | boots, a pig spawns. Forge 47.1.7 crashes on a pig without any mods (`getEyeHeight` loop, fixed in 47.1.9), so it is no longer supported |
 | Beside other mods | Same, with 45 popular mods | boots |
 | Upgrade | World filled on 0.5.0-alpha, opened with 1.0.1 | 468 of 468 shapes intact; 4 differ only in Create's temporary `NeedsSpeedUpdate` flag |
 | Two players | `tools/two_players.sh` | PASS |
