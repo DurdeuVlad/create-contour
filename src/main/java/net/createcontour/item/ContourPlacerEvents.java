@@ -1,5 +1,7 @@
 package net.createcontour.item;
 
+import net.createcontour.config.ContourConfig;
+import net.createcontour.config.ContourRules;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionResult;
@@ -29,9 +31,6 @@ public final class ContourPlacerEvents {
 	private ContourPlacerEvents() {
 	}
 
-	/** Ticks between two placements while the button is held. */
-	private static final int PLACE_DELAY = 4;
-
 	/**
 	 * LOWEST priority: a claim or protection mod that cancels the click
 	 * has already spoken, and this handler is skipped.
@@ -52,7 +51,12 @@ public final class ContourPlacerEvents {
 			return;
 		var level = event.getLevel();
 		if (placer)
-			player.getCooldowns().addCooldown(tool.getItem(), PLACE_DELAY);
+			player.getCooldowns().addCooldown(tool.getItem(),
+				ContourConfig.PLACER_DELAY_TICKS.get());
+		if (!ContourRules.mayUseTool(player, tool.getItem())) {
+			ContourRules.tellToolOff(player, tool.getItem());
+			return;
+		}
 		if (level.isClientSide()) {
 			if (placer || ContourTextureGunItem.isPaintTarget(level, event.getPos()))
 				kick(event.getHand());
@@ -96,6 +100,11 @@ public final class ContourPlacerEvents {
 		if (!sneaking && !ContourTextureGunItem.isPaintTarget(level, event.getPos()))
 			return; // ordinary blocks keep their own interaction
 		event.setCanceled(true);
+		if (!ContourRules.mayUseTool(player, event.getItemStack().getItem())) {
+			ContourRules.tellToolOff(player, event.getItemStack().getItem());
+			event.setCancellationResult(InteractionResult.FAIL);
+			return;
+		}
 		if (level.isClientSide()) {
 			if (!sneaking)
 				kick(event.getHand());

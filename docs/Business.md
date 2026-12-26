@@ -141,9 +141,14 @@ dependencies; JEI is a soft/optional integration only.
 18. A shape named after a vanilla block behaves like it: redstone,
     support, sounds, light, mob paths and collision.
 19. Packs can forbid paints with the block tag
-    `create_contour:unpaintable`. Blocks already painted keep their look.
+    `create_contour:unpaintable` or the server setting `paint.disabled`.
+    Blocks already painted keep their look; the Schematicannon skips them.
 20. Signs take one dye or ink sac per change. Without a dye the text
     colour follows the paint so it stays readable.
+21. Server owners decide without code: tools, shapes, paints, prices and
+    redstone timing are server settings (README lists them). Defaults
+    never change how an existing server plays. What a server turns off
+    can't be built any more in any way, but nothing standing is removed.
 
 ## Success measures
 

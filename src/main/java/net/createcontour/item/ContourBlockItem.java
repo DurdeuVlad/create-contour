@@ -5,6 +5,7 @@ import net.createcontour.block.ContourBlock;
 import net.createcontour.blockentity.ContourBlockEntity;
 import net.createcontour.blockentity.ContourPaintable;
 import net.createcontour.config.ContourConfig;
+import net.createcontour.config.ContourRules;
 import net.createcontour.material.MaterialPolicy;
 import net.createcontour.material.MaterialPolicy.Reservation;
 import net.createcontour.material.MaterialSafety;
@@ -183,13 +184,16 @@ public class ContourBlockItem extends BlockItem {
 			return null;
 		ItemStack off = player.getOffhandItem();
 		if (off.getItem() instanceof ContourTextureGunItem) {
+			if (!ContourRules.mayUseTool(player, off.getItem()))
+				return null;
 			Block loaded = ContourTextureGunItem.loadedPaint(off);
 			return loaded == null ? null
 				: MaterialSafety.sanitize(loaded.defaultBlockState());
 		}
 		if (off.getItem() instanceof BlockItem bi) {
 			BlockState s = MaterialSafety.sanitize(bi.getBlock().defaultBlockState());
-			return MaterialSafety.isNeutral(s) ? null : s;
+			return MaterialSafety.isNeutral(s) || !ContourRules.isPaintAllowed(s)
+				? null : s;
 		}
 		return null;
 	}
@@ -252,6 +256,10 @@ public class ContourBlockItem extends BlockItem {
 		Level level = context.getLevel();
 		ItemStack held = context.getItemInHand();
 		Player player = context.getPlayer();
+		if (!ContourRules.isShapeAllowed(getBlock())) {
+			ContourRules.tellShapeOff(player, getBlock());
+			return InteractionResult.FAIL;
+		}
 		// BlockPlaceContext already resolves the placement cell
 		// (clicked pos if replaceable, else adjacent) - do NOT re-offset.
 		BlockPos placePos = context.getClickedPos();

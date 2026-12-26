@@ -8,6 +8,7 @@ import com.simibubi.create.content.decoration.copycat.WaterloggedCopycatBlock;
 import com.simibubi.create.foundation.block.IBE;
 import net.createcontour.blockentity.ContourBlockEntity;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.createcontour.config.ContourRules;
 import net.createcontour.item.ContourBlockItem;
 import net.createcontour.material.MaterialPolicy;
 import net.createcontour.material.MaterialSafety;
@@ -638,7 +639,8 @@ public abstract class ContourBlock extends WaterloggedCopycatBlock
 		if (!(level.getBlockEntity(pos) instanceof ContourBlockEntity be) || be.isFrozen())
 			return InteractionResult.PASS;
 		BlockState newState = wrenchTarget(state, be);
-		if (newState == null)
+		if (newState == null || !newState.is(state.getBlock())
+			&& !ContourRules.isShapeAllowed(newState.getBlock()))
 			return InteractionResult.PASS;
 		// Doubled shapes never cycle across blocks or unit counts - the
 		// per-unit ledger cap would change under the payload. Same-block
@@ -686,6 +688,14 @@ public abstract class ContourBlock extends WaterloggedCopycatBlock
 	@org.jetbrains.annotations.Nullable
 	protected BlockState wrenchTarget(BlockState state, ContourBlockEntity be) {
 		Block next = nextInFamily();
+		// Skip what the server turned off; around the whole family: no target.
+		Block first = next;
+		while (next instanceof ContourBlock shape
+			&& !ContourRules.isShapeAllowed(next)) {
+			next = shape.nextInFamily();
+			if (next == this || next == first)
+				return null;
+		}
 		if (next == null)
 			return null;
 		// Orientation is carried by the DESTINATION's rule (each shape

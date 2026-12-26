@@ -323,7 +323,8 @@ public abstract class ContourModel extends CopycatModel {
 			// QA harness knob (test-only): -Dcreate_contour.noEdgeBlend=true
 			// disables the issue-#19 seam remap entirely so a fixed-camera
 			// before/after capture isolates exactly the blending pixels.
-			if (Boolean.getBoolean("create_contour.noEdgeBlend"))
+			if (!net.createcontour.config.ContourClientConfig.BLEND_EDGES.get()
+				|| Boolean.getBoolean("create_contour.noEdgeBlend"))
 				return quads;
 			if (side == null || quadMaterial == null || quads.isEmpty()
 				|| MaterialSafety.isNeutral(quadMaterial))

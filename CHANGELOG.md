@@ -5,6 +5,39 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.1.0+mc1.20.1] - 2026-12-26
+
+For **Minecraft 1.20.1 Forge** (Forge 47.1.10 or newer, also NeoForge 47.1
+for 1.20.1) with **Create 6.0.8** and Java 17.
+
+Server owners and pack makers can now shape the mod without code. All
+defaults play like 1.0.2, and existing config files keep their values.
+
+### Added
+
+- `/contour config`: list, get, set and reset every server setting, and add
+  to or remove from lists, from chat, the console or a command block.
+  Changes are saved and apply at once, also for players who are online.
+- `shapes.disabled`: turn off single shapes, a tag of shapes, or all of
+  them. For example ghost blocks and one-way windows on a PvP server.
+- `paint.disabled`: block ids, tags or whole mods that can't be used as
+  paint. The block tag `create_contour:unpaintable` still works.
+- Contour Placer: turn it off, set its price in blanks and its speed, or
+  stop it from taking shapes back. The Contour Texture Gun has an off
+  switch too.
+- Buttons and pressure plates: how long they stay pressed, and whether
+  plates react to mobs and players, only players, or items too.
+- Permission nodes `create_contour.config`, `create_contour.placer` and
+  `create_contour.texture_gun` for mods such as LuckPerms.
+- Your own looks in `create_contour-client.toml`: hide or recolour the
+  placement preview, hide its arrow, hide the small icons on the tools,
+  or stop textures from blending between neighbouring shapes.
+
+### Changed
+
+- The Schematicannon now skips shapes that wear a paint the server forbids,
+  also when it is forbidden with the `create_contour:unpaintable` tag.
+
 ## [1.0.2+mc1.20.1] - 2026-12-22
 
 For **Minecraft 1.20.1 Forge** (Forge 47.1.10 or newer, also NeoForge 47.1

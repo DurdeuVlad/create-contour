@@ -6,6 +6,8 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import net.createcontour.block.ContourBoardBlock;
 import net.createcontour.blockentity.ContourBlockEntity;
+import net.createcontour.config.ContourClientConfig;
+import net.createcontour.config.ContourRules;
 import net.createcontour.item.ContourBlockItem;
 import net.createcontour.item.ContourPlacerItem;
 import net.minecraft.client.Minecraft;
@@ -112,7 +114,7 @@ public final class PlacementPreviewRenderer {
 		ClientLevel level = mc.level;
 		LocalPlayer player = mc.player;
 		if (level == null || player == null || mc.screen != null
-			|| mc.options.hideGui)
+			|| mc.options.hideGui || !ContourClientConfig.PREVIEW.get())
 			return;
 		if (!(mc.hitResult instanceof BlockHitResult hit)
 			|| hit.getType() != HitResult.Type.BLOCK)
@@ -154,6 +156,8 @@ public final class PlacementPreviewRenderer {
 	private static Preview forShapeItem(ClientLevel level,
 		LocalPlayer player, ItemStack held, InteractionHand hand,
 		BlockHitResult hit, ContourBlockItem item) {
+		if (!ContourRules.isShapeAllowed(item.getBlock()))
+			return null;
 		BlockPlaceContext ctx = new ContourBlockItem.ContourPlaceContext(
 			new UseOnContext(level, player, hand, held, hit));
 		return gate(level, player, ctx,
@@ -166,6 +170,8 @@ public final class PlacementPreviewRenderer {
 	 */
 	private static Preview forGun(ClientLevel level, LocalPlayer player,
 		ItemStack gun, BlockHitResult hit) {
+		if (!ContourRules.mayUseTool(player, gun.getItem()))
+			return null;
 		Block block = ContourPlacerItem.selectedBlock(gun);
 		return block.asItem() instanceof ContourBlockItem item
 			? forShapeItem(level, player, new ItemStack(item),
@@ -218,7 +224,8 @@ public final class PlacementPreviewRenderer {
 		// decal, then the crisp outline on top.
 		if (shape != null && !shape.isEmpty())
 			renderGhostFill(pose, buffers, p, shape);
-		renderArrow(pose, buffers, p);
+		if (ContourClientConfig.PREVIEW_ARROW.get())
+			renderArrow(pose, buffers, p);
 		if (shape != null && !shape.isEmpty())
 			renderGhostOutline(pose, buffers, p, shape);
 		pose.popPose();
@@ -241,10 +248,16 @@ public final class PlacementPreviewRenderer {
 	private static void renderGhostFill(PoseStack pose,
 		MultiBufferSource.BufferSource buffers, Preview p,
 		VoxelShape shape) {
+		float alpha = ContourClientConfig.PREVIEW_FILL_PERCENT.get() / 100f;
+		if (alpha == 0)
+			return;
+		int rgb = Integer.parseInt(
+			ContourClientConfig.PREVIEW_COLOR.get().substring(1), 16);
 		VertexConsumer fill = buffers.getBuffer(GHOST_FILL);
 		for (AABB box : shape.toAabbs())
 			fillBox(fill, pose, box.move(p.placePos()),
-				0.55f, 0.75f, 1.0f, 0.25f);
+				(rgb >> 16 & 255) / 255f, (rgb >> 8 & 255) / 255f,
+				(rgb & 255) / 255f, alpha);
 		buffers.endBatch(GHOST_FILL);
 	}
 
@@ -252,11 +265,14 @@ public final class PlacementPreviewRenderer {
 	private static void renderGhostOutline(PoseStack pose,
 		MultiBufferSource.BufferSource buffers, Preview p,
 		VoxelShape shape) {
+		float alpha = ContourClientConfig.PREVIEW_LINE_PERCENT.get() / 100f;
+		if (alpha == 0)
+			return;
 		VertexConsumer lines = buffers.getBuffer(RenderType.lines());
 		for (AABB box : shape.toAabbs()) {
 			AABB world = box.move(p.placePos());
 			LevelRenderer.renderLineBox(pose, lines, world,
-				1.0f, 1.0f, 1.0f, 0.9f);
+				1.0f, 1.0f, 1.0f, alpha);
 		}
 		buffers.endBatch(RenderType.lines());
 	}
