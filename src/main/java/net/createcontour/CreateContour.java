@@ -35,6 +35,8 @@ public final class CreateContour {
 		NeoForge.EVENT_BUS.addListener(ContourPermissions::register);
 		NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST,
 			ContourPermissions::onLogin);
+		NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST,
+			ContourPermissions::onRespawn);
 		modEventBus.addListener(
 			(net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent e) ->
 				e.enqueueWork(net.createcontour.compat.CreateContraptions::register));
