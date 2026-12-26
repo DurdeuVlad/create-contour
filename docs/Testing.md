@@ -313,6 +313,25 @@ block, which no crosshair can hit, so they passed.
 | GameTest suite | `./gradlew runGameTestServer` | 213 of 213 passed |
 | Client | `./gradlew runToolShots`: aims the crosshair, right-clicks four bytes into one block, counts them on the client after each click, photographs the preview by hand and with the placer (`fill-*`) | COMPLETE, 4 of 4 bytes, pictures checked by eye (run from stage 60) |
 
+### Added for 1.1.0 (2026-12-26)
+
+Real server: NeoForge 21.1.248 with Create 6.0.10-280 and Contour only,
+real client connected to it, both on software rendering.
+
+| What | How | Result |
+| --- | --- | --- |
+| Settings | `ContourConfigGameTests`: defaults are the 1.0.2 rules, each setting does what its comment says, the command lists, changes, saves and refuses nonsense | PASS |
+| GameTest suite | `./gradlew runGameTestServer` | 222 of 222 passed |
+| Old file | a 1.0.2 file with `consumeMaterial = false` | value kept, new sections added |
+| Live changes | command from chat, console and a command block, and a file edit, with the client online | client knew at once without rejoining; values still there after a restart |
+| Bans and prices | ghost block placed, then banned and tried again; price 3; placer off | refused with a message and nothing used up; 3 blanks taken; nothing placed |
+| Many changes at once | 54 rounds of 8 commands without a pause and with 10 to 60 ms between them, file compared after each round | 432 changes, none lost |
+| Permissions | a stand-in permission handler that throws for players who are not in the world yet, as LuckPerms does | player joins; `placer` can be denied; a non-operator with `config` can use the command |
+| Client looks | `./gradlew runToolShots` with a red preview at 70 percent, no arrow, no tool icons, no blending | COMPLETE, pictures checked by eye |
+
+LuckPerms 5.4.140 itself: BLOCKED. It fails to start on NeoForge 21.1.248,
+with Contour 1.0.2 as well.
+
 ### NOT RUN
 
 - Shader packs (Iris was installed, no pack selected).

@@ -1,6 +1,7 @@
 package net.createcontour.material;
 
 import com.simibubi.create.content.decoration.copycat.CopycatBlock;
+import net.createcontour.config.ContourRules;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -77,7 +78,8 @@ public final class MaterialSafety {
 
 	/** Whether a player may put this block on a shape. */
 	public static boolean isPaintable(BlockState state) {
-		return isAccepted(state) && !state.is(UNPAINTABLE);
+		return isAccepted(state) && !state.is(UNPAINTABLE)
+			&& ContourRules.isPaintAllowed(state);
 	}
 
 	/**

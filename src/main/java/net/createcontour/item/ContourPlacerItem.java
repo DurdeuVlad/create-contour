@@ -4,6 +4,8 @@ import java.util.List;
 import net.createcontour.block.ContourBlock;
 import net.createcontour.blockentity.ContourBlockEntity;
 import net.createcontour.client.ContourPlacerClient;
+import net.createcontour.config.ContourConfig;
+import net.createcontour.config.ContourRules;
 import net.createcontour.registry.ContourRegistries;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -76,9 +78,11 @@ public class ContourPlacerItem extends Item {
 		return ContourRegistries.CONTOUR_SLAB.get();
 	}
 
-	/** Writes the selection onto the gun stack; rejects non-shape ids. */
+	/** Writes the selection onto the gun stack; rejects ids that are no
+	 *  shape or one the server turned off. */
 	public static boolean setShape(ItemStack stack, ResourceLocation shapeId) {
-		if (!(BuiltInRegistries.ITEM.get(shapeId) instanceof ContourBlockItem))
+		if (!(BuiltInRegistries.ITEM.get(shapeId) instanceof ContourBlockItem shape)
+			|| !ContourRules.isShapeAllowed(shape.getBlock()))
 			return false;
 		CustomData.update(DataComponents.CUSTOM_DATA, stack,
 			t -> t.putString(SHAPE_KEY, shapeId.toString()));
@@ -113,8 +117,8 @@ public class ContourPlacerItem extends Item {
 	/**
 	 * Left-click placement: exactly what placing the shape item by hand on
 	 * that face does (stacking, sharing a cell, painting from the offhand,
-	 * placement events for claim mods), paid with one contour_blank in
-	 * survival.
+	 * placement events for claim mods), paid with contour_blanks in
+	 * survival (one unless the server says otherwise).
 	 */
 	public static InteractionResult tryPlace(Level level, Player player,
 		InteractionHand hand, BlockPos pos, @Nullable Direction face) {
@@ -130,11 +134,17 @@ public class ContourPlacerItem extends Item {
 		ItemStack gun = player.getItemInHand(hand);
 		if (!(gun.getItem() instanceof ContourPlacerItem) || hit == null)
 			return InteractionResult.PASS;
+		if (!ContourRules.mayUseTool(player, gun.getItem())) {
+			ContourRules.tellToolOff(player, gun.getItem());
+			return InteractionResult.FAIL;
+		}
 		Block block = selectedBlock(gun);
 		boolean creative = player.getAbilities().instabuild;
-		if (!creative && blankCount(player) < 1) {
-			player.displayClientMessage(Component.translatable(
-				"create_contour.placer.no_blanks").withStyle(
+		int price = creative ? 0 : ContourConfig.PLACER_BLANKS.get();
+		if (blankCount(player) < price) {
+			player.displayClientMessage((price == 1 ? Component.translatable(
+				"create_contour.placer.no_blanks") : Component.translatable(
+					"create_contour.placer.few_blanks", price)).withStyle(
 					net.minecraft.ChatFormatting.RED), true);
 			return InteractionResult.FAIL;
 		}
@@ -145,8 +155,7 @@ public class ContourPlacerItem extends Item {
 			new UseOnContext(level, player, hand, shape, hit));
 		if (!placed.consumesAction())
 			return InteractionResult.FAIL;
-		if (!creative)
-			consumeBlanks(player, 1);
+		consumeBlanks(player, price);
 		// Vanilla lets the placing client play its own sound, but only the
 		// server knows about this placement.
 		if (player instanceof ServerPlayer builder) {
@@ -166,6 +175,8 @@ public class ContourPlacerItem extends Item {
 		BlockPos clicked) {
 		BlockState clickedState = level.getBlockState(clicked);
 		if (!(clickedState.getBlock() instanceof ContourBlock contour))
+			return InteractionResult.PASS;
+		if (!ContourConfig.PLACER_RECLAIM.get())
 			return InteractionResult.PASS;
 		// Doors keep their items and paint on the lower half.
 		BlockPos pos = contour.ledgerPos(clickedState, clicked);
@@ -209,6 +220,10 @@ public class ContourPlacerItem extends Item {
 		Level level = context.getLevel();
 		if (player == null)
 			return InteractionResult.PASS;
+		if (!ContourRules.mayUseTool(player, this)) {
+			ContourRules.tellToolOff(player, this);
+			return InteractionResult.FAIL;
+		}
 		if (player.isShiftKeyDown()) {
 			if (level.isClientSide && FMLEnvironment.dist == Dist.CLIENT)
 				ContourPlacerClient.openPlacerScreen();
@@ -224,7 +239,8 @@ public class ContourPlacerItem extends Item {
 	}
 
 	private static InteractionResult trySwoopPreview(Level level, BlockPos pos) {
-		return level.getBlockState(pos).getBlock() instanceof ContourBlock
+		return ContourConfig.PLACER_RECLAIM.get()
+			&& level.getBlockState(pos).getBlock() instanceof ContourBlock
 			? InteractionResult.sidedSuccess(true) : InteractionResult.PASS;
 	}
 
@@ -233,6 +249,10 @@ public class ContourPlacerItem extends Item {
 		InteractionHand hand) {
 		ItemStack stack = player.getItemInHand(hand);
 		if (player.isShiftKeyDown()) {
+			if (!ContourRules.mayUseTool(player, this)) {
+				ContourRules.tellToolOff(player, this);
+				return InteractionResultHolder.fail(stack);
+			}
 			if (level.isClientSide && FMLEnvironment.dist == Dist.CLIENT)
 				ContourPlacerClient.openPlacerScreen();
 			return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);

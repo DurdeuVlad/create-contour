@@ -46,15 +46,59 @@ contraptions and builds can take any shape in any material.
    a shape returns the blank shape **plus** the material used.
 4. Hold W on any Contour item for the Ponder tutorials.
 
-## For pack makers
+## For server owners and pack makers
 
-- Server config `create_contour-server.toml`: `consumeMaterial` (painting
-  uses up a block), `copyClickedBlock` (new shapes take the look of the
-  block they are placed against), `rotateTextures`.
-- Block tag `create_contour:unpaintable` keeps blocks from being used as
-  paint. Item tag `create_contour:contour_pieces` lists every piece.
-- Every recipe is a normal datapack recipe. Create is the only required
-  mod.
+Rules live in `create_contour-server.toml`. A dedicated server and single
+player read it from `config/`; a copy in `<world>/serverconfig/` wins for
+that world. A pack ships its own `config/create_contour-server.toml`.
+Everything can also be changed while the server runs, from chat, the
+console or a command block. Changes are saved and apply at once, for
+players who are online too. The defaults play like 1.0.
+In single player the Config button in the mod list edits the same rules.
+
+| Setting | Default | What it does |
+|---|---|---|
+| `consumeMaterial` | `true` | Painting uses up a block in survival. |
+| `rotateTextures` | `true` | Paint turns with contraptions and schematics. |
+| `copyClickedBlock` | `true` | New shapes take the look of the block they are placed against. |
+| `placer.enabled` | `true` | Turns the Contour Placer on or off. |
+| `placer.blanksPerShape` | `1` | Blanks the placer uses per shape, 0 to 64. |
+| `placer.placeDelayTicks` | `4` | Ticks between two placements while the button is held, 1 to 200. |
+| `placer.reclaimShapes` | `true` | Right-click with the placer takes a shape back. |
+| `textureGun.enabled` | `true` | Turns the Contour Texture Gun on or off. |
+| `shapes.disabled` | `[]` | Shapes nobody can place: ids, block `#tags`, or `*`. |
+| `paint.disabled` | `[]` | Blocks nobody can paint with: ids, block `#tags`, `modid:*`, or `*`. |
+| `redstone.buttonPressTicks` | `20` | How long a button stays pressed, 1 to 1200. |
+| `redstone.pressurePlateTicks` | `20` | How long a pressure plate stays pressed, 1 to 1200. |
+| `redstone.pressurePlateTrigger` | `LIVING` | `LIVING`, `PLAYERS` or `EVERYTHING` (items too). |
+
+```
+/contour config                                   list everything, changes marked
+/contour config get placer.enabled
+/contour config set placer.blanksPerShape 2
+/contour config reset placer.blanksPerShape
+/contour config add shapes.disabled contour_ghost
+/contour config remove shapes.disabled contour_ghost
+```
+
+For a PvP server, `contour_ghost` (walk-through blocks) and
+`contour_one_way` (one-way windows) are the shapes to look at first. A
+disabled shape can't be placed by hand, by the placer, by a Deployer, by
+the wrench or by the Schematicannon. Shapes that already stand stay.
+
+Permission nodes for mods such as LuckPerms: `create_contour.config` (the
+command, operators level 2 by default), `create_contour.placer` and
+`create_contour.texture_gun` (the tools, everyone by default).
+
+Datapacks: the block tag `create_contour:unpaintable` forbids paints like
+`paint.disabled` does, the item tag `create_contour:contour_pieces` lists
+every piece, and every recipe is a normal recipe. Texts can be reworded
+with a resource pack. Create is the only required mod.
+
+Players choose their own looks in `config/create_contour-client.toml`:
+`placementPreview` (`enabled`, `showArrow`, `fillColor`,
+`fillOpacityPercent`, `outlineOpacityPercent`) and `looks` (`toolIcons`,
+`blendEdges`).
 
 ## Evidence
 
