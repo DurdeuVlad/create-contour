@@ -649,3 +649,24 @@ until the owner approves them.
   `tools/gen_stonecutting.py`. The placer already converts blanks at the
   same rate, so nothing becomes cheaper.
 - Rejected: only blank to shape, which would still strand wrong crafts.
+
+## ADR-023: Server settings, their command and what they reach
+
+- Status: accepted. Date: 2026-12-26.
+- Context: owners of public servers and packs want to change the mod
+  without code. The loader sends server settings to a client only when it
+  joins, and its config screen can't edit a remote server.
+- Decision: `ContourConfig` stays the single list. `/contour config` and
+  the sync packet read the config spec itself, so a new setting needs no
+  second entry. After every save or file edit the server sends all values
+  to its players; the packet is optional, so 1.0 clients can still join.
+- Turned-off shapes are enforced where shapes come into being:
+  `ContourBlockItem.place` (hand, placer, Deployer), the wrench family
+  cycle and `getRequiredItems` (Schematicannon). `/setblock` and world
+  editors stay free, for admins.
+- Permission nodes are never asked before the player is in the world: the
+  first command list goes out earlier, and LuckPerms throws there, which
+  drops the player.
+- Rejected: the bans as datapack tags only (the paint tag stays, but a
+  list can be changed from chat); an operator bypass, because then a
+  setting seems to do nothing in single player.

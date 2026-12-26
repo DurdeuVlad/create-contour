@@ -9,7 +9,7 @@
 *   **Works with other mods' blocks.** Any full cube block can be the paint, vanilla or modded. Blocks that cannot be used, such as ones with block entities, are refused without eating the item.
 *   **Nothing lost, nothing duplicated.** Breaking a painted shape gives back the blank shape and the material. Material credit survives saving, loading and schematics.
 *   **Tested the way servers run it.** Dedicated server, two players at once, up to 198 mods beside it, and long memory runs. Worlds from 0.5 open unchanged.
-*   **Yours to tune.** A server config for material cost and automatic paint, a block tag for paints you do not want, and plain datapack recipes.
+*   **Yours to tune, without code.** Turn off single shapes, paints or tools, set the price of placing and painting, and change redstone timing. In a config file or with `/contour config` while the server runs. Recipes are plain datapack recipes.
 *   **MIT licensed.** Put it in any modpack, public or private.
 
 ## Features
@@ -35,6 +35,21 @@
 
 Arc Wall, Arch, Arrow Slit, Awning, Baluster, Balustrade, Barrel Vault, Beam, Board, Bollard, Bracket, Buffer, Bullnose, Button, Buttress, Byte, Byte Panel, Capital, Catwalk, Chain, Chimney, Coffer, Cone, Coping, Corner Slice, Corner Slope, Cornice, Crenellation, Cross, Cylinder, Dentil, Dome, Door, Elbow, Fence, Fence Gate, Finial, Flange, Flat Pane, Flying Buttress, Folding Door, Frame, Ghost, Gothic Arch, Gutter, Half Layer, Half Panel, Half Slope, Half Timber, Handrail, I-Beam, Inner Slope, Iron Door, Iron Trapdoor, Keystone, Ladder, Lamp, Lancet, Lattice, Layers, Lever, Louver, Mullion, Newel, Notch, Oculus, Ogee, One-Way Glass, Palisade, Pane, Panel, Pedestal, Pediment, Pilaster, Pillar, Pilot, Pipe Cap, Portcullis, Post, Pressure Plate, Pyramid, Quarter Round, Quoin, Ridge, Rod, Rosette, Round Corner, Scaffold, Scotia, Semaphore, Sign, Sill, Slab, Slice, Sliding Door, Slope, Slope Layer, Smokestack, Spandrel, Sphere, Stair Corner, Stairs, Tee, Torch, Torus, Trapdoor, Trim, Truss, Tube, Valley, Vertical Slab, Vertical Stairs, Vertical Step, Wall and Wheel. Plus the decorative Cog and the working Contour Cogwheel.
 
+## For server owners and pack makers
+
+Everything below works from the config file, or live from chat, the console or a command block. Changes are saved and apply at once. The defaults play like before.
+
+*   **Ban shapes.** `/contour config add shapes.disabled contour_ghost` turns off walk-through blocks. Useful on PvP servers, together with `contour_one_way`. Accepts ids, block tags and `*`.
+*   **Ban paints.** `/contour config add paint.disabled minecraft:bedrock`. Accepts ids, block tags, `modid:*` and `*`.
+*   **Tools.** Turn the Contour Placer or the Texture Gun off, set the placer's price in blanks and its speed, or stop it from taking shapes back.
+*   **Costs and looks.** `consumeMaterial`, `copyClickedBlock` and `rotateTextures`.
+*   **Redstone.** How long buttons and pressure plates stay pressed, and whether plates react to mobs, players or items.
+*   **Permissions.** `create_contour.config`, `create_contour.placer` and `create_contour.texture_gun`, for mods such as LuckPerms.
+
+`/contour config` lists every setting and marks what you changed. The file is `create_contour-server.toml`: in `config` on Minecraft 1.21.1, in `<world>/serverconfig` on 1.20.1. Packs ship it in `config` on 1.21.1 and in `defaultconfigs` on 1.20.1.
+
+Players can recolour or hide the placement preview in `config/create_contour-client.toml`.
+
 ## Requirements
 
 *   Minecraft 1.21.1: NeoForge 21.1.x, Create 6.0.x, Java 21.
@@ -43,7 +58,7 @@ Arc Wall, Arch, Arrow Slit, Awning, Baluster, Balustrade, Barrel Vault, Beam, Bo
 
 ## Status
 
-Stable on both versions. 208 of 208 in-game tests pass, among them a real train ride and a real schematicannon print with every shape. Looks the same with Sodium and Iris, or Embeddium and Oculus, installed. Shader packs have not been tested yet. Tell us if you see something odd there.
+Stable on both versions. All in-game tests pass, among them a real train ride and a real schematicannon print with every shape. Looks the same with Sodium and Iris, or Embeddium and Oculus, installed. Shader packs have not been tested yet. Tell us if you see something odd there.
 
 Source: [GitHub](https://github.com/DurdeuVlad/create-contour) · Issues: [GitHub issues](https://github.com/DurdeuVlad/create-contour/issues)
 

@@ -45,8 +45,14 @@ net.createcontour
     MaterialSafety.java         material normalization, eligibility and neutral
     MaterialPolicy.java         server payment, escrow, refunds and merge ledger
   config/
-    ContourConfig.java          material consumption (default true),
-                                texture rotation (default true)
+    ContourConfig.java          every server setting, the only place to add one
+    ContourClientConfig.java    what each player's own screen looks like
+    ContourRules.java           what the rest of the mod asks the settings
+    BlockList.java              ids, #tags, modid:* and * in list settings
+    ConfigKeys.java             the settings by name, read from the spec
+    ContourCommands.java        /contour config
+    ConfigSync.java             tells clients about changes while they play
+    ContourPermissions.java     nodes for permission mods
   gametest/                     dedicated-server regression cases
 src/main/resources/
   assets/create_contour/        lang, models, textures (all original)
