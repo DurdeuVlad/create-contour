@@ -35,6 +35,7 @@ public final class CreateContour {
 		ContourNetwork.register();
 		ContourModConfig.register(ModConfig.Type.SERVER, ContourConfig.SERVER_SPEC);
 		ContourModConfig.register(ModConfig.Type.CLIENT, ContourClientConfig.SPEC);
+		modEventBus.addListener(ConfigSync::onUnloading);
 		MinecraftForge.EVENT_BUS.addListener(ConfigSync::onServerStarted);
 		MinecraftForge.EVENT_BUS.addListener(ConfigSync::onServerTick);
 		MinecraftForge.EVENT_BUS.addListener(ContourCommands::register);

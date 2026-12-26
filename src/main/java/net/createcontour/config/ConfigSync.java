@@ -9,6 +9,7 @@ import net.createcontour.network.ConfigPayload;
 import net.createcontour.network.ContourNetwork;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.server.ServerStartedEvent;
+import net.minecraftforge.fml.event.config.ModConfigEvent;
 import net.minecraftforge.server.ServerLifecycleHooks;
 import org.slf4j.Logger;
 
@@ -39,6 +40,12 @@ public final class ConfigSync {
 		if (event.phase == TickEvent.Phase.END
 			&& event.getServer().getTickCount() % 20 == 0)
 			FILE.check();
+	}
+
+	/** Just before Forge saves the settings of a world that closes. */
+	public static void onUnloading(ModConfigEvent.Unloading event) {
+		if (event.getConfig().getSpec() == ContourConfig.SERVER_SPEC)
+			FILE.closing();
 	}
 
 	/** Tells every player, if anything is different from last time. */

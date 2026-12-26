@@ -5,6 +5,21 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.1.2+mc1.20.1] - 2026-12-26
+
+For **Minecraft 1.20.1 Forge** (Forge 47.1.10 or newer, also NeoForge 47.1
+for 1.20.1) with **Create 6.0.8** and Java 17.
+
+### Fixed
+
+- An edit of `create_contour-server.toml` was undone if you stopped the
+  server, or left the world, within about two seconds of saving the file.
+  The edit now stays.
+- If the file has a typing mistake that makes it unreadable, stopping the
+  server still puts the last working settings back, so the server can
+  start. Your text is now kept beside it as
+  `create_contour-server-1.toml.bak`; before, it was gone.
+
 ## [1.1.1+mc1.20.1] - 2026-12-26
 
 For **Minecraft 1.20.1 Forge** (Forge 47.1.10 or newer, also NeoForge 47.1
