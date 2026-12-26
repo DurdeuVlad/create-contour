@@ -293,10 +293,10 @@ Contour, with a real client connected to it.
 | Settings | `ContourConfigGameTests`: defaults are the 1.0.2 rules, each setting does what its comment says, the command lists, changes, saves and refuses nonsense | PASS |
 | GameTest suite | `./gradlew runGameTestServer` | 222 of 222 passed |
 | Bans and prices | ghost block placed, then banned and tried again; price 2 | refused, nothing used up; 2 blanks taken |
-| Many changes at once | rounds of 8 commands with 0 to 60 ms between them, file compared after each round | 77 rounds, 616 changes, none lost |
+| Many changes at once | rounds of 8 commands with 0 to 60 ms between them, file compared after each round | 77 rounds, 616 changes, none lost; 32 more rounds with six busy loops beside the server, none lost |
 | Edits of the file | 20 edits in a row, half of them out of range; a file replaced instead of written; a file with a syntax error | all taken in within 2 seconds, bad values repaired, the broken file ignored with a warning |
 | Restart | `redstone.buttonPressTicks` set by command | value still there |
-| LuckPerms | join, deny `placer`, grant `config` to a non-operator | player joins, placer refused with a message, command usable |
+| LuckPerms | join, deny `placer`, grant `config` to a non-operator | player joins, placer refused with a message, command usable, also after a death |
 | Client looks | file edited while playing: red preview at 70 percent, no arrow, no tool icons | shown at once, picture checked by eye |
 
 ### NOT RUN on 1.20.1

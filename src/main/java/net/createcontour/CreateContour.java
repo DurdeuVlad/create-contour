@@ -41,6 +41,8 @@ public final class CreateContour {
 		MinecraftForge.EVENT_BUS.addListener(ContourPermissions::register);
 		MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST,
 			ContourPermissions::onLogin);
+		MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST,
+			ContourPermissions::onRespawn);
 		modEventBus.addListener(
 			(net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent e) ->
 				e.enqueueWork(net.createcontour.compat.CreateContraptions::register));
