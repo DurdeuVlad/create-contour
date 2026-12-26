@@ -7,6 +7,7 @@ import com.simibubi.create.content.schematics.requirement.ItemRequirement;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import java.util.List;
 import net.createcontour.config.ContourConfig;
+import net.createcontour.config.ContourRules;
 import net.createcontour.material.MaterialSafety;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -191,6 +192,9 @@ public class ContourCogwheelBlockEntity extends BracketedKineticBlockEntity
 	 */
 	@Override
 	public ItemRequirement getRequiredItems(BlockState state) {
+		if (!ContourRules.isShapeAllowed(state.getBlock())
+			|| hasCustomMaterial() && !MaterialSafety.isPaintable(material))
+			return ItemRequirement.INVALID; // the cannon skips the block
 		ItemRequirement base = super.getRequiredItems(state);
 		if (hasCustomMaterial() && ContourConfig.consumeMaterial()
 			&& !material.getBlock().asItem().getDefaultInstance().isEmpty()) {

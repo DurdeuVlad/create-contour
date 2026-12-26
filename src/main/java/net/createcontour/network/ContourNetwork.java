@@ -21,6 +21,11 @@ public final class ContourNetwork {
 			SignTextPayload.STREAM_CODEC, ContourNetwork::handleSignText);
 		event.registrar("1").playToServer(PlacerSelectPayload.TYPE,
 			PlacerSelectPayload.STREAM_CODEC, ContourNetwork::handlePlacerSelect);
+		// Optional: a 1.0 client can still join, it just isn't told.
+		event.registrar("1").optional().playToClient(ConfigPayload.TYPE,
+			ConfigPayload.STREAM_CODEC, (payload, context) ->
+				context.enqueueWork(() -> net.createcontour.config.ConfigSync
+					.receive(payload)));
 	}
 
 	private static void handlePlacerSelect(PlacerSelectPayload payload,

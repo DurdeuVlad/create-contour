@@ -1,6 +1,7 @@
 package net.createcontour.block;
 
 import java.util.List;
+import net.createcontour.config.ContourConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -24,7 +25,6 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  */
 public class ContourButtonBlock extends ContourSwitchBlock {
 
-	private static final int PRESS_TICKS = 20;
 
 	public ContourButtonBlock(Properties pProperties) {
 		super(pProperties);
@@ -56,7 +56,7 @@ public class ContourButtonBlock extends ContourSwitchBlock {
 		if (state.getValue(POWERED))
 			return ItemInteractionResult.CONSUME;
 		setPowered(level, pos, state, true);
-		level.scheduleTick(pos, this, PRESS_TICKS);
+		level.scheduleTick(pos, this, ContourConfig.BUTTON_TICKS.get());
 		level.playSound(null, pos, SoundEvents.STONE_BUTTON_CLICK_ON,
 			SoundSource.BLOCKS, 0.3f, 0.6f);
 		return ItemInteractionResult.CONSUME;
@@ -78,6 +78,6 @@ public class ContourButtonBlock extends ContourSwitchBlock {
 		BlockState oldState, boolean isMoving) {
 		super.onPlace(state, level, pos, oldState, isMoving);
 		if (state.getValue(POWERED) && !oldState.is(this))
-			level.scheduleTick(pos, this, PRESS_TICKS);
+			level.scheduleTick(pos, this, ContourConfig.BUTTON_TICKS.get());
 	}
 }

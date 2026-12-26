@@ -1,6 +1,7 @@
 package net.createcontour.block;
 
 import java.util.List;
+import net.createcontour.config.ContourConfig;
 import net.createcontour.blockentity.ContourBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -8,6 +9,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -26,15 +28,14 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 /**
  * Material-bearing pressure plate: 14x14x1 plate, compressed to half
  * height while pressed. Detects living entities standing on it
- * (players and mobs; items do not count - documented v1 scope).
+ * (players and mobs; the server config can change what counts).
  * Redstone semantics match vanilla plates: 15-strength weak signal,
  * direct signal into the block below. Rechecks occupancy every
- * 20 ticks while powered; drops when the supporting block is removed.
+ * 20 ticks (server config) while powered; drops when the supporting block is removed.
  */
 public class ContourPressurePlateBlock extends ContourBlock {
 
 	public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
-	private static final int CHECK_TICKS = 20;
 	/** Where an entity has to be to press the plate (vanilla box). */
 	private static final AABB TOUCH =
 		new AABB(1 / 16.0, 0, 1 / 16.0, 15 / 16.0, 0.25, 15 / 16.0);
@@ -90,9 +91,15 @@ public class ContourPressurePlateBlock extends ContourBlock {
 		return Direction.DOWN;
 	}
 
-	/** Mobs and players press it, items do not (stone plate rule). */
+	/** Mobs and players press it, items do not (stone plate rule), unless
+	 *  the server picked another trigger. */
 	private static boolean pressed(Level level, BlockPos pos) {
-		return !level.getEntitiesOfClass(LivingEntity.class,
+		Class<? extends Entity> trigger = switch (ContourConfig.PLATE_TRIGGER.get()) {
+			case LIVING -> LivingEntity.class;
+			case PLAYERS -> Player.class;
+			case EVERYTHING -> Entity.class;
+		};
+		return !level.getEntitiesOfClass(trigger,
 			TOUCH.move(pos), e -> !e.isSpectator()
 				&& !e.isIgnoringBlockTriggers()).isEmpty();
 	}
@@ -111,7 +118,7 @@ public class ContourPressurePlateBlock extends ContourBlock {
 		if (!state.getValue(POWERED))
 			return;
 		if (pressed(level, pos))
-			level.scheduleTick(pos, this, CHECK_TICKS);
+			level.scheduleTick(pos, this, ContourConfig.PLATE_TICKS.get());
 		else
 			setPowered(level, pos, state, false);
 	}
@@ -122,7 +129,7 @@ public class ContourPressurePlateBlock extends ContourBlock {
 		BlockState oldState, boolean isMoving) {
 		super.onPlace(state, level, pos, oldState, isMoving);
 		if (state.getValue(POWERED) && !oldState.is(this))
-			level.scheduleTick(pos, this, CHECK_TICKS);
+			level.scheduleTick(pos, this, ContourConfig.PLATE_TICKS.get());
 	}
 
 	private void setPowered(Level level, BlockPos pos, BlockState state,
@@ -135,7 +142,7 @@ public class ContourPressurePlateBlock extends ContourBlock {
 				: net.minecraft.sounds.SoundEvents.STONE_PRESSURE_PLATE_CLICK_OFF,
 			net.minecraft.sounds.SoundSource.BLOCKS, 0.3f, powered ? 0.6f : 0.5f);
 		if (powered)
-			level.scheduleTick(pos, this, CHECK_TICKS);
+			level.scheduleTick(pos, this, ContourConfig.PLATE_TICKS.get());
 	}
 
 	@Override

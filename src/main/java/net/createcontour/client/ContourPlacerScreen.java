@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
 import java.util.Locale;
+import net.createcontour.config.ContourRules;
 import net.createcontour.item.ContourBlockItem;
 import net.createcontour.item.ContourPlacerItem;
 import net.createcontour.network.PlacerSelectPayload;
@@ -48,8 +49,10 @@ public final class ContourPlacerScreen extends Screen {
 	public ContourPlacerScreen() {
 		super(Component.translatable("create_contour.placer.title"));
 		for (var holder : ContourRegistries.ITEMS.getEntries())
-			if (holder.get() instanceof ContourBlockItem)
+			if (holder.get() instanceof ContourBlockItem shape
+				&& ContourRules.isShapeAllowed(shape.getBlock()))
 				all.add(new ItemStack(holder.get()));
+		RECENT.removeIf(item -> all.stream().noneMatch(s -> s.is(item)));
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.player != null)
 			for (InteractionHand hand : InteractionHand.values()) {
