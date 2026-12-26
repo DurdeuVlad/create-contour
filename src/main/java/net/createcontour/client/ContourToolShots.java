@@ -241,6 +241,15 @@ public final class ContourToolShots {
 			case 74 -> {
 				grab(mc, "fill-placer-preview");
 				checkFilled(mc, 4);
+				mc.options.hideGui = true;
+				onServer(mc, ContourToolShots::buildDarkCog);
+				aim(mc, DARK_COG.getX() + 0.5, DARK_COG.getY() + 0.6,
+					DARK_COG.getZ() + 1.3, DARK_COG.getX() + 0.5,
+					DARK_COG.getY() + 0.5, DARK_COG.getZ() + 0.5);
+			}
+			case 77 -> {
+				grab(mc, "cogwheel-night");
+				checkDarkCog(mc);
 				LOG.info("[contour-toolshots] COMPLETE");
 				mc.stop();
 			}
@@ -433,6 +442,37 @@ public final class ContourToolShots {
 			throw new IllegalStateException("the hand-filled cell holds " + got
 				+ " bytes instead of " + wanted);
 		LOG.info("[contour-toolshots] hand-filled cell holds {}", got);
+	}
+
+	/** A painted cogwheel away from every lamp, at midnight. */
+	private static final BlockPos DARK_COG = O.offset(-5, 0, 6);
+
+	private static void buildDarkCog(ServerLevel level) {
+		level.setDayTime(18000);
+		level.getServer().forceTimeSynchronization();
+		level.setBlock(DARK_COG, ContourRegistries.CONTOUR_COGWHEEL.get()
+			.defaultBlockState().setValue(net.minecraft.world.level.block.state
+				.properties.BlockStateProperties.AXIS, Direction.Axis.Y), 3);
+		if (level.getBlockEntity(DARK_COG)
+			instanceof net.createcontour.blockentity.ContourCogwheelBlockEntity be)
+			be.applyPayload(Blocks.COPPER_BLOCK.defaultBlockState(), 0,
+				Direction.NORTH, false);
+	}
+
+	/**
+	 * Up to 1.1.0 the cog's mesh carried full light and glowed at night.
+	 * The crosshair is on its hub, so the middle pixel is painted copper.
+	 */
+	private static void checkDarkCog(Minecraft mc) {
+		try (var img = net.minecraft.client.Screenshot
+			.takeScreenshot(mc.getMainRenderTarget())) {
+			int red = img.getPixelRGBA(img.getWidth() / 2,
+				img.getHeight() / 2) & 255;
+			LOG.info("[contour-toolshots] cogwheel at night: red {}", red);
+			if (red < 20 || red > 100)
+				throw new IllegalStateException(
+					"the painted cogwheel ignores the light around it: " + red);
+		}
 	}
 
 	/** Cells holding several pieces, each with its own paint. */
