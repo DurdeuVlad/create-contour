@@ -5,6 +5,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- Players with the `create_contour.config` node who are not operators keep
+  tab completion for `/contour` after a death.
+
 ## [1.1.0] - 2026-12-26
 
 Server owners and pack makers can now shape the mod without code. All

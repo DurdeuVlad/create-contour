@@ -49,9 +49,18 @@ public final class ContourPermissions {
 			: node.getDefaultResolver().resolve(sp, sp.getUUID());
 	}
 
-	/** Shows the command to those who have the node but are no operator. */
+	/** The command list after a death is also built too early. */
+	public static void onRespawn(PlayerEvent.PlayerRespawnEvent event) {
+		showCommand(event.getEntity());
+	}
+
 	public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
-		if (event.getEntity() instanceof ServerPlayer player
+		showCommand(event.getEntity());
+	}
+
+	/** Shows the command to those who have the node but are no operator. */
+	private static void showCommand(Player entity) {
+		if (entity instanceof ServerPlayer player
 			&& !player.hasPermissions(CONFIG_LEVEL) && may(player, CONFIG))
 			player.server.getCommands().sendCommands(player);
 	}
