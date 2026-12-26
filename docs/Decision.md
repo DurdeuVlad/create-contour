@@ -682,7 +682,8 @@ until the owner approves them.
   the player yet. The defaults count until then.
 - Only on 1.20.1: `ConfigFile` looks at the two settings files once a
   second instead of Forge's watcher, which misses edits and works on
-  another thread. There is no config screen here, NeoForge has one from
+  another thread. Forge still saves the server settings when a world
+  closes, so `ConfigFile.closing` takes in the last edit just before. There is no config screen here, NeoForge has one from
   1.21 on.
 - Rejected: the bans as datapack tags only (the paint tag stays, but a
   list can be changed from chat); an operator bypass, because then a

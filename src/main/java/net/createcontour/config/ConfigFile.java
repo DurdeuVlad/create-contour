@@ -1,5 +1,6 @@
 package net.createcontour.config;
 
+import com.electronwill.nightconfig.core.CommentedConfig;
 import com.electronwill.nightconfig.core.file.CommentedFileConfig;
 import com.electronwill.nightconfig.core.file.FileNotFoundAction;
 import com.electronwill.nightconfig.toml.TomlFormat;
@@ -80,6 +81,31 @@ public final class ConfigFile {
 			seen = time(file);
 	}
 
+	/**
+	 * Forge saves its copy of the settings over the file when a world
+	 * closes. Takes in an edit from the last moments first, or that would
+	 * be undone. A file that can't be read is replaced, but kept beside it.
+	 */
+	void closing() {
+		CommentedFileConfig file = open();
+		if (file == null || time(file) == 0)
+			return;
+		try {
+			if (!parse(file).isEmpty())
+				file.load();
+		} catch (RuntimeException e) {
+			ConfigFileTypeHandler.backUpConfig(file);
+			LOGGER.warn("[contour] {} can't be read, so the settings in use "
+				+ "were saved. The file as it was is kept beside it, ending in "
+				+ "-1.toml.bak: {}", name, e.getMessage());
+		}
+	}
+
+	private static CommentedConfig parse(CommentedFileConfig file) {
+		return TomlFormat.instance().createParser()
+			.parse(file.getNioPath(), FileNotFoundAction.THROW_ERROR);
+	}
+
 	/** When the file was last written; 0 while there is none. */
 	private static long time(CommentedFileConfig file) {
 		return file.getFile().lastModified();
@@ -91,8 +117,7 @@ public final class ConfigFile {
 			return; // being replaced right now
 		seen = time;
 		try {
-			var edited = TomlFormat.instance().createParser()
-				.parse(file.getNioPath(), FileNotFoundAction.THROW_ERROR);
+			var edited = parse(file);
 			if (edited.isEmpty())
 				return; // emptied by an editor that isn't done yet
 			if (!spec.isCorrect(edited))
