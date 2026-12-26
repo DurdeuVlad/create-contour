@@ -299,7 +299,17 @@ Contour, with a real client connected to it.
 | LuckPerms | join, deny `placer`, grant `config` to a non-operator | player joins, placer refused with a message, command usable, also after a death |
 | Client looks | file edited while playing: red preview at 70 percent, no arrow, no tool icons | shown at once, picture checked by eye |
 
+### Added for 1.1.3 on 1.20.1 (2026-12-26)
+
+Both faults were found while trying shader packs on 1.21.1 (see 1.1.1 on
+`main`) and exist here without shaders too.
+
+| What | How | Result |
+| --- | --- | --- |
+| Painted cogwheel at midnight | last step of `runToolShots`, old and new code | red 152 and a failed run with 1.1.2, red 45 and COMPLETE now |
+| Texture Gun tank | pictures of `runToolShots`, old and new code | 1.1.2 hides the block behind the left pane, now visible through both |
+
 ### NOT RUN on 1.20.1
 
-- Shader packs (Oculus was installed, no pack selected).
+- Shader packs (Oculus was installed, no pack selected). Tried on 1.21.1.
 - Clients on NeoForge 47.1 for 1.20.1 (CI boots the server there).

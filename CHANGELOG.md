@@ -5,6 +5,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.1.3+mc1.20.1] - 2026-12-26
+
+For **Minecraft 1.20.1 Forge** (Forge 47.1.10 or newer, also NeoForge 47.1
+for 1.20.1) with **Create 6.0.8** and Java 17.
+
+### Fixed
+
+- Painted cogwheels take the light around them. They were always drawn at
+  full brightness, so they glowed at night and in caves.
+- The Contour Texture Gun always shows the loaded block in its tank. The
+  glass could hide it from some angles.
+
 ## [1.1.2+mc1.20.1] - 2026-12-26
 
 For **Minecraft 1.20.1 Forge** (Forge 47.1.10 or newer, also NeoForge 47.1
