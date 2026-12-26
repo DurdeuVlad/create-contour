@@ -89,6 +89,9 @@ public class ContourCogwheelVisual
 					.meshModel(lastBlockState, lastMaterial))
 				.createInstance()
 				.setPosition(getVisualPosition());
+			// A new instance starts unlit; Flywheel only calls updateLight
+			// when the light around the block changes.
+			relight(rotatingModel);
 		}
 		rotatingModel.setup(blockEntity)
 			.setChanged();

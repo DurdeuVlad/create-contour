@@ -332,7 +332,32 @@ real client connected to it, both on software rendering.
 Use LuckPerms 5.4.150 on NeoForge 1.21.1. 5.4.140 drops every join there
 by itself (LuckPerms issue 4235).
 
+### Added for 1.1.1 (2026-12-26)
+
+Shader packs: NeoForge 21.1.248, Create 6.0.10-280, Sodium 0.8.13, Iris
+1.8.14-beta.1, software rendering at 854 x 480. The same scene was
+photographed without mods and with Complementary Reimagined r5.10.1, BSL
+10.1.10 and MakeUp Ultra Fast 9.6b, by day and at midnight: all shapes with
+six paints, shapes beside the vanilla block of the same paint, painted cogs
+in a row with Create's, the placement preview on white, dark and shared
+blocks, both tools in first person and on armor stands.
+
+| What | Result |
+| --- | --- |
+| Shapes | same look and shadows as the vanilla blocks beside them, also glowstone, leaves and stained glass paint |
+| Painted cogwheels | FAULT, fixed: full light in the mesh, visible without shaders too. Now as dark as Create's cogs, also after a repaint |
+| Texture Gun tank | FAULT, fixed: the paint cube shared a batch with the glass and disappeared, fully with BSL, in part with the others and at some angles without shaders |
+| Placement preview | drawn at the right spot with fill, arrow and outline in all three |
+| `runToolShots` | COMPLETE; new last step measures a painted cogwheel at midnight: red 45, with the old code 152 and a failed run |
+
+Not ours:
+
+- Shader packs tint and light the preview, so its blue turns grey or white
+  and on bright ground it is paler than without shaders.
+- They give full-bright parts a warm tone: the Placer's screen and lamps.
+- Turning cogs, Create's own as well, cast no shadow with Iris alone. With
+  Colorwheel 1.3.3 both cast one.
+
 ### NOT RUN
 
-- Shader packs (Iris was installed, no pack selected).
 - The full Rustic Craft 2 pack.

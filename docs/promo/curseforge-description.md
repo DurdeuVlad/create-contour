@@ -58,7 +58,7 @@ Players can recolour or hide the placement preview in `config/create_contour-cli
 
 ## Status
 
-Stable on both versions. All in-game tests pass, among them a real train ride and a real schematicannon print with every shape. Looks the same with Sodium and Iris, or Embeddium and Oculus, installed. Shader packs have not been tested yet. Tell us if you see something odd there.
+Stable on both versions. All in-game tests pass, among them a real train ride and a real schematicannon print with every shape. Looks the same with Sodium and Iris, or Embeddium and Oculus, installed. Tried with the shader packs Complementary Reimagined, BSL and MakeUp Ultra Fast on 1.21.1.
 
 Source: [GitHub](https://github.com/DurdeuVlad/create-contour) · Issues: [GitHub issues](https://github.com/DurdeuVlad/create-contour/issues)
 

@@ -5,10 +5,20 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-26
+
 ### Fixed
 
+- Painted cogwheels take the light around them. They were always drawn at
+  full brightness, so they glowed at night and in caves, and looked washed
+  out by day with shader packs.
+- The Contour Texture Gun always shows the loaded block in its tank. The
+  glass could hide it, from some angles and with most shader packs.
 - Players with the `create_contour.config` node who are not operators keep
   tab completion for `/contour` after a death.
+
+Tried in the game with Iris 1.8.14-beta.1 and the shader packs
+Complementary Reimagined, BSL and MakeUp Ultra Fast.
 
 ## [1.1.0] - 2026-12-26
 
