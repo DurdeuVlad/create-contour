@@ -1,67 +1,77 @@
 [
  {
-  "file": "01-pavilion.jpg",
-  "title": "Build what blocks can't",
-  "description": "Every part of this pavilion is a Contour shape: pillars, capitals, arches, slopes and a finial."
+  "file": "01-train.jpg",
+  "title": "Curves, arches and a train that really runs",
+  "description": "The hall, the bridge and the train are built from Contour shapes. Contour is an add-on for Create."
  },
  {
-  "file": "02-timber.jpg",
-  "title": "Timber-frame fronts in minutes",
-  "description": "Half-timber braces, beams, louvers, sills, an awning and a door, all painted from vanilla blocks."
+  "file": "02-hall.jpg",
+  "title": "No more boxy builds",
+  "description": "117 shapes: slopes, arches, domes, pillars, railings, windows and more."
  },
  {
-  "file": "03-paint.jpg",
-  "title": "Place blank, paint after",
-  "description": "Shapes start blank. Apply any full block and the shape renders and collides as that material."
+  "file": "03-before.jpg",
+  "title": "The same hall in plain blocks",
+  "description": "Remember this one, then look at the next picture."
  },
  {
-  "file": "04-shapes.jpg",
-  "title": "117 shapes, any material",
-  "description": "Stairs, slopes, arches, spheres, domes, cones and 111 more, each in the material you choose."
+  "file": "04-after.jpg",
+  "title": "And with Contour",
+  "description": "Same size, same materials, other shapes."
  },
  {
-  "file": "05-catalogue-1.jpg",
-  "title": "The shape catalogue, in oak",
-  "description": "30 shapes, arc wall to crenellation. Shown in their default orientation."
+  "file": "05-viaduct.jpg",
+  "title": "Bridges with real arches",
+  "description": "Shapes can stand in water without air pockets around them."
  },
  {
-  "file": "06-catalogue-2.jpg",
-  "title": "The shape catalogue, in copper",
-  "description": "30 shapes, cross to lattice. Shown in their default orientation."
+  "file": "06-windmill.jpg",
+  "title": "Windmills that turn",
+  "description": "Contour shapes move with Create machines."
  },
  {
-  "file": "07-layers.jpg",
-  "title": "Layers stack like snow",
-  "description": "Layers, half-layers and slices grow one step per click when the material matches."
+  "file": "07-cogwheels.jpg",
+  "title": "Cogwheels in any material",
+  "description": "They are real Create cogwheels: paint them and they still turn each other."
  },
  {
-  "file": "08-water.jpg",
-  "title": "Every shape waterlogs",
-  "description": "Build piers, fountains and flooded ruins without air pockets around the shapes."
+  "file": "08-paint.jpg",
+  "title": "Click it with any block",
+  "description": "Place a shape, then right-click it with a full block. It takes that texture. This is magma."
  },
  {
-  "file": "09-orient.jpg",
-  "title": "Any orientation",
-  "description": "The Create wrench cycles a placed shape through every facing and half. Here: one stair, 8 ways."
+  "file": "09-texturegun.jpg",
+  "title": "The Texture Gun",
+  "description": "Copy the look of a block and shoot it onto a shape. Shapes keep their form, and you get the old material back."
  },
  {
-  "file": "10-cogs.jpg",
-  "title": "Painted cogwheels that really turn",
-  "description": "Contour cogwheels are real Create kinetic parts: paint them any material and they still mesh and spin."
- },
- {
-  "file": "11-placer.jpg",
+  "file": "10-placer.jpg",
   "title": "The Contour Placer",
-  "description": "Aim to see a ghost of the shape, left-click to place it. Its accelerator cog spins on every shot and the rear screen shows the selected shape."
+  "description": "See the shape before you place it."
  },
  {
-  "file": "12-texture-gun.jpg",
-  "title": "Contour Texture Gun",
-  "description": "Sneak and right-click a block to load its paint. Right-click a shape to paint it, left-click to strip it and get the material back."
+  "file": "11-picker.jpg",
+  "title": "Pick a shape from the list",
+  "description": "Search by name, or pick one that is already in your build."
  },
  {
-  "file": "13-tools.jpg",
-  "title": "Two tools in Create's style",
-  "description": "Both craft by hand or in a mechanical crafter. The slot icon shows the Placer's shape and the gun's loaded paint."
+  "file": "12-shapes.jpg",
+  "title": "All the shapes on one stand",
+  "description": "Each one in the material you choose."
+ },
+ {
+  "file": "13-tower.jpg",
+  "title": "Details up close",
+  "description": "Lancet windows, finials, pillars and a bell-shaped roof."
+ },
+ {
+  "file": "14-coast.jpg",
+  "title": "Build a whole place with it",
+  "description": "Every shape works with any full block, vanilla or modded."
+ },
+ {
+  "file": "15-dusk.jpg",
+  "title": "Looks good at night too",
+  "description": "Lamps, posts and railings are shapes as well."
  }
 ]
