@@ -2,10 +2,8 @@ package net.createcontour.config;
 
 import com.electronwill.nightconfig.core.file.CommentedFileConfig;
 import com.electronwill.nightconfig.core.file.FileNotFoundAction;
-import com.electronwill.nightconfig.core.file.FileWatcher;
 import com.electronwill.nightconfig.toml.TomlFormat;
 import com.mojang.logging.LogUtils;
-import java.io.IOException;
 import net.minecraftforge.common.ForgeConfigSpec;
 import net.minecraftforge.fml.config.ConfigFileTypeHandler;
 import net.minecraftforge.fml.config.ConfigTracker;
@@ -19,7 +17,7 @@ import org.slf4j.Logger;
  * own thread, so a command that saves in the same moment could write half
  * of them, and a file that an editor has only emptied so far would be
  * filled with defaults. This one looks at the file's time once a second, on the thread
- * that uses the settings.
+ * that uses the settings. {@link ContourModConfig} keeps Forge's away.
  */
 public final class ConfigFile {
 
@@ -66,12 +64,6 @@ public final class ConfigFile {
 	private void takeOver(CommentedFileConfig file) {
 		watched = file;
 		seen = pending = time(file);
-		try {
-			// Replaces the handler that Forge set for this file.
-			FileWatcher.defaultInstance().setWatch(file.getNioPath(), () -> { });
-		} catch (IOException e) {
-			LOGGER.warn("[contour] can't take over {} from Forge", name, e);
-		}
 	}
 
 	/** Takes in an edit from this moment, so a command can't undo it. */
