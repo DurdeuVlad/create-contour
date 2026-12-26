@@ -67,6 +67,12 @@ public final class ContourKineticGeometry {
 
 	private static final int CACHE_LIMIT = 128;
 
+	/**
+	 * The world's light is added while drawing, and the brighter of the
+	 * two wins: light baked into the mesh would glow in the dark.
+	 */
+	private static final int NO_LIGHT = 0;
+
 	private static final Map<Key, Model> MODELS = new LinkedHashMap<>(16,
 		0.75f, true) {
 		@Override
@@ -155,13 +161,10 @@ public final class ContourKineticGeometry {
 		Minecraft mc = Minecraft.getInstance();
 		BakedModel baked = mc.getBlockRenderer().getBlockModel(state);
 		ModelData data = meshData(material);
-		// FULL_BRIGHT (not full-dark): the instanced RotatingInstance
-		// supplies real world lighting at draw time; a dark-baked UV2
-		// would multiply that to near-black (observed in QA: the cog
-		// silhouette rendered as ~rgb(8,7,4)). Create's own partial
-		// buffering uses the full-bright virtual getter for the same
-		// reason.
-		var getter = NeoForgeSinglePosVirtualBlockGetter.createFullBright()
+		// Full dark, like Create's own parts: Flywheel lights a vertex with
+		// the brighter of the mesh's light and the instance's, so light
+		// baked in here would make the cog glow in the dark.
+		var getter = NeoForgeSinglePosVirtualBlockGetter.createFullDark()
 			.pos(BlockPos.ZERO)
 			.blockState(state)
 			.modelData(data);
@@ -246,12 +249,12 @@ public final class ContourKineticGeometry {
 				PoseStack.Pose pose = new PoseStack().last();
 				for (BakedQuad q : model.getQuads(state, null, rand, data, rt))
 					bb.putBulkData(pose, q, 1f, 1f, 1f, 1f,
-						net.minecraft.client.renderer.LightTexture.FULL_BRIGHT,
+						NO_LIGHT,
 						OverlayTexture.NO_OVERLAY);
 				for (Direction side : Direction.values())
 					for (BakedQuad q : model.getQuads(state, side, rand, data, rt))
 						bb.putBulkData(pose, q, 1f, 1f, 1f, 1f,
-							net.minecraft.client.renderer.LightTexture.FULL_BRIGHT,
+							NO_LIGHT,
 							OverlayTexture.NO_OVERLAY);
 				// Catnip copies the vertices, so the native buffer can go.
 				try (MeshData mesh = bb.build()) {

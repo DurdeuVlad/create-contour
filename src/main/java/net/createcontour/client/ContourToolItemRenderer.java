@@ -174,16 +174,19 @@ public final class ContourToolItemRenderer
 	}
 
 	/**
-	 * The paint tank always goes through the translucent item sheet:
-	 * the model's render_type hint is not honoured for standalone item
-	 * parts, and cutout would draw the 27%-alpha glass opaque.
+	 * The paint tank is always translucent: the model's render_type hint
+	 * is not honoured for standalone item parts, and cutout would draw
+	 * the 27%-alpha glass opaque. This sheet is one of the game's fixed
+	 * buffers, drawn after the cutout sheet of the paint cube;
+	 * translucentItemSheet() is not, and gets drawn first.
 	 */
 	private static void renderGlass(ItemRenderer itemRenderer,
 		BakedModel model, ItemStack stack, PoseStack pose,
 		MultiBufferSource buffer, int light, int overlay) {
 		if (model == null)
 			return;
-		VertexConsumer vc = buffer.getBuffer(Sheets.translucentItemSheet());
+		VertexConsumer vc = buffer.getBuffer(
+			Sheets.translucentCullBlockSheet());
 		itemRenderer.renderModelLists(model, stack, light, overlay, pose, vc);
 	}
 
@@ -226,13 +229,13 @@ public final class ContourToolItemRenderer
 		float s = TANK_BLOCK_PX / 16f;
 		pose.scale(s, s, s);
 		pose.translate(-0.5f, -0.5f, -0.5f);
-		// Same batch as the glass (translucent item sheet, depth sorted):
-		// with separate batches the glass wrote depth first in-game and
-		// hid the cube entirely.
+		// Never in the glass's own batch: the glass writes depth, and the
+		// sorting between the two is wrong at some angles and missing with
+		// shader packs, which hid the cube.
 		BakedModel model = mc.getItemRenderer().getModel(shown, mc.level,
 			null, 0);
 		mc.getItemRenderer().renderModelLists(model, shown, light, overlay,
-			pose, buffer.getBuffer(Sheets.translucentItemSheet()));
+			pose, buffer.getBuffer(Sheets.cutoutBlockSheet()));
 		pose.popPose();
 	}
 
