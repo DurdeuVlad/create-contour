@@ -5,6 +5,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.1.1+mc1.20.1] - 2026-12-26
+
+For **Minecraft 1.20.1 Forge** (Forge 47.1.10 or newer, also NeoForge 47.1
+for 1.20.1) with **Create 6.0.8** and Java 17.
+
+### Fixed
+
+- A new world could start with a default instead of the value a modpack
+  ships in `defaultconfigs/create_contour-server.toml`, if that file came
+  from an older version of the mod. It was rare: 3 of 600 first starts in
+  our test. Updating an existing world was not affected.
+
 ## [1.1.0+mc1.20.1] - 2026-12-26
 
 For **Minecraft 1.20.1 Forge** (Forge 47.1.10 or newer, also NeoForge 47.1
