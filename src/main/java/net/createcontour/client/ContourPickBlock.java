@@ -1,6 +1,7 @@
 package net.createcontour.client;
 
 import net.createcontour.CreateContour;
+import net.createcontour.config.ContourRules;
 import net.createcontour.item.ContourBlockItem;
 import net.createcontour.item.ContourPlacerItem;
 import net.createcontour.network.PlacerSelectPayload;
@@ -36,7 +37,10 @@ public final class ContourPickBlock {
 			return;
 		Item shape = mc.level.getBlockState(hit.getBlockPos()).getBlock()
 			.asItem();
-		if (!(shape instanceof ContourBlockItem))
+		if (!(shape instanceof ContourBlockItem item)
+			|| !ContourRules.isShapeAllowed(item.getBlock())
+			|| !ContourRules.mayUseTool(mc.player,
+				mc.player.getMainHandItem().getItem()))
 			return;
 		event.setCanceled(true);
 		event.setSwingHand(false);

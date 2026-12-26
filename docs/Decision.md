@@ -662,3 +662,28 @@ until the owner approves them.
 - Rejected: exporting schematics without paid credit, which would stop
   the refund for paint but still give out the extra pieces of a shared
   block.
+
+## ADR-023: Server settings, their command and what they reach
+
+- Status: accepted. Date: 2026-12-26.
+- Context: owners of public servers and packs want to change the mod
+  without code. The loader sends server settings to a client only when it
+  joins, and its config screen can't edit a remote server.
+- Decision: `ContourConfig` stays the single list. `/contour config` and
+  the sync packet read the config spec itself, so a new setting needs no
+  second entry. After every save or file edit the server sends all values
+  to its players; a 1.0 client logs a line about it and plays on.
+- Turned-off shapes are enforced where shapes come into being:
+  `ContourBlockItem.place` (hand, placer, Deployer), the wrench family
+  cycle and `getRequiredItems` (Schematicannon). `/setblock` and world
+  editors stay free, for admins.
+- Permission nodes are never asked before the player is in the world: the
+  first command list goes out earlier, when a permission mod may not know
+  the player yet. The defaults count until then.
+- Only on 1.20.1: `ConfigFile` looks at the two settings files once a
+  second instead of Forge's watcher, which misses edits and works on
+  another thread. There is no config screen here, NeoForge has one from
+  1.21 on.
+- Rejected: the bans as datapack tags only (the paint tag stays, but a
+  list can be changed from chat); an operator bypass, because then a
+  setting seems to do nothing in single player.

@@ -11,8 +11,8 @@ import net.minecraftforge.network.simple.SimpleChannel;
 
 /**
  * Server-authoritative packet registration. 1.20.1 Forge SimpleChannel
- * (main uses NeoForge payload registrars); same two client-to-server
- * messages, same handlers, protocol version "1" on both sides.
+ * (main uses NeoForge payload registrars); same messages,
+ * same handlers, protocol version "1" on both sides.
  */
 public final class ContourNetwork {
 
@@ -36,6 +36,20 @@ public final class ContourNetwork {
 			.decoder(PlacerSelectPayload::decode)
 			.consumerMainThread(ContourNetwork::handlePlacerSelect)
 			.add();
+		// A 1.0 client doesn't know this one: it logs a line and plays on.
+		CHANNEL.messageBuilder(ConfigPayload.class, 2, NetworkDirection.PLAY_TO_CLIENT)
+			.encoder(ConfigPayload::encode)
+			.decoder(ConfigPayload::decode)
+			.consumerMainThread((payload, ctx) -> {
+				net.createcontour.config.ConfigSync.receive(payload);
+				ctx.get().setPacketHandled(true);
+			})
+			.add();
+	}
+
+	public static void sendToAll(Object message) {
+		CHANNEL.send(net.minecraftforge.network.PacketDistributor.ALL.noArg(),
+			message);
 	}
 
 	/** Client helper: 1.21's PacketDistributor.sendToServer. */

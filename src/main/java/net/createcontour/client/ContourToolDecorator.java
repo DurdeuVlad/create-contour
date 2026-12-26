@@ -1,5 +1,6 @@
 package net.createcontour.client;
 
+import net.createcontour.config.ContourClientConfig;
 import net.createcontour.item.ContourPlacerItem;
 import net.createcontour.item.ContourTextureGunItem;
 import net.minecraft.client.gui.Font;
@@ -24,6 +25,8 @@ public final class ContourToolDecorator implements IItemDecorator {
 	@Override
 	public boolean render(GuiGraphics graphics, Font font, ItemStack stack,
 		int x, int y) {
+		if (!ContourClientConfig.TOOL_ICONS.get())
+			return false;
 		ItemStack icon = ItemStack.EMPTY;
 		if (stack.getItem() instanceof ContourPlacerItem)
 			icon = new ItemStack(ContourPlacerItem.selectedBlock(stack));

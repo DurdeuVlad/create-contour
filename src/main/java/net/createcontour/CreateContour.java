@@ -1,9 +1,15 @@
 package net.createcontour;
 
+import net.createcontour.config.ConfigSync;
+import net.createcontour.config.ContourClientConfig;
+import net.createcontour.config.ContourCommands;
 import net.createcontour.config.ContourConfig;
+import net.createcontour.config.ContourPermissions;
 import net.createcontour.network.ContourNetwork;
 import net.createcontour.registry.ContourRegistries;
+import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.RegisterGameTestsEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.common.Mod;
@@ -28,6 +34,13 @@ public final class CreateContour {
 		ContourRegistries.register(modEventBus);
 		ContourNetwork.register();
 		ModLoadingContext.get().registerConfig(ModConfig.Type.SERVER, ContourConfig.SERVER_SPEC);
+		ModLoadingContext.get().registerConfig(ModConfig.Type.CLIENT, ContourClientConfig.SPEC);
+		MinecraftForge.EVENT_BUS.addListener(ConfigSync::onServerStarted);
+		MinecraftForge.EVENT_BUS.addListener(ConfigSync::onServerTick);
+		MinecraftForge.EVENT_BUS.addListener(ContourCommands::register);
+		MinecraftForge.EVENT_BUS.addListener(ContourPermissions::register);
+		MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST,
+			ContourPermissions::onLogin);
 		modEventBus.addListener(
 			(net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent e) ->
 				e.enqueueWork(net.createcontour.compat.CreateContraptions::register));

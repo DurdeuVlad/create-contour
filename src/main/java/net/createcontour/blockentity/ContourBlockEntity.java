@@ -6,6 +6,7 @@ import com.simibubi.create.content.decoration.copycat.CopycatModel;
 import com.simibubi.create.content.schematics.requirement.ItemRequirement;
 import net.createcontour.block.ContourBlock;
 import net.createcontour.config.ContourConfig;
+import net.createcontour.config.ContourRules;
 import net.createcontour.item.ContourBlockItem;
 import net.createcontour.material.MaterialSafety;
 import net.minecraft.core.BlockPos;
@@ -898,6 +899,8 @@ public class ContourBlockEntity extends CopycatBlockEntity
 	 */
 	@Override
 	public ItemRequirement getRequiredItems(BlockState state) {
+		if (!mayBePrinted(state))
+			return ItemRequirement.INVALID; // the cannon skips the block
 		java.util.List<ItemStack> stacks = new java.util.ArrayList<>();
 		// Material is billed per MATERIAL unit (one item per host unit on
 		// most shapes; contour_layers bills one item per eight layers, so
@@ -949,6 +952,20 @@ public class ContourBlockEntity extends CopycatBlockEntity
 		if (stacks.isEmpty())
 			return ItemRequirement.NONE;
 		return new ItemRequirement(ItemRequirement.ItemUseType.CONSUME, stacks);
+	}
+
+	/** Nothing in this cell is a shape or paint the server turned off. */
+	private boolean mayBePrinted(BlockState state) {
+		if (!ContourRules.isShapeAllowed(state.getBlock())
+			|| hasCustomMaterial() && !MaterialSafety.isPaintable(material))
+			return false;
+		for (Occupant o : occupants)
+			if (!ContourRules.isShapeAllowed(
+				net.minecraft.world.level.block.Block.byItem(o.blankItem()))
+				|| o.material() != null && !MaterialSafety.isNeutral(o.material())
+					&& !MaterialSafety.isPaintable(o.material()))
+				return false;
+		return true;
 	}
 
 	private static int turnedSlot(OccupantKind kind, int slot,

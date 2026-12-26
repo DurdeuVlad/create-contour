@@ -283,6 +283,22 @@ stayed asleep for up to 79 of the 100 ticks a test gets, which failed
 chunks awake on the first tick in 4 of 4 runs. Newer Minecraft versions
 wait on their own.
 
+### Added for 1.1.0 (2026-12-26)
+
+Real server: Forge 47.4.10 with Create 6.0.8, LuckPerms 5.4.102 and
+Contour, with a real client connected to it.
+
+| What | How | Result |
+| --- | --- | --- |
+| Settings | `ContourConfigGameTests`: defaults are the 1.0.2 rules, each setting does what its comment says, the command lists, changes, saves and refuses nonsense | PASS |
+| GameTest suite | `./gradlew runGameTestServer` | 222 of 222 passed |
+| Bans and prices | ghost block placed, then banned and tried again; price 2 | refused, nothing used up; 2 blanks taken |
+| Many changes at once | rounds of 8 commands with 0 to 60 ms between them, file compared after each round | 77 rounds, 616 changes, none lost |
+| Edits of the file | 20 edits in a row, half of them out of range; a file replaced instead of written; a file with a syntax error | all taken in within 2 seconds, bad values repaired, the broken file ignored with a warning |
+| Restart | `redstone.buttonPressTicks` set by command | value still there |
+| LuckPerms | join, deny `placer`, grant `config` to a non-operator | player joins, placer refused with a message, command usable |
+| Client looks | file edited while playing: red preview at 70 percent, no arrow, no tool icons | shown at once, picture checked by eye |
+
 ### NOT RUN on 1.20.1
 
 - Shader packs (Oculus was installed, no pack selected).
