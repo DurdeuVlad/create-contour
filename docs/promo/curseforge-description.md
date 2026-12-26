@@ -46,7 +46,7 @@ Everything below works from the config file, or live from chat, the console or a
 *   **Redstone.** How long buttons and pressure plates stay pressed, and whether plates react to mobs, players or items.
 *   **Permissions.** `create_contour.config`, `create_contour.placer` and `create_contour.texture_gun`, for mods such as LuckPerms.
 
-`/contour config` lists every setting and marks what you changed. The file is `create_contour-server.toml`: in `config` on Minecraft 1.21.1, in `<world>/serverconfig` on 1.20.1. Packs ship it in `config` on 1.21.1 and in `defaultconfigs` on 1.20.1.
+`/contour config` lists every setting and marks what you changed. The file is `create_contour-server.toml`: in the `config` folder on Minecraft 1.21.1, in the world's `serverconfig` folder on 1.20.1. Packs ship it in `config` on 1.21.1 and in `defaultconfigs` on 1.20.1.
 
 Players can recolour or hide the placement preview in `config/create_contour-client.toml`.
 

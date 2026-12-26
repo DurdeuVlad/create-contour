@@ -44,8 +44,7 @@ public final class ContourPermissions {
 		if (!(player instanceof ServerPlayer sp) || player instanceof FakePlayer)
 			return true;
 		// The first command list goes out before a joining player is in the
-		// world. LuckPerms doesn't know them yet and throws, which would
-		// stop them from joining at all.
+		// world, when a permission mod may not know them yet: use the default.
 		return sp.isAddedToLevel() ? PermissionAPI.getPermission(sp, node)
 			: node.getDefaultResolver().resolve(sp, sp.getUUID());
 	}

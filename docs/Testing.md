@@ -326,11 +326,11 @@ real client connected to it, both on software rendering.
 | Live changes | command from chat, console and a command block, and a file edit, with the client online | client knew at once without rejoining; values still there after a restart |
 | Bans and prices | ghost block placed, then banned and tried again; price 3; placer off | refused with a message and nothing used up; 3 blanks taken; nothing placed |
 | Many changes at once | 54 rounds of 8 commands without a pause and with 10 to 60 ms between them, file compared after each round | 432 changes, none lost |
-| Permissions | a stand-in permission handler that throws for players who are not in the world yet, as LuckPerms does | player joins; `placer` can be denied; a non-operator with `config` can use the command |
+| LuckPerms 5.4.150 | join with `config` granted to a non-operator, `placer` denied and allowed again | player joins, command usable, placer refused and then works (2 blanks at price 2) |
 | Client looks | `./gradlew runToolShots` with a red preview at 70 percent, no arrow, no tool icons, no blending | COMPLETE, pictures checked by eye |
 
-LuckPerms 5.4.140 itself: BLOCKED. It fails to start on NeoForge 21.1.248,
-with Contour 1.0.2 as well.
+Use LuckPerms 5.4.150 on NeoForge 1.21.1. 5.4.140 drops every join there
+by itself (LuckPerms issue 4235).
 
 ### NOT RUN
 

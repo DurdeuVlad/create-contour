@@ -665,8 +665,8 @@ until the owner approves them.
   cycle and `getRequiredItems` (Schematicannon). `/setblock` and world
   editors stay free, for admins.
 - Permission nodes are never asked before the player is in the world: the
-  first command list goes out earlier, and LuckPerms throws there, which
-  drops the player.
+  first command list goes out earlier, when a permission mod may not know
+  the player yet. The defaults count until then.
 - Rejected: the bans as datapack tags only (the paint tag stays, but a
   list can be changed from chat); an operator bypass, because then a
   setting seems to do nothing in single player.
