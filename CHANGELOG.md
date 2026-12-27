@@ -5,6 +5,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- New logo: a Contour ring, half oak and half copper, captured in the game,
+  on a blue blueprint background.
+
 ## [1.1.3+mc1.20.1] - 2026-12-26
 
 For **Minecraft 1.20.1 Forge** (Forge 47.1.10 or newer, also NeoForge 47.1
