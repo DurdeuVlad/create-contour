@@ -5,6 +5,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- A setting changed with `/contour config` could fall back to its old value
+  when another one was changed half a second earlier, for example by command
+  blocks.
+
 ## [1.1.1] - 2026-12-26
 
 ### Fixed
