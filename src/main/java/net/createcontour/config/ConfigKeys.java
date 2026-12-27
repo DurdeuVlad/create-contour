@@ -239,7 +239,7 @@ public final class ConfigKeys {
 			List<String> unknown = unknownEntries(parsed);
 			if (!unknown.isEmpty())
 				throw new Rejected("unknown_entry", unknown.get(0));
-			value.set(parsed);
+			change(parsed);
 		}
 
 		/** From the sync packet: the server has already checked it. */
@@ -248,7 +248,7 @@ public final class ConfigKeys {
 		}
 
 		public void reset() {
-			value.set(fallback);
+			change(fallback);
 		}
 
 		/** Adds one entry to a list; false when it is already there. */
@@ -260,7 +260,7 @@ public final class ConfigKeys {
 			if (list.contains(entry))
 				return false;
 			list.add(entry);
-			value.set(List.copyOf(list));
+			change(List.copyOf(list));
 			return true;
 		}
 
@@ -269,7 +269,7 @@ public final class ConfigKeys {
 			List<String> list = entries();
 			if (!list.remove(entry(raw.strip().toLowerCase(Locale.ROOT))))
 				return false;
-			value.set(List.copyOf(list));
+			change(List.copyOf(list));
 			return true;
 		}
 
@@ -280,6 +280,10 @@ public final class ConfigKeys {
 				for (Object o : list)
 					out.add(blocks().normalize(String.valueOf(o)));
 			return out;
+		}
+
+		private void change(Object changed) {
+			RecentChanges.set(ContourConfig.SERVER_SPEC, value, changed);
 		}
 
 		/** Writes the file; that also tells every client. */

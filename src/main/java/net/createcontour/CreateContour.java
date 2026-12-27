@@ -5,6 +5,7 @@ import net.createcontour.config.ContourClientConfig;
 import net.createcontour.config.ContourCommands;
 import net.createcontour.config.ContourConfig;
 import net.createcontour.config.ContourPermissions;
+import net.createcontour.config.RecentChanges;
 import net.createcontour.registry.ContourRegistries;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
@@ -29,6 +30,7 @@ public final class CreateContour {
 		ContourRegistries.register(modEventBus);
 		container.registerConfig(ModConfig.Type.SERVER, ContourConfig.SERVER_SPEC);
 		container.registerConfig(ModConfig.Type.CLIENT, ContourClientConfig.SPEC);
+		modEventBus.addListener(RecentChanges::onReload); // before ConfigSync
 		modEventBus.addListener(ConfigSync::onReload);
 		NeoForge.EVENT_BUS.addListener(ConfigSync::onServerStarted);
 		NeoForge.EVENT_BUS.addListener(ContourCommands::register);
