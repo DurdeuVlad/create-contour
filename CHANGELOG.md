@@ -5,6 +5,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- New logo: a Contour ring, half oak and half copper, captured in the game,
+  on a blue blueprint background.
+
 ### Fixed
 
 - A setting changed with `/contour config` could fall back to its old value
