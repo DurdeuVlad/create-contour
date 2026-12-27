@@ -7,8 +7,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
-- New logo: a Contour ring, half oak and half copper, captured in the game,
-  on a blue blueprint background.
+- New logo: the Contour Texture Gun loaded with copper, captured in the
+  game, on a blue blueprint background.
 
 ### Fixed
 
