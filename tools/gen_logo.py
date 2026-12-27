@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
-"""Generate the mod logo: a Contour ring, half oak and half copper.
+"""Generate the mod logo: the Contour Texture Gun, loaded with copper.
 
-The two source pictures in tools/logo/ are captures of the
-create_contour:contour_torus block in the running game, once painted with
-oak planks and once with copper, from the same camera and cut out against
-a black and a white wall. This script joins them along a line, brightens
-them, and puts them with a white outline on a blue blueprint disc.
+tools/logo/texture_gun.png is a capture of the
+create_contour:contour_texture_gun item in the running game, cut out
+against a black and a white wall. This script tilts and brightens it, and
+puts it with a white outline on a blue blueprint disc.
 
 The disc is drawn here from scratch. No pixels are copied from Create's
 logo or from any other mod. Needs numpy and Pillow. Run from the
@@ -18,7 +17,7 @@ import math
 import numpy as np
 from PIL import Image
 
-SOURCE = "tools/logo/ring_%s.png"
+SOURCE = "tools/logo/texture_gun.png"
 OUTPUT = "src/main/resources/logo.png"
 
 SIZE = 512  # edge of the finished logo in pixels
@@ -26,9 +25,9 @@ SS = 4      # supersampling
 N = SIZE * SS
 RING = 17       # width of the white ring around the disc
 OUTLINE = 11    # width of the white outline around the subject
-SUBJECT = 400   # longest side of the subject
-SEAM_TILT = 18  # degrees
-SEAM = 7        # half width of the seam in source pixels
+SUBJECT = 415   # longest side of the tilted subject
+CENTRE = (262, 258)
+TILT = 20       # degrees, counterclockwise
 
 
 def rgb(code):
@@ -50,34 +49,7 @@ def grow(mask, radius):
     return out
 
 
-def close_gap(image):
-    """Fill the sliver of background seen through the hole of the ring."""
-    pixels = np.array(image)
-    alpha = pixels[..., 3]
-    for x in range(pixels.shape[1]):
-        solid = np.nonzero(alpha[:, x] > 250)[0]
-        if len(solid) == 0:
-            continue
-        for y in range(solid[0], solid[-1] + 1):
-            if alpha[y, x] <= 250:
-                pixels[y, x] = pixels[y - 1, x]
-    return pixels
-
-
-def join(left, right):
-    ys, xs = np.nonzero(np.maximum(left[..., 3], right[..., 3]) > 128)
-    cx, cy = (xs.min() + xs.max()) / 2, (ys.min() + ys.max()) / 2
-    yy, xx = np.mgrid[0:left.shape[0], 0:left.shape[1]]
-    tilt = math.radians(SEAM_TILT)
-    side = (xx - cx) * math.cos(tilt) + (yy - cy) * math.sin(tilt)
-    out = np.where((side < 0)[..., None], left, right)
-    seam = (np.abs(side) < SEAM) & (out[..., 3] > 128)
-    out[seam, :3] = np.where((side[seam] < 0)[:, None],
-                             (255, 214, 110), (222, 150, 52))
-    return out
-
-
-def brighten(pixels, gain=1.4, saturation=1.2, gamma=0.85):
+def brighten(pixels, gain=1.2, saturation=1.15, gamma=0.92):
     colour = pixels[..., :3].astype(np.float32) / 255
     grey = colour.mean(2, keepdims=True)
     colour = np.clip(grey + (colour - grey) * saturation, 0, 1) ** gamma * gain
@@ -110,16 +82,16 @@ def blueprint():
 
 
 def main():
-    halves = [close_gap(Image.open(SOURCE % name)) for name in ("oak", "copper")]
-    subject = brighten(join(*halves))
+    subject = brighten(np.array(Image.open(SOURCE)))
     solid = Image.fromarray(((np.array(subject)[..., 3] > 100) * 255).astype(np.uint8))
-    subject = subject.crop(solid.getbbox())
+    subject = subject.crop(solid.getbbox()).rotate(TILT, Image.BICUBIC, expand=True)
     scale = SUBJECT * SS / max(subject.size)
     subject = subject.convert("RGBa").resize(
         (round(subject.width * scale), round(subject.height * scale)),
         Image.BICUBIC).convert("RGBA")
     layer = Image.new("RGBA", (N, N))
-    layer.paste(subject, ((N - subject.width) // 2, (N - subject.height) // 2))
+    layer.paste(subject, (CENTRE[0] * SS - subject.width // 2,
+                          CENTRE[1] * SS - subject.height // 2))
 
     disc, radius = blueprint()
     disc[grow(np.array(layer)[..., 3] >= 128, OUTLINE * SS)] = 255
