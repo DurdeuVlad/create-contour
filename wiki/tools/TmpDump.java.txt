@@ -1,0 +1,80 @@
+package net.createcontour.client;
+import com.google.gson.*;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.core.*;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.*;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.client.model.data.ModelData;
+import java.nio.file.*;
+import java.util.*;
+final class TmpDump {
+	static JsonArray quads(BakedModel m, BlockState st) {
+		JsonArray out = new JsonArray();
+		List<Direction> ds = new ArrayList<>(Arrays.asList(Direction.values())); ds.add(null);
+		for (Direction d : ds) {
+			List<BakedQuad> qs = m.getQuads(st, d, RandomSource.create(42), ModelData.EMPTY, null);
+			for (BakedQuad q : qs) {
+				JsonObject o = new JsonObject(); JsonArray v = new JsonArray(); int[] a = q.getVertices(); int s = a.length / 4;
+				var sp = q.getSprite();
+				for (int i = 0; i < 4; i++) {
+					for (int k = 0; k < 3; k++) v.add(Math.round(Float.intBitsToFloat(a[i * s + k]) * 1600) / 100f);
+					v.add(Math.round((Float.intBitsToFloat(a[i * s + 4]) - sp.getU0()) / (sp.getU1() - sp.getU0()) * 1600) / 100f);
+					v.add(Math.round((Float.intBitsToFloat(a[i * s + 5]) - sp.getV0()) / (sp.getV1() - sp.getV0()) * 1600) / 100f);
+				}
+				o.add("v", v); o.addProperty("t", sp.contents().name().toString()); if (d != null) o.addProperty("side", d.getName()); out.add(o);
+			}
+		}
+		return out;
+	}
+	@SuppressWarnings({"unchecked", "rawtypes"})
+	static void run() {
+		JsonArray all = new JsonArray();
+		var mc = Minecraft.getInstance();
+		for (var e : BuiltInRegistries.BLOCK.entrySet()) {
+			if (!e.getKey().location().getNamespace().equals("create_contour")) continue;
+			Block b = e.getValue(); JsonObject o = new JsonObject(); BlockState st = b.defaultBlockState();
+			o.addProperty("id", e.getKey().location().getPath()); o.addProperty("name", b.getName().getString());
+			o.addProperty("cls", b.getClass().getSimpleName());
+			o.addProperty("item", b.asItem() != net.minecraft.world.item.Items.AIR);
+			o.addProperty("def", st.toString()); 
+			JsonObject pr = new JsonObject();
+			int light = 0; for (BlockState x : b.getStateDefinition().getPossibleStates()) light = Math.max(light, x.getLightEmission());
+			o.addProperty("light", light);
+			for (Property p : st.getProperties()) { JsonArray va = new JsonArray(); for (Object x : p.getPossibleValues()) va.add(p.getName((Comparable) x)); pr.add(p.getName(), va); }
+			o.add("props", pr);
+			try {
+				JsonArray bx = new JsonArray();
+				o.add("quads", quads(mc.getModelManager().getBlockModelShaper().getBlockModel(st), st));
+				// a joined version of everything that joins its neighbours
+				BlockState j = st; boolean ch = false;
+				for (Property p : st.getProperties()) { String n = p.getName(); if (n.equals("east") || n.equals("west")) {
+					Object best = null; for (Object x : p.getPossibleValues()) { String s = p.getName((Comparable) x); if (s.equals("true") || s.equals("low") || s.equals("tall")) best = x; }
+					if (best != null) { j = j.setValue(p, (Comparable) best); ch = true; } } }
+				if (ch) o.add("joined", quads(mc.getModelManager().getBlockModelShaper().getBlockModel(j), j));
+				if (st.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF)) { BlockState u = st.setValue(BlockStateProperties.DOUBLE_BLOCK_HALF, DoubleBlockHalf.UPPER); o.add("upper", quads(mc.getModelManager().getBlockModelShaper().getBlockModel(u), u)); }
+				ItemStack is = new ItemStack(b); if (!is.isEmpty()) { BakedModel im = mc.getItemRenderer().getModel(is, null, null, 0); JsonArray iq = new JsonArray(); for (BakedModel pm : im.getRenderPasses(is, true)) iq.addAll(quads(pm, null)); o.add("itemquads", iq); }
+			} catch (Throwable t) { o.addProperty("error", t.toString()); }
+			if (b instanceof net.createcontour.block.ContourBlock cb) try {
+				var mt = net.createcontour.block.ContourBlock.class.getDeclaredMethod("wrenchTarget", BlockState.class, net.createcontour.blockentity.ContourBlockEntity.class); mt.setAccessible(true);
+				JsonArray seq = new JsonArray(); BlockState cur = st; seq.add(cur.toString());
+				for (int i = 0; i < 60; i++) { var be = (net.createcontour.blockentity.ContourBlockEntity) cb.newBlockEntity(BlockPos.ZERO, cur); cur = (BlockState) mt.invoke(cur.getBlock(), cur, be); if (cur == null) break; seq.add(cur.toString()); if (cur == st) break; }
+				o.add("wrench", seq);
+				o.addProperty("solid", st.getCollisionShape(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, BlockPos.ZERO).toAabbs().toString());
+			} catch (Throwable t) { o.addProperty("werror", String.valueOf(t.getCause() == null ? t : t.getCause())); }
+			all.add(o);
+		}
+		JsonArray parts = new JsonArray();
+		for (var en : mc.getModelManager().getModelBakery().getBakedTopLevelModels().entrySet()) {
+			String n = en.getKey().toString(); if (!n.contains("create_contour") || !(n.contains("placer") || n.contains("gun"))) continue;
+			JsonObject o = new JsonObject(); o.addProperty("id", n); try { o.add("quads", quads(en.getValue(), null)); } catch (Throwable t) { o.addProperty("error", t.toString()); } parts.add(o);
+		}
+		JsonObject root = new JsonObject(); root.add("shapes", all); root.add("parts", parts);
+		try { Files.writeString(Path.of("/tmp/w/contour_dump.json"), new Gson().toJson(root)); } catch (Exception x) { throw new RuntimeException(x); }
+	}
+}
