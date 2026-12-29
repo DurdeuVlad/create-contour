@@ -7,6 +7,8 @@ shape blocks** which copy the material of any block you paint them with -
 slabs, stairs, panels, slopes, doors, catwalks and many more - so trains,
 contraptions and builds can take any shape in any material.
 
+**[Read the wiki](https://durdeuvlad.github.io/create-contour/)**: every shape with its size and picture, and how to use the tools.
+
 - **Any block, any shape** - paint a Contour form with a neighboring block's
   material; the shape renders, collides and stacks in that material.
 - **Contour Placer** - a tool that places blank shapes as ammunition:
