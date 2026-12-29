@@ -10,6 +10,14 @@ keywords: [ban, disable, blacklist, pvp, ghost, one-way, xray, bedrock, protect]
 - **Ghost:** looks like a full block, and players walk through it. That is a hidden door into every base.
 - **One-Way Glass:** players look out, and nobody looks in.
 
+<div class="pair" markdown="1">
+
+{{ picture("ghost", "Ghost: a player steps out of a wall of two ghost blocks.", "A player comes out of a stone wall that looks solid") }}
+
+{{ picture("one-way", "One-Way Glass from inside: you see the street, the street does not see you.", "From a dim room with a lantern you look out at a player on a village street") }}
+
+</div>
+
 This forbids both:
 
 {{ chat("/contour config add shapes.disabled contour_ghost", "/contour config add shapes.disabled contour_one_way") }}

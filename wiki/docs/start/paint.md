@@ -15,6 +15,14 @@ There are three ways to paint:
 - **A block in your other hand**, while you place shapes. Every new shape comes out painted.
 - **The [Texture Gun](gun.md)**, which copies a look from any block and paints from your inventory.
 
+<div class="pair" markdown="1">
+
+{{ picture("paint-before", "Before: five shapes in their own gray.", "A slope, an arch, a dome, a pillar and stairs on grass, all gray") }}
+
+{{ picture("paint-after", "After: the slope is oak, the arch copper, the dome magma.", "The first three shapes have new looks, the pillar and the stairs are still gray") }}
+
+</div>
+
 ## What it costs
 
 | You do this | In survival |

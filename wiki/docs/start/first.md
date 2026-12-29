@@ -19,6 +19,8 @@ You cut the wrong shape? Put it back into the stonecutter. Every shape can becom
 
 ## The preview shows where it goes
 
+{{ picture("preview", "The see-through shape shows where the next copper slope will go. It has steps although the slope is smooth.", "Four see-through blue steps with white edges beside three copper slopes on a stone wall") }}
+
 Most shapes follow your click. A trim goes to the edge you click next to, a column runs away from the face you click, a slope rises to where you look. Every shape has its rule written on [its page](../shapes/all.md).
 
 Slopes, stairs and trapdoors hang upside down when you click a ceiling, or the upper half of a wall.

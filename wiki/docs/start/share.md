@@ -16,6 +16,8 @@ Bytes, panels, panes and boards fill only a part of their block. Click the free 
 
 To paint one piece, click that piece.
 
+{{ picture("share", "Eight bytes fit in one block. The gaps are only here to show the pieces. On the right, a panel, a board and a byte share a block.", "Eight small cubes in different paints, and beside them a turquoise panel, a copper board and a brick byte") }}
+
 ## Shapes that grow
 
 {{ see("layers", "half_layer", "slice", "slope_layer") }}
@@ -28,6 +30,8 @@ Click them with another one of the same kind and they grow, like snow. Only piec
 | Half layer | 1 pixel high | Half a block |
 | Slice | 2 pixels, out of a wall, floor or ceiling | A full block |
 | Slope layer | A thin slope | A full slope |
+
+{{ picture("layers", "One to eight layers of moss. Eight fill the block.", "Eight stacks of moss that rise from left to right") }}
 
 The wrench takes one layer off again.
 
