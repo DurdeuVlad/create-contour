@@ -10,13 +10,13 @@ keywords: [modpack, kubejs, datapack, tag, recipe, defaultconfigs]
 | 1.21.1 | `config/create_contour-server.toml` |
 | 1.20.1 | `defaultconfigs/create_contour-server.toml`. New worlds start with it. |
 
-The easy way: set everything with [`/contour config`](../servers/commands.md) in a test world and copy the file.
+Set everything with [`/contour config`](../servers/commands.md) in a test world and copy the file.
 
 ## Recipes
 
-All recipes are normal recipes of Minecraft and Create, so datapacks and KubeJS change them like any other. They lie under `create_contour:`, for example `create_contour:contour_blank`. The ones for the stonecutter start with `create_contour:stonecutting/`, the ones for Mechanical Crafters with `create_contour:mechanical_crafting/`.
+Datapacks and KubeJS can change all recipes. They lie under `create_contour:`, for example `create_contour:contour_blank`. The ones for the stonecutter start with `create_contour:stonecutting/`, the ones for Mechanical Crafters with `create_contour:mechanical_crafting/`.
 
-Make the blank cost more, and every shape costs more.
+If the blank costs more, every shape costs more.
 
 ## Tags
 
@@ -27,7 +27,7 @@ Make the blank cost more, and every shape costs more.
 
 ## Texts
 
-All texts are in the language file of the mod, so a resource pack can change them.
+A resource pack can change all texts.
 
 ## May I put Contour into my modpack?
 

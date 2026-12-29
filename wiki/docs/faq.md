@@ -1,6 +1,6 @@
 ---
 title: Questions and problems
-description: Short answers, with a link to the long ones.
+description: Paint, doors, other mods and mistakes.
 keywords: [help, bug, broken, crash, problem]
 ---
 ## I right-click with a block and nothing is painted
@@ -15,15 +15,15 @@ It copied the block you placed it against. Hold the block you want in your other
 
 ## My new shape is plain, and I wanted it painted
 
-You did not carry the block that pays for the paint. Put it into your inventory and right-click the shape with it.
+You did not carry the block for the paint. Right-click the shape with it.
 
 ## Two layers do not go together
 
-They have different paint. Only the same paint [grows together](start/share.md#shapes-that-grow).
+Only the same paint [grows together](start/share.md#shapes-that-grow).
 
 ## The iron door does not open
 
-The iron door and the iron trapdoor only open with redstone. The normal ones open with a click.
+The iron door and the iron trapdoor only open with redstone.
 
 ## Does it work without Create?
 
@@ -31,7 +31,7 @@ No. Contour is an add-on and needs Create 6.0.
 
 ## Can I use it with other mods for Create?
 
-Yes. The mod was started together with 50 popular mods, and blocks from other mods work as paint.
+Yes. It was started together with 50 popular mods, and their blocks work as paint.
 
 ## Is this from the makers of Create?
 

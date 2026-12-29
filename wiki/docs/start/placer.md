@@ -5,7 +5,7 @@ keywords: [gun, tool, blanks, search shapes, picker]
 ---
 {{ shot("10-placer", "The Contour Placer shows the shape before you place it.", "The Contour Placer in the hand with a blue preview") }}
 
-With the placer you don't carry a slot for each shape. You carry Contour Blanks, and choose the shape on its screen.
+Carry Contour Blanks, and choose the shape on its screen.
 
 | You do this | It does this |
 |---|---|

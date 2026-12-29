@@ -28,7 +28,7 @@ Right-click it with Create's Wrench. Each click goes to the next position. A slo
 - **Break it.** The shape and its paint drop.
 - **Right-click it with the [Contour Placer](placer.md).** You get a blank and the paint.
 
-You always get everything back, except the paint of a stack with fewer than eight layers, which was free.
+Only the paint of a stack with fewer than eight layers does not come back: it was free.
 
 ## Under water
 

@@ -14,13 +14,13 @@ Mechanical Crafters make 20 blanks from three andesite alloy. At the crafting ta
 
 ## Blank into shape
 
-Put blanks into a **stonecutter**. One blank becomes one shape, whichever you choose: a tiny byte costs the same as a pyramid.
+Put blanks into a **stonecutter**. One blank becomes one shape, whichever you choose.
 
 Most shapes also have a recipe of their own at the crafting table. Look them up in JEI, or in the recipe book.
 
 ## One shape into another
 
-Any shape can go back into the stonecutter and come out as any other shape, or as a blank. It is always one for one, so nothing is lost.
+The stonecutter turns any shape into any other, or back into a blank, one for one.
 
 ## The two tools
 

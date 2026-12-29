@@ -17,8 +17,8 @@ FREE = ""
 
 FAMILIES = {
  "slopes": {
-  "slope": ("A ramp of 45 degrees, from the floor to full height. The first piece of every roof.", FLIP),
-  "half_slope": ("The same ramp, but only half a block high. For flat roofs and driveways.", FLIP),
+  "slope": ("A ramp of 45 degrees, from the floor to full height.", FLIP),
+  "half_slope": ("The same ramp, but only half a block high.", FLIP),
   "corner_slope": ("The outer corner where two roof sides meet.", CFLIP),
   "inner_slope": ("The inner corner where two roof sides meet.", CFLIP),
   "slope_layer": ("A slope in eight thin slices. Click it with another one and it grows. Eight are a full slope.", "The high side is where you look."),
@@ -55,7 +55,7 @@ FAMILIES = {
   "balustrade": ("A railing for balconies and terraces.", LOOK),
   "handrail": ("A sloped rail that follows a stair.", "Rises to where you look."),
   "catwalk": ("A floor sheet with a low rail on both sides.", LOOK),
-  "lattice": ("A thin grid, for climbing roses that do not climb.", FACE),
+  "lattice": ("A thin grid.", FACE),
   "palisade": ("Pointed logs with two rails.", WALL),
   "portcullis": ("The iron gate of a castle. It does not open.", WALL),
   "crenellation": ("The teeth on top of a castle wall. Hung under an edge, it is the part guards drop things from.", "Faces the wall you click, or away from you. Click a ceiling, or the lower half of a wall, to hang it."),
@@ -148,8 +148,8 @@ FAMILIES = {
   "lamp": ("Lights up with redstone, as bright as a lamp can be: 15.", FREE),
   "torch": ("Gives light 14 without redstone. Only the look of the stick changes.", "On the floor or on a wall."),
   "lever": ("A lever, on floors, walls and ceilings.", FACE),
-  "button": ("A button. Your server can set [how long it stays pressed](../servers/settings.md#redstonebuttonpressticks).", FACE),
-  "pressure_plate": ("Reacts to players and mobs. Your server can [change that](../servers/settings.md#redstonepressureplatetrigger).", "Needs a solid block below."),
+  "button": ("A button. How long it stays pressed: setting <code>redstone.buttonPressTicks</code>.", FACE),
+  "pressure_plate": ("Reacts to players and mobs. Who sets it off: setting <code>redstone.pressurePlateTrigger</code>.", "Needs a solid block below."),
   "sign": ("Click it with an empty hand to write four lines. Dyes and glow ink work.", FACE),
   "ghost": ("Looks like a full block, and you walk right through. For secret doors.", FREE),
  },

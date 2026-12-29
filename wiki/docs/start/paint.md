@@ -5,7 +5,7 @@ keywords: [material, texture, colour, color, copy, leaves, glass]
 ---
 ## Put paint on
 
-Right-click a placed shape with a block. It takes the look of that block.
+Right-click a placed shape with a block.
 
 {{ shot("08-paint", "Right-click with a block of magma, and the shape is magma.", "A shape painted with magma") }}
 
@@ -56,4 +56,4 @@ These do not:
 - **Light.** A shape painted with glowstone lights up the room.
 - **Strength against explosions.** A slab painted with obsidian survived the TNT next to it. A plain slab at the same distance was gone.
 
-All shapes are equally quick to mine, whatever paint they have. A pickaxe is the fastest tool.
+All shapes are equally quick to mine. A pickaxe is the fastest tool.

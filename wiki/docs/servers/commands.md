@@ -16,7 +16,7 @@ Changes are saved at once and apply at once, also for players who are online. Yo
 
 {{ chat("/contour config set placer.placeDelayTicks 10", "placer.placeDelayTicks changed from 4 to 10. Saved, applies now.") }}
 
-The names of all settings stand on [server settings](settings.md#all-settings). The game completes them with the Tab key.
+Tab completes the names. [All settings](settings.md#all-settings)
 
 ## When it answers with an error
 
@@ -29,4 +29,4 @@ The names of all settings stand on [server settings](settings.md#all-settings). 
 | "... is not a list. Use /contour config set." | `add` and `remove` are only for `shapes.disabled` and `paint.disabled`. |
 
 !!! note "Several commands in a row"
-    In version 1.1.1 a setting can fall back to its old value if you change another one within half a second. Command blocks are that fast. Leave a second between two changes.
+    In version 1.1.1 a setting can fall back to its old value if you change another one within half a second. Leave a second between two changes, also in command blocks.

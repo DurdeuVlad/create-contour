@@ -15,7 +15,7 @@ keywords: [beginner, start, how to, tutorial, craft]
 {{ recipe("blank") }}
 </div>
 
-You cut the wrong shape? Put it back into the stonecutter. Every shape can become any other shape, or a blank again, one for one.
+Wrong shape? The stonecutter turns it into any other, or back into a blank.
 
 ## The preview shows where it goes
 
@@ -27,7 +27,7 @@ Slopes, stairs and trapdoors hang upside down when you click a ceiling, or the u
 
 ## The new shape already has a paint?
 
-That is on purpose. A new shape copies the block you place it against, if you carry that block to pay for it. To choose the paint yourself, hold a block in your other hand while you place shapes.
+A new shape copies the block you place it against, if you carry that block. To choose the paint yourself, hold a block in your other hand.
 
 Server owners can [turn the copying off](../servers/settings.md#copyclickedblock).
 

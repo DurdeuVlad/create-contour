@@ -13,7 +13,7 @@ keywords: [contour texture gun, paint gun, tool, repaint, strip]
 | Sneak and right-click the air | Empties the gun. |
 | Right-click a shape with an empty gun | Takes the paint off, too. |
 
-Sneak and right-click also works on a painted shape: the gun takes over its paint. The gun never breaks a block, so left-click is safe.
+Sneak and right-click also works on a painted shape: the gun takes over its paint. The gun never breaks a block.
 
 ## Paint a whole wall again
 
@@ -27,7 +27,7 @@ Put the loaded gun into your other hand and the [Contour Placer](placer.md) into
 
 ## It says a block can't be used as paint
 
-Chests, machines, fluids and copycats can't be paint. The rest is up to your server. [Which blocks work](paint.md#which-blocks-work)
+[Which blocks work](paint.md#which-blocks-work)
 
 <div class="recipes">
 {{ recipe("texture_gun") }}
