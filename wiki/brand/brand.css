@@ -26,35 +26,27 @@
   --mono:Mono,Consolas,monospace;
   --cut:none;
   --cut-small:none;
+  --hs:1;            /* size of the heading font against the shared layout */
+  --round:.875rem;--round-small:.625rem;
 }
-body.painted .foot{padding-bottom:5.75rem}
+
 body :is(h1,h2,h3){font-weight:750;letter-spacing:-.015em}
 body :is(.home,.home b,.side summary,.toc b,th,.card b,.next a,.admonition-title,.search li b){font-weight:700}
-body code{font-size:.84em}
 /* The moulding: three steps under the header and over the footer */
-body .bar{background:var(--bg);box-shadow:0 3px 0 #cfc7b6,0 5px 0 var(--bg),0 7px 0 #a8481f}
-body .home{font-size:1.5625rem}body .home span{font-weight:400}body .home img{image-rendering:auto;border-radius:6px}
+body .bar{background:var(--bg);box-shadow:0 3px 0 #cfc7b6,0 5px 0 var(--bg),0 7px 0 #a8481f}body .home span{font-weight:400}body .home img{image-rendering:auto;border-radius:6px}
 body .find{background:var(--deep);border-radius:22px}body .links .get{border-radius:22px}body .button{border-radius:26px;font-weight:700}
 body .button.quiet{background:none;box-shadow:inset 0 0 0 2px var(--ink)}
-body .foot{border-top:3px solid #cfc7b6;margin-top:1.875rem}
-body .top h1{font-size:clamp(2.25rem,4.6vw,3.625rem)}
+body .foot{border-top:3px solid #cfc7b6}
 body .top p{color:var(--ink)}
-body .text h2{font-size:1.9375rem;margin-top:2.875rem}body .text h3{font-size:1.375rem}
-body .frame{--shelf:var(--deep)}
-body .side{padding-top:1.25rem}
-body .side summary{font-size:1.125rem;padding-top:1rem}
 body .side [aria-current]{background:var(--raised);border-radius:8px}body .side a:hover{border-radius:8px}
-body .toc b{font-size:.9375rem}
-body th{font-size:.9688rem;background:none;border-bottom:3px solid var(--raised)}
-body td{border-bottom:1px solid var(--raised)}
-body .setting{border-bottom:1px solid var(--raised)}
-body .text .setting h3{font-family:var(--mono);font-size:.9375rem;letter-spacing:-.02em;font-weight:650}body .text .setting h3 code{background:none;padding:0}
+body .text .setting h3{font-family:var(--mono);letter-spacing:-.02em;font-weight:650}
 body :is(.answer,.next a,.admonition){border-radius:14px}
-body .answer h3{font-size:1.4375rem}body .next a{font-size:1.25rem}
-body .admonition{background:#f6e6da}body .admonition-title{font-size:1.125rem}
+body .admonition{background:#f6e6da}
 body .shot img{border-radius:12px}
-body .search{background:var(--bg);border-radius:16px}body .search input{background:var(--deep);border-radius:24px}body .search form button{background:var(--panel);border-radius:24px}body .search li a.on{background:var(--panel)}body .search li b{font-size:1.125rem}
+body .search{background:var(--bg);border-radius:16px}body .search input{background:var(--deep);border-radius:24px}body .search form button{background:var(--panel);border-radius:24px}body .search li a.on{background:var(--panel)}
 canvas{display:block}
+body .admonition{border-color:#e6c9b4}
+body .foot{margin-top:0}
 
 /* A niche and the shape in it */
 .niche,.stand{background:var(--niche);border-radius:999px 999px 6px 6px;box-shadow:inset 0 14px 22px -12px rgb(60 48 24/.45),0 5px 0 #cfc7b6}
@@ -115,7 +107,7 @@ body .shape h2{margin:0 0 .375rem;font-size:1.75rem}
 .pick button:hover{box-shadow:0 3px 0 #cfc7b6}.pick [aria-pressed=true]{box-shadow:0 0 0 3px var(--mark)}
 @media(max-width:1100px){.pick{grid-template-columns:repeat(6,1fr);max-width:26.25rem}}
 @media(max-width:900px){.hall{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:560px){.shape{grid-template-columns:minmax(0,1fr);gap:1.125rem;padding:1.5rem 0}.stand{width:12.5rem}body .home{font-size:1.25rem}.filter label,.filter input{display:block;width:100%;margin-left:0}.all{grid-template-columns:repeat(3,1fr)}.recipe .grid{grid-template-columns:repeat(var(--n),4.75rem)}.recipe i{width:4.75rem}.chat{font-size:.8438rem}}
+@media(max-width:560px){.shape{grid-template-columns:minmax(0,1fr);gap:1.125rem;padding:1.5rem 0}.stand{width:12.5rem}.filter label,.filter input{display:block;width:100%;margin-left:0}.all{grid-template-columns:repeat(3,1fr)}.recipe .grid{grid-template-columns:repeat(var(--n),4.75rem)}.recipe i{width:4.75rem}.chat{font-size:.8438rem}}
 body .pair{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
 @media(max-width:560px){body .pair{grid-template-columns:1fr;gap:0}}
 .toc a:has(+ul){font-weight:600}
