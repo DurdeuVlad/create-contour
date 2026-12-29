@@ -5,7 +5,7 @@ keywords: [schematicannon, blueprint, print, checklist, copy build]
 ---
 ## Save and print
 
-Contour shapes are saved in a schematic with their paint. The preview shows the paint, too.
+Shapes are saved in a schematic with their paint.
 
 The checklist of the Schematicannon asks for two things:
 
@@ -16,8 +16,8 @@ Put both into the chest beside the cannon. Plain shapes need no paint. If your s
 
 ## The cannon leaves a gap
 
-It skips shapes that the server has forbidden, and shapes with a forbidden paint. The rest of the build is printed. [Forbid shapes and paints](../servers/ban.md)
+It skips shapes and paints that [the server has forbidden](../servers/ban.md). The rest is printed.
 
 ## Turn or mirror a schematic
 
-Stairs, slopes, doors and all the other shapes turn and flip with it. Paint with a direction, such as logs, turns as well.
+All shapes turn and flip with it, and so does paint with a direction, such as logs.

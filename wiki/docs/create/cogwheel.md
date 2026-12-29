@@ -13,9 +13,7 @@ keywords: [cog, gear, rotation, stress, shaft, encased]
 | Drives other cogwheels and shafts | Yes | No | No |
 | Takes any paint | Yes | Yes | Yes |
 
-The **Contour Cogwheel** is the small cogwheel of Create in another look. It meshes with Create's own cogwheels and works on a shaft line, with the same rules.
-
-Take the **cog** for a clock face or the wall of a factory, where nothing should turn.
+The **Contour Cogwheel** meshes with Create's own cogwheels and works on a shaft line, with the same rules.
 
 {{ shot("07-cogwheels", "They are painted, and they still turn each other.", "Cogwheels in several materials meshed together") }}
 

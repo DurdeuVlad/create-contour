@@ -30,7 +30,7 @@ Yes. All 117 shapes keep their paint on trains, bearings and other moving machin
 
 ### Can I forbid some shapes on my server?
 
-Yes, while the server runs. On a PvP server, look at the ghost block and the one-way glass first. [Forbid shapes and paints](servers/ban.md)
+Yes. On a PvP server, look at the ghost block and the one-way glass first. [Forbid shapes and paints](servers/ban.md)
 
 </div>
 </div>

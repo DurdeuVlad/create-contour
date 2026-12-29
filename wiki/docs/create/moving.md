@@ -7,7 +7,7 @@ keywords: [contraption, train, bearing, windmill, piston, elevator, super glue, 
 
 Every shape moves on trains, bearings, pistons, gantries and minecarts, like the blocks of Create. Paint, direction and the pieces in a shared block stay as they were when the machine stops.
 
-This is tested before each release: a real train takes every shape, painted, to a station 40 blocks away, and nothing may get lost or change.
+Before each release a real train takes every painted shape to a station 40 blocks away.
 
 {{ shot("06-windmill", "The sails and the cap of this windmill are Contour shapes.", "A windmill with a round cap") }}
 
@@ -15,7 +15,7 @@ This is tested before each release: a real train takes every shape, painted, to 
 
 - **Doors, trapdoors and levers.** Right-click them on the moving machine.
 - **Light.** Lamps and glowing paint stay bright.
-- **Glue.** Use Super Glue as with all other blocks.
+- **Glue.** Use Super Glue.
 
 ## Paint turns with it
 
@@ -23,4 +23,4 @@ A log on a bearing turns, and its rings point another way afterwards. A shape wi
 
 ## Deployers
 
-A Deployer can place shapes. It keeps to the [forbidden shapes](../servers/ban.md) of the server, like a player.
+A Deployer can place shapes, except the [forbidden ones](../servers/ban.md).

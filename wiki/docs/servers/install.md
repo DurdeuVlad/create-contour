@@ -19,11 +19,9 @@ There is no Fabric version.
 3. Put the file into the `mods` folder. On a server, the server and every player need the same version.
 4. Start the game. In the creative inventory there is a tab "Create: Contour".
 
-Create is the only mod it needs.
-
 ## Both versions have the same shapes
 
-All 117 shapes and both tools are in both versions. One file sits in another place: on 1.20.1 the server settings lie inside the world, see [server settings](settings.md#where-the-file-is).
+Only the [server settings](settings.md#where-the-file-is) are in another place on 1.20.1.
 
 ## Update
 

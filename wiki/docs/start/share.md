@@ -7,7 +7,7 @@ keywords: [combine, merge, byte, panel, board, stack, layers, microblocks]
 
 {{ see("byte", "panel", "half_panel", "byte_panel", "flat_pane", "board") }}
 
-Bytes, panels, panes and boards fill only a part of their block. Click the free part with another one and it goes in. Every piece keeps its own paint, and the preview shows where it lands.
+Click the free part of the block with another piece and it goes in. Every piece keeps its own paint.
 
 - **Bytes:** up to 8 in one block.
 - **Boards:** up to 6, one on each side.
