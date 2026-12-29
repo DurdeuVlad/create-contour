@@ -49,3 +49,14 @@ To be checked at the next release:
   crenellation and the cornice (also in `docs/start/wrench.md`).
 - "Several commands in a row" in `docs/servers/commands.md`: fixed on `main` after 1.1.1.
 - The versions of the shader packs in `docs/servers/looks.md`.
+
+## At every release: the version history
+
+`/history/` shows players what each version has, what came later and what is broken in it. It is made from
+`versions.txt`; how to write an entry stands at the top of that file.
+
+1. Write the entry of the new version from its release notes, one per version number, and leave the date empty. It stays
+   hidden until the tag exists. A tag without an entry only gets a link to its release notes, and the build says so.
+2. If a version is only for one Minecraft version, or a line only true there, start the line with `[1.20.1]`.
+3. Go through the `?` lines at the top: a problem that is fixed now becomes a `!` line of the new version, one that was
+   found becomes a new `?` line.
