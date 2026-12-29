@@ -1,0 +1,17 @@
+{% extends "main.html" %}
+{% block kind %}wide{% endblock %}
+{% block hero %}
+<section class="hall">
+  <div class="say">
+    <h1>One block.<br>117 shapes.<br>Any paint.</h1>
+    <p>Contour adds slopes, arches, domes, railings and more to Create. Place a shape, click it with a block, and it is made of that block.</p>
+    <p class="go"><a class="button" href="{{ 'start/first/'|url }}">Place your first shape</a><a class="button quiet" href="{{ 'shapes/all/'|url }}">See all shapes</a></p>
+    <p class="for">{{ config.extra.brand.runs_on }}</p>
+  </div>
+  <div class="hero-shape">
+    <div class="niche">{{ data.star() }}</div>
+    <p><a data-shape-link href="shapes/slopes/#slope"><b data-shape-name>{{ data.star_name() }}</b></a> in <span data-paint-name>copper</span>. Drag it to turn it.</p>
+    <div class="pick" aria-label="Choose a shape">{{ data.picker() }}</div>
+  </div>
+</section>
+{% endblock %}
