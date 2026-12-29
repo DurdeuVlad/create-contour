@@ -67,3 +67,5 @@ nav:
       - Permissions: servers/permissions.md
       - Modpacks and datapacks: servers/packs.md
       - Preview, icons and shaders: servers/looks.md
+  - Versions:
+      - Version history: history.md
